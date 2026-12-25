@@ -3,6 +3,7 @@ import {
   getDebugGameMode,
   getHyperRollGameMode,
 } from '../../scenes/game/game.helpers';
+import { MenuButton } from '../components/MenuButton';
 import './menu.css';
 
 const options = [
@@ -25,14 +26,12 @@ export function MainMenu({ loaded, loadProgress, onStart }: Props) {
         <ul className="main-menu__options">
           {options.map((option) => (
             <li key={option.label}>
-              <button
-                type="button"
-                className="bw-button"
+              <MenuButton
                 disabled={!loaded}
                 onClick={() => onStart(option.getMode())}
               >
-                <span className="bw-text">{option.label}</span>
-              </button>
+                {option.label}
+              </MenuButton>
             </li>
           ))}
         </ul>

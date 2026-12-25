@@ -1,39 +1,16 @@
-@font-face {
-  font-family: 'Truth and Ideals';
-  /* Rebuilt with 1000 units per em, so 10px is exactly one screen pixel per font pixel */
-  src: url('./fonts/truth-and-ideals.woff2') format('woff2');
-  font-display: block;
-}
-
-:root {
-  /* One pixel of the original 256x192 DS screen */
-  --px: 2px;
-  --font-size: calc(var(--px) * 10);
-
-  /* Sampled from the BW title menu */
-  --bw-scanline-light: #292929;
-  --bw-scanline-dark: #101010;
-  --bw-text: #efefef;
-  --bw-text-shadow: #8c8c8c;
-
-  --page-text: #d8d8e0;
-  --link: #78d1fa;
-  --link-visited: #c678fa;
-}
-
 * {
   box-sizing: border-box;
 }
 
 body {
   margin: 0;
-  background-color: var(--bw-scanline-dark);
+  background-color: var(--surface-scanline-dark);
   background-image: repeating-linear-gradient(
     to bottom,
-    var(--bw-scanline-light) 0 var(--px),
-    var(--bw-scanline-dark) var(--px) calc(var(--px) * 2)
+    var(--surface-scanline-light) 0 var(--px),
+    var(--surface-scanline-dark) var(--px) calc(var(--px) * 2)
   );
-  color: var(--page-text);
+  color: #d8d8e0;
 }
 
 .app {
@@ -56,18 +33,6 @@ canvas {
   display: block;
 }
 
-.bw-text {
-  font-family: 'Truth and Ideals', monospace;
-  font-size: var(--font-size);
-  line-height: calc(var(--px) * 14);
-  color: var(--bw-text);
-  text-shadow:
-    var(--px) 0 var(--bw-text-shadow),
-    0 var(--px) var(--bw-text-shadow),
-    var(--px) var(--px) var(--bw-text-shadow);
-  -webkit-font-smoothing: none;
-}
-
 .description {
   font-family: 'Anonymous Pro', monospace;
   max-width: 800px;
@@ -79,9 +44,9 @@ canvas {
 }
 
 a:link {
-  color: var(--link);
+  color: #78d1fa;
 }
 
 a:visited {
-  color: var(--link-visited);
+  color: #c678fa;
 }

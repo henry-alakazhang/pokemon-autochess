@@ -1,0 +1,102 @@
+/*
+ * Design tokens. Every colour here is sampled from the screenshots in reference/bw-ui/:
+ *   bw-start-menu.png       native BW title menu
+ *   gen3-4-ui-collage.png   BW-style UI collage (tiles are 2x native)
+ */
+:root {
+  /* One pixel of the original 256x192 DS screen. Size everything in multiples of this. */
+  --px: 2px;
+
+  /* Typography */
+  --font-pixel: 'Truth and Ideals', monospace;
+  --text-size: calc(var(--px) * 10);
+  --text-size-lg: calc(var(--px) * 20);
+  --text-line-height: calc(var(--px) * 14);
+
+  /* Text on dark surfaces (title menu) */
+  --text-on-dark: #efefef;
+  --text-on-dark-shadow: #8c8c8c;
+  /* Text on light surfaces (dialog boxes) */
+  --text-on-light: #6b736b;
+  --text-on-light-shadow: #d6d6ce;
+  /* Highlighted option value (options menu) */
+  --text-accent: #42dee7;
+  /* Raised / lowered stats (EV-IV screen) */
+  --text-stat-up: #e70808;
+  --text-stat-down: #3152ce;
+  /* Gender symbol (party / EV-IV screens) */
+  --text-male: #0084ce;
+
+  /* Page background: 1px scanlines (title menu) */
+  --surface-scanline-light: #292929;
+  --surface-scanline-dark: #101010;
+  /* Blueprint grid background (name entry) */
+  --surface-grid: #001829;
+  --surface-grid-line: #103952;
+
+  /*
+   * Panels. Most BW panels have a 3-layer edge: edge, edge-light, edge.
+   */
+
+  /* Dark panel (title menu buttons) */
+  --panel-edge: #636363;
+  --panel-edge-light: #efefef;
+  --panel-fill: #181818;
+  --panel-bevel: #292929;
+  --panel-notch: #4a4a4a;
+  /* Selected dark panel (title menu) */
+  --panel-selected-edge: #089c94;
+  --panel-selected-edge-light: #63ffd6;
+  --panel-selected-fill: #394252;
+  --panel-selected-bevel: #394a5a;
+  --panel-selected-notch: #636b73;
+
+  /* List row (options menu) */
+  --row-edge: #292939;
+  --row-edge-light: #63b5b5;
+  --row-fill: #293131;
+  /* Selected list row (options menu) */
+  --row-selected-edge: #4a637b;
+  --row-selected-edge-light: #deffff;
+  --row-selected-fill: #314a63;
+
+  /* Icon tile (pause menu grid) */
+  --tile-edge: #393939;
+  --tile-fill: #424242;
+  /* Selected icon tile (pause menu grid) */
+  --tile-selected-edge: #84b5ff;
+  --tile-selected-edge-light: #ffffff;
+  --tile-selected-fill: #103952;
+
+  /* Pokemon slot (party screen) */
+  --slot-edge: #1077ac;
+  --slot-edge-light: #9cffff;
+  --slot-fill: #10355a;
+  /* Selected Pokemon slot (party screen) */
+  --slot-selected-edge: #10a0ff;
+  --slot-selected-edge-light: #ffffff;
+  --slot-selected-fill: #187fb5;
+
+  /* Key (name entry keyboard) */
+  --key-edge: #186b63;
+  --key-edge-light: #21b59c;
+  --key-fill: #182939;
+
+  /* Light dialog box ("Choose a POKéMON.") */
+  --dialog-outline: #000000;
+  --dialog-edge: #63737b;
+  --dialog-edge-inner: #ced6d6;
+  --dialog-fill: #ffffff;
+  --dialog-rule: #d6d6ce;
+
+  /* Bars */
+  --hp-high: #6bff73;
+  --hp-high-shade: #20d231;
+
+  /* Buttons with fixed meanings */
+  --cancel-fill: #105ad6;
+  --cancel-light: #7ba0de;
+  --cancel-shade: #0031c6;
+  --close: #ff3921;
+  --close-shade: #943121;
+}

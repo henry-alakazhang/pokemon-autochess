@@ -29,97 +29,15 @@
   list-style: none;
 }
 
-/*
- * BW title menu button. Measured from a native screenshot:
- * a 3-layer edge (dark, light, dark) that is 2px of light on the sides and 1px on top/bottom,
- * a bevel line just inside the top and bottom, and a notched bottom-right corner.
- */
-.bw-button {
-  --edge: #636363;
-  --edge-light: #efefef;
-  --fill: #181818;
-  --bevel: #292929;
-  --notch: #4a4a4a;
-
-  position: relative;
-  display: flex;
-  align-items: center;
-  width: 100%;
-  height: calc(var(--px) * 23);
-  padding: 0 calc(var(--px) * 7);
-  border: var(--px) solid var(--edge);
-  border-radius: 0;
-  background:
-    linear-gradient(
-      to bottom,
-      transparent calc(var(--px) * 3),
-      var(--bevel) calc(var(--px) * 3) calc(var(--px) * 4),
-      transparent calc(var(--px) * 4) calc(100% - var(--px) * 4),
-      var(--bevel) calc(100% - var(--px) * 4) calc(100% - var(--px) * 3),
-      transparent calc(100% - var(--px) * 3)
-    ),
-    var(--fill);
-  box-shadow:
-    inset calc(var(--px) * 2) 0 0 var(--edge-light),
-    inset calc(var(--px) * -2) 0 0 var(--edge-light),
-    inset 0 var(--px) 0 var(--edge-light),
-    inset 0 calc(var(--px) * -1) 0 var(--edge-light),
-    inset calc(var(--px) * 3) 0 0 var(--edge),
-    inset calc(var(--px) * -3) 0 0 var(--edge),
-    inset 0 calc(var(--px) * 2) 0 var(--edge),
-    inset 0 calc(var(--px) * -2) 0 var(--edge);
-  text-align: left;
-  text-transform: uppercase;
-  cursor: pointer;
-}
-
-.bw-button::before,
-.bw-button::after {
-  content: '';
-  position: absolute;
-  right: calc(var(--px) * 4);
-  bottom: calc(var(--px) * 3);
-  clip-path: polygon(100% 0, 100% 100%, 0 100%);
-}
-
-.bw-button::before {
-  width: calc(var(--px) * 8);
-  height: calc(var(--px) * 7);
-  background: var(--bevel);
-}
-
-.bw-button::after {
-  width: calc(var(--px) * 7);
-  height: calc(var(--px) * 7);
-  background: var(--notch);
-}
-
-.bw-button:enabled:hover,
-.bw-button:focus-visible {
-  --edge: #089c94;
-  --edge-light: #63ffd6;
-  --fill: #394252;
-  --bevel: #394a5a;
-  --notch: #636b73;
-}
-
-.bw-button:focus {
-  outline: none;
-}
-
-.bw-button:disabled {
-  cursor: default;
-  opacity: 0.5;
-}
-
+/* Placeholder */
 .load-bar {
   height: calc(var(--px) * 4);
-  border: var(--px) solid #636363;
-  background: #181818;
+  border: var(--px) solid var(--panel-edge);
+  background: var(--panel-fill);
 }
 
 .load-bar__fill {
   height: 100%;
-  background: #63ffd6;
+  background: var(--panel-selected-edge-light);
   transition: width 0.15s linear;
 }
