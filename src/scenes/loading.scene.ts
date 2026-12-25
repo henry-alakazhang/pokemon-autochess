@@ -2,13 +2,12 @@ import { Scene } from 'phaser';
 import { animations } from '../core/animations';
 import { allPokemonNames } from '../core/pokemon.model';
 import { getBaseTexture } from '../helpers';
-import { GameEvents, LOADED_REGISTRY_KEY } from '../game.events';
+import { GameEvents } from '../game.events';
 
 /**
  * The loading scene
  *
  * Pulls in all the assets and reports progress to the UI through `game.events`.
- * Once loaded, it sits idle until the UI starts the game.
  */
 export class LoadingScene extends Scene {
   static readonly KEY = 'LoadingScene';
@@ -24,15 +23,15 @@ export class LoadingScene extends Scene {
       this.game.events.emit(GameEvents.LOAD_PROGRESS, progress);
     });
 
-    this.load.on('complete', () => {
-      this.setupAnimations();
-      this.game.registry.set(LOADED_REGISTRY_KEY, true);
-      this.game.events.emit(GameEvents.LOAD_COMPLETE);
-    });
-
     this.load.pack('sprites', 'assets/sprite-pack.json');
     this.load.pack('fx', 'assets/fx-pack.json');
     this.load.pack('animations', 'assets/animation-pack.json');
+  }
+
+  create() {
+    this.setupAnimations();
+    this.scene.stop();
+    this.game.events.emit(GameEvents.LOAD_COMPLETE);
   }
 
   setupAnimations() {

@@ -1,0 +1,13 @@
+.game-screen {
+  width: min(100%, 900px);
+}
+
+.game-canvas {
+  position: relative;
+  aspect-ratio: 900 / 700;
+  color: #000;
+}
+
+.game-canvas canvas {
+  display: block;
+}
