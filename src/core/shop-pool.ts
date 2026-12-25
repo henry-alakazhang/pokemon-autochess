@@ -1,4 +1,4 @@
-import { Pokemon, PokemonName } from './pokemon.model';
+import { Pokemon, PokemonName } from './data/pokemon.model';
 import { getRandomInArray, getRandomIndex } from '../helpers';
 import { DEFAULT_SHOP_POOL } from './game-mode';
 

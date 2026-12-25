@@ -1,6 +1,10 @@
 import { expect } from '@jest/globals';
-import { type Category, getSynergyTier, synergyData } from '../core/game.model';
-import { PokemonName } from '../core/pokemon.model';
+import {
+  type Category,
+  getSynergyTier,
+  synergyData,
+} from '../core/data/game.model';
+import { PokemonName } from '../core/data/pokemon.model';
 import { Coords } from '../scenes/game/combat/combat.helpers';
 import {
   CombatScene,

@@ -2,9 +2,9 @@ import { describe, expect, test } from '@jest/globals';
 import { reaction } from 'mobx';
 import { getHyperRollGameMode } from './game-mode';
 import { ShopPool } from './shop-pool';
-import { getRandomAI, takeEnemyTurn } from '../objects/ai/ai';
+import { getRandomAI, takeEnemyTurn } from './ai';
 import { Player, PokemonLocation } from './player';
-import { pokemonData } from './pokemon.model';
+import { pokemonData } from './data/pokemon.model';
 
 function createPlayer() {
   const mode = getHyperRollGameMode();

@@ -1,5 +1,5 @@
 import { autorun, reaction, transaction } from 'mobx';
-import type { Category } from '../core/game.model';
+import type { Category } from '../core/data/game.model';
 import type { Player, OwnedPokemon, PokemonLocation } from '../core/player';
 import {
   CELL_WIDTH,
@@ -11,7 +11,7 @@ import {
   GameScene,
   getCoordinatesForSideboardIndex,
 } from '../scenes/game/game.scene';
-import { AIStrategy, getRandomAI, takeEnemyTurn } from './ai/ai';
+import { AIStrategy, getRandomAI, takeEnemyTurn } from '../core/ai';
 import { PokemonObject } from './pokemon.object';
 import { SynergyMarker } from './synergy-marker.object';
 import { defaultStyle } from './text.helpers';

@@ -1,4 +1,4 @@
-import { PokemonName } from '../../core/pokemon.model';
+import { PokemonName } from '../../core/data/pokemon.model';
 import { Button } from '../../objects/button.object';
 import { PlayerObject } from '../../objects/player.object';
 import { PokemonForSaleObject } from '../../objects/pokemon-for-sale.object';

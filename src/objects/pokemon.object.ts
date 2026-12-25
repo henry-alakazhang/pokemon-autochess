@@ -1,6 +1,10 @@
-import { Effect } from '../core/game.model';
-import { Pokemon, pokemonData, PokemonName } from '../core/pokemon.model';
-import { NEGATIVE_STATUS, Status, StatusEffect } from '../core/status.model';
+import { Effect } from '../core/data/game.model';
+import { Pokemon, pokemonData, PokemonName } from '../core/data/pokemon.model';
+import {
+  NEGATIVE_STATUS,
+  Status,
+  StatusEffect,
+} from '../core/data/status.model';
 import { generateId, getBaseTexture } from '../helpers';
 import { boundRange } from '../math.helpers';
 import { Coords, getTurnDelay } from '../scenes/game/combat/combat.helpers';

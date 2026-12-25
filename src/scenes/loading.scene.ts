@@ -1,6 +1,6 @@
 import { Scene } from 'phaser';
 import { animations } from '../core/animations';
-import { allPokemonNames } from '../core/pokemon.model';
+import { allPokemonNames } from '../core/data/pokemon.model';
 import { getBaseTexture } from '../helpers';
 import { GameEvents } from '../game.events';
 

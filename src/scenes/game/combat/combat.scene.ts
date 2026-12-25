@@ -1,6 +1,6 @@
 import { Scene } from 'phaser';
-import { synergyData } from '../../../core/game.model';
-import { PokemonName } from '../../../core/pokemon.model';
+import { synergyData } from '../../../core/data/game.model';
+import { PokemonName } from '../../../core/data/pokemon.model';
 import { flatten, generateId, isDefined } from '../../../helpers';
 import { DamageChart } from '../../../objects/damage-chart.object';
 import { FloatingText } from '../../../objects/floating-text.object';

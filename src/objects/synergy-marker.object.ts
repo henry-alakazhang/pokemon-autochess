@@ -3,8 +3,8 @@ import {
   getNextThreshold,
   getSynergyTier,
   synergyData,
-} from '../core/game.model';
-import { pokemonPerSynergy } from '../core/pokemon.model';
+} from '../core/data/game.model';
+import { pokemonPerSynergy } from '../core/data/pokemon.model';
 import { defaultStyle, titleStyle } from './text.helpers';
 
 export class SynergyMarker extends Phaser.GameObjects.Sprite {

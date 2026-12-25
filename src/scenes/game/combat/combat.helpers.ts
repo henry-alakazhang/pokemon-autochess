@@ -1,5 +1,5 @@
-import { Targetting } from '../../../core/move.model';
-import { Pokemon } from '../../../core/pokemon.model';
+import { Targetting } from '../../../core/data/move.model';
+import { Pokemon } from '../../../core/data/pokemon.model';
 import {
   assertNever,
   flatten,

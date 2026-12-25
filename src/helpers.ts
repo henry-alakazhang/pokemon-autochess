@@ -1,4 +1,4 @@
-import { PokemonName } from './core/pokemon.model';
+import { PokemonName } from './core/data/pokemon.model';
 
 // general JS helpers file
 

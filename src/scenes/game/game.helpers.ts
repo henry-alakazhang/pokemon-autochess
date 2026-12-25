@@ -1,5 +1,5 @@
-import { getPokemonStrength } from '../../core/pokemon.helpers';
-import { pokemonData } from '../../core/pokemon.model';
+import { getPokemonStrength } from '../../core/data/pokemon.helpers';
+import { pokemonData } from '../../core/data/pokemon.model';
 import type { Player } from '../../core/player';
 import { BOARD_WIDTH } from '../../core/player';
 import { Coords } from './combat/combat.helpers';

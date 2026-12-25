@@ -2,7 +2,7 @@ import { makeAutoObservable, observable } from 'mobx';
 import { shuffle } from '../helpers';
 import type { GameMode, NeutralRound } from './game-mode';
 import { Player } from './player';
-import { buyablePokemon, pokemonData } from './pokemon.model';
+import { buyablePokemon, pokemonData } from './data/pokemon.model';
 import { ShopPool } from './shop-pool';
 
 function getRandomNames(amount: number): string[] {

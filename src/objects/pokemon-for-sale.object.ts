@@ -1,4 +1,4 @@
-import { pokemonData, PokemonName } from '../core/pokemon.model';
+import { pokemonData, PokemonName } from '../core/data/pokemon.model';
 import { Coords } from '../scenes/game/combat/combat.helpers';
 import type { Player } from '../core/player';
 import { titleStyle } from './text.helpers';

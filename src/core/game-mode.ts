@@ -1,6 +1,6 @@
 import type { Coords } from '../scenes/game/combat/combat.helpers';
 import type { Player } from './player';
-import type { Pokemon, PokemonName } from './pokemon.model';
+import type { Pokemon, PokemonName } from './data/pokemon.model';
 
 export interface Level {
   /** Amount of Pokemon that can be placed on the board at this level */

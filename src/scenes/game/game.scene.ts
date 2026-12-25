@@ -1,6 +1,6 @@
 import { autorun } from 'mobx';
 import { Player, PokemonLocation, BENCH_SIZE } from '../../core/player';
-import { synergyData } from '../../core/game.model';
+import { synergyData } from '../../core/data/game.model';
 import type { GameState } from '../../core/game-state';
 import type { NeutralRound } from '../../core/game-mode';
 import { flatten, getRandomInArray, isDefined, shuffle } from '../../helpers';
