@@ -1,8 +1,3 @@
-/*
- * BW title menu button. Measured from reference/bw-ui/bw-start-menu.png:
- * a 3-layer edge (dark, light, dark) that is 2px of light on the sides and 1px on top/bottom,
- * a bevel line just inside the top and bottom, and a notched bottom-right corner.
- */
 .menu-button {
   --edge: var(--panel-edge);
   --edge-light: var(--panel-edge-light);
@@ -14,29 +9,29 @@
   display: flex;
   align-items: center;
   width: 100%;
-  height: calc(var(--px) * 23);
-  padding: 0 calc(var(--px) * 7);
-  border: var(--px) solid var(--edge);
+  height: 46px;
+  padding: 0 14px;
+  border: 2px solid var(--edge);
   border-radius: 0;
   background:
     linear-gradient(
       to bottom,
-      transparent calc(var(--px) * 3),
-      var(--bevel) calc(var(--px) * 3) calc(var(--px) * 4),
-      transparent calc(var(--px) * 4) calc(100% - var(--px) * 4),
-      var(--bevel) calc(100% - var(--px) * 4) calc(100% - var(--px) * 3),
-      transparent calc(100% - var(--px) * 3)
+      transparent 6px,
+      var(--bevel) 6px 8px,
+      transparent 8px calc(100% - 8px),
+      var(--bevel) calc(100% - 8px) calc(100% - 6px),
+      transparent calc(100% - 6px)
     ),
     var(--fill);
   box-shadow:
-    inset calc(var(--px) * 2) 0 0 var(--edge-light),
-    inset calc(var(--px) * -2) 0 0 var(--edge-light),
-    inset 0 var(--px) 0 var(--edge-light),
-    inset 0 calc(var(--px) * -1) 0 var(--edge-light),
-    inset calc(var(--px) * 3) 0 0 var(--edge),
-    inset calc(var(--px) * -3) 0 0 var(--edge),
-    inset 0 calc(var(--px) * 2) 0 var(--edge),
-    inset 0 calc(var(--px) * -2) 0 var(--edge);
+    inset 4px 0 0 var(--edge-light),
+    inset -4px 0 0 var(--edge-light),
+    inset 0 2px 0 var(--edge-light),
+    inset 0 -2px 0 var(--edge-light),
+    inset 6px 0 0 var(--edge),
+    inset -6px 0 0 var(--edge),
+    inset 0 4px 0 var(--edge),
+    inset 0 -4px 0 var(--edge);
   text-align: left;
   text-transform: uppercase;
   cursor: pointer;
@@ -46,20 +41,20 @@
 .menu-button::after {
   content: '';
   position: absolute;
-  right: calc(var(--px) * 4);
-  bottom: calc(var(--px) * 3);
+  right: 8px;
+  bottom: 6px;
   clip-path: polygon(100% 0, 100% 100%, 0 100%);
 }
 
 .menu-button::before {
-  width: calc(var(--px) * 8);
-  height: calc(var(--px) * 7);
+  width: 16px;
+  height: 14px;
   background: var(--bevel);
 }
 
 .menu-button::after {
-  width: calc(var(--px) * 7);
-  height: calc(var(--px) * 7);
+  width: 14px;
+  height: 14px;
   background: var(--notch);
 }
 

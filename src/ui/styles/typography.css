@@ -1,27 +1,25 @@
 @font-face {
   font-family: 'Truth and Ideals';
-  /* Rebuilt with 1000 units per em, so 10px is exactly one screen pixel per font pixel */
   src: url('../fonts/truth-and-ideals.woff2') format('woff2');
   font-display: block;
 }
 
-/* BW text: shadow to the right, below and diagonally */
 .bw-text {
-  font-family: var(--font-pixel);
-  font-size: var(--text-size);
-  line-height: var(--text-line-height);
-  color: var(--text-on-dark);
+  font-family: var(--font-primary);
+  font-size: 20px;
+  line-height: 28px;
+  color: var(--text-light);
   text-shadow:
-    var(--px) 0 var(--text-on-dark-shadow),
-    0 var(--px) var(--text-on-dark-shadow),
-    var(--px) var(--px) var(--text-on-dark-shadow);
+    2px 0 var(--text-light-shadow),
+    0 2px var(--text-light-shadow),
+    2px 2px var(--text-light-shadow);
   -webkit-font-smoothing: none;
 }
 
 .bw-text--on-light {
-  color: var(--text-on-light);
+  color: var(--text-dark);
   text-shadow:
-    var(--px) 0 var(--text-on-light-shadow),
-    0 var(--px) var(--text-on-light-shadow),
-    var(--px) var(--px) var(--text-on-light-shadow);
+    2px 0 var(--text-dark-shadow),
+    0 2px var(--text-dark-shadow),
+    2px 2px var(--text-dark-shadow);
 }

@@ -4,11 +4,11 @@
 
 body {
   margin: 0;
-  background-color: var(--surface-scanline-dark);
+  background-color: var(--bg-scanline-dark);
   background-image: repeating-linear-gradient(
     to bottom,
-    var(--surface-scanline-light) 0 var(--px),
-    var(--surface-scanline-dark) var(--px) calc(var(--px) * 2)
+    var(--bg-scanline-light) 0 2px,
+    var(--bg-scanline-dark) 2px 4px
   );
   color: #d8d8e0;
 }

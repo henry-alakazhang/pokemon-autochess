@@ -15,15 +15,13 @@
   flex: 1;
   flex-direction: column;
   justify-content: center;
-  gap: calc(var(--px) * 8);
-  width: min(calc(var(--px) * 192), 100%);
-  padding: calc(var(--px) * 16) 0;
+  width: min(384px, 100%);
 }
 
 .main-menu__options {
   display: flex;
   flex-direction: column;
-  gap: var(--px);
+  gap: 2px;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -31,8 +29,8 @@
 
 /* Placeholder */
 .load-bar {
-  height: calc(var(--px) * 4);
-  border: var(--px) solid var(--panel-edge);
+  height: 8px;
+  border: 2px solid var(--panel-edge);
   background: var(--panel-fill);
 }
 
