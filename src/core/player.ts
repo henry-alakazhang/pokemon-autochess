@@ -1,9 +1,8 @@
 import { computed, makeAutoObservable } from 'mobx';
 import type { GameMode, Stage } from '../scenes/game/game.helpers';
 import type { ShopPool } from '../scenes/game/shop.helpers';
-import type { Category } from './game.model';
+import { type Category, getSynergyTier, synergyData } from './game.model';
 import type { PokemonName } from './pokemon.model';
-import { getSynergyTier, synergyTiers } from './synergy-tiers';
 
 export const BOARD_WIDTH = 6;
 export const BENCH_SIZE = 8;
@@ -91,7 +90,7 @@ export class Player {
         return {
           category,
           count,
-          tier: getSynergyTier(synergyTiers[category], count),
+          tier: getSynergyTier(synergyData[category], count),
         };
       })
       .sort(

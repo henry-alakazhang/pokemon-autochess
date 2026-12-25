@@ -1,7 +1,6 @@
 import { expect } from '@jest/globals';
-import { Category } from '../core/game.model';
+import { type Category, getSynergyTier, synergyData } from '../core/game.model';
 import { PokemonName } from '../core/pokemon.model';
-import { getSynergyTier, synergyTiers } from '../core/synergy-tiers';
 import { Coords } from '../scenes/game/combat/combat.helpers';
 import {
   CombatScene,
@@ -66,7 +65,7 @@ export function createPlayer({
     value: synergies.map(([category, count]) => ({
       category,
       count,
-      tier: getSynergyTier(synergyTiers[category], count),
+      tier: getSynergyTier(synergyData[category], count),
     })),
   });
   return player;
