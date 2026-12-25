@@ -190,12 +190,12 @@ export class ShopScene extends Phaser.Scene {
   }
 
   buyPokemon(index: number): boolean {
-    const bought = this.player.buyPokemon(index);
-    if (bought) {
-      this.pokemonForSale[index]?.destroy();
-      this.pokemonForSale[index] = undefined;
+    if (!this.player.model.buyPokemon(index)) {
+      return false;
     }
-    return bought;
+    this.pokemonForSale[index]?.destroy();
+    this.pokemonForSale[index] = undefined;
+    return true;
   }
 
   /**
