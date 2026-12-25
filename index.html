@@ -1,4 +1,4 @@
-﻿<html>
+<html>
   <head>
     <meta charset="utf-8" />
     <title>NC's Pokemon Autochess</title>
@@ -24,9 +24,7 @@
     <!-- set height/width as placeholder to prevent layout shift -->
     <div style="width:900px; height:700px">
       <!-- disable right-click menu; we use it to trigger Pokemon info -->
-      <div id="canvas" oncontextmenu="return false">
-        <!-- Scripts will be injected here -->
-      </div>
+      <div id="canvas" oncontextmenu="return false"></div>
     </div>
 
     <div class="description">
@@ -39,5 +37,6 @@
         Contributions and bug reports welcome!
       </p>
     </div>
+    <script type="module" src="/src/game.ts"></script>
   </body>
 </html>

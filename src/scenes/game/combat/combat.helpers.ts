@@ -1,6 +1,11 @@
 import { Targetting } from '../../../core/move.model';
 import { Pokemon } from '../../../core/pokemon.model';
-import { assertNever, flatten, getRandomInArray, isDefined } from '../../../helpers';
+import {
+  assertNever,
+  flatten,
+  getRandomInArray,
+  isDefined,
+} from '../../../helpers';
 import {
   PokemonAnimationType,
   PokemonObject,

@@ -1,10 +1,11 @@
 {
   "compilerOptions": {
     "target": "esnext",
-    "moduleResolution": "node",
+    "moduleResolution": "bundler",
     "module": "esnext",
     "strict": true,
     "sourceMap": true,
+    "skipLibCheck": true,
     "typeRoots": ["node_modules/@types", "node_modules/phaser/types"],
     "strictPropertyInitialization": false
   },

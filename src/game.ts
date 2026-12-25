@@ -1,3 +1,4 @@
+import './phaser-global';
 import { Game } from 'phaser';
 import { CombatScene } from './scenes/game/combat/combat.scene';
 import { GameScene } from './scenes/game/game.scene';
