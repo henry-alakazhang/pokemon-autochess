@@ -12,7 +12,7 @@ const overrides: { [k: string]: string } = {
 const sourceDir = process.env.SOURCE_DIR || 'asset_source';
 const pokemonToCopy =
   process.argv[2] === 'all' ? allPokemonNames : [process.argv[2]];
-const destDir = 'assets/pokemon';
+const destDir = 'public/assets/pokemon';
 
 // Create target directories if they don't exist
 for (const size of ['front', 'mini', 'sprite']) {

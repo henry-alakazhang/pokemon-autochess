@@ -3,8 +3,10 @@ build/
 .eslintcache
 
 # generated
-assets/sprite-pack.json
-assets/fx-pack.json
+public/assets/sprite-pack.json
+public/assets/fx-pack.json
 
 # put your assets in here for copy-assets.ts
 asset_source
+# local design references (copyrighted screenshots)
+reference/
