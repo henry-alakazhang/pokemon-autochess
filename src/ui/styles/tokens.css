@@ -34,4 +34,22 @@
   --panel-selected-fill: #394252;
   --panel-selected-bevel: #394a5a;
   --panel-selected-notch: #636b73;
+
+  /*
+   * Battle touch screen (reference/bw-ui/bw-battle-touch-screen.jpg).
+   * Sampled from a JPEG, so these are rounded to the nearest 8.
+   */
+  /* "FIGHT!" lozenge */
+  --fight-fill: #403030;
+  --fight-outline: #000000;
+  --fight-text: #c80038;
+  /* BAG / RUN / POKéMON octagons */
+  --octagon-fill: #383838;
+  --octagon-dot: #484848;
+  --octagon-outline: #f8f8f8;
+  --octagon-text-outline: #202020;
+  --octagon-bag: #f8c860;
+  --octagon-bag-shade: #f8b028;
+  --octagon-pokemon: #70f850;
+  --octagon-pokemon-shade: #50c828;
 }

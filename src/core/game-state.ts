@@ -56,6 +56,7 @@ export class GameState {
   placement: number | undefined = undefined;
   /** The player whose board and stats are on screen */
   viewedPlayer: Player;
+  shopOpen = true;
   private fighting = false;
 
   constructor(readonly mode: GameMode) {
@@ -102,11 +103,19 @@ export class GameState {
     this.viewedPlayer = player;
   }
 
+  toggleShop() {
+    if (this.phase !== 'prep') {
+      return;
+    }
+    this.shopOpen = !this.shopOpen;
+  }
+
   beginCombat() {
     if (this.phase !== 'prep') {
       return;
     }
     this.viewedPlayer = this.humanPlayer;
+    this.shopOpen = false;
     this.fighting = true;
   }
 

@@ -82,3 +82,20 @@ test('a finished game stays finished', () => {
   game.beginCombat();
   expect(game.phase).toBe('finished');
 });
+
+test('the shop starts open, closes for combat and can only be toggled while preparing', () => {
+  const game = new GameState(getHyperRollGameMode());
+  expect(game.shopOpen).toBe(true);
+  game.toggleShop();
+  expect(game.shopOpen).toBe(false);
+  game.toggleShop();
+
+  game.beginCombat();
+  expect(game.shopOpen).toBe(false);
+  game.toggleShop();
+  expect(game.shopOpen).toBe(false);
+
+  game.advanceRound();
+  game.toggleShop();
+  expect(game.shopOpen).toBe(true);
+});

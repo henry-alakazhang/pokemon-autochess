@@ -4,7 +4,6 @@ import { synergyData } from '../../core/data/game.model';
 import type { GameState } from '../../core/game-state';
 import type { NeutralRound } from '../../core/game-mode';
 import { flatten, getRandomInArray, isDefined, shuffle } from '../../helpers';
-import { Button } from '../../objects/button.object';
 import { DamageChart } from '../../objects/damage-chart.object';
 import { NextCombatSidebar } from '../../objects/next-combat-sidebar.object';
 import { PlayerObject } from '../../objects/player.object';
@@ -29,7 +28,7 @@ import { ShopScene, ShopSceneData } from './shop.scene';
 /** X-coordinate of the center of the sideboard */
 const SIDEBOARD_X = 450;
 /** Y-coordinate of the center of the sideboard */
-const SIDEBOARD_Y = 600;
+const SIDEBOARD_Y = 555;
 const CELL_COUNT = BENCH_SIZE;
 
 // FIXME: scale this off the canvas width
@@ -119,7 +118,6 @@ export class GameScene extends Phaser.Scene {
     return this.playerViews.get(this.state.viewedPlayer)!;
   }
 
-  shopButton: Button;
   humanPlayer: PlayerObject;
   sellArea: Phaser.GameObjects.Shape;
   sellText: Phaser.GameObjects.Text;
@@ -237,6 +235,10 @@ export class GameScene extends Phaser.Scene {
         this.boardLimitText.setVisible(player === state.humanPlayer);
       }
     );
+    const stopShop = reaction(
+      () => state.shopOpen,
+      (open) => this.setShopVisible(open)
+    );
     const stopPhase = reaction(
       () => state.phase,
       (phase) => {
@@ -249,6 +251,7 @@ export class GameScene extends Phaser.Scene {
       stopBoardLimit();
       stopWatching();
       stopPhase();
+      stopShop();
       this.scene.stop(ShopScene.KEY);
     });
 
@@ -278,14 +281,7 @@ export class GameScene extends Phaser.Scene {
     };
     this.input.on(Phaser.Input.Events.POINTER_DOWN, this.movePokemonListener);
 
-    this.input.keyboard?.on('keydown-SPACE', () => {
-      this.toggleShop();
-    });
-
-    this.shopButton = this.add.existing(
-      new Button(this, this.game.canvas.width / 2, 660, 'Shop')
-    );
-    this.shopButton.on(Button.Events.CLICK, () => this.toggleShop());
+    this.input.keyboard?.on('keydown-SPACE', () => state.toggleShop());
 
     this.sellArea = this.add
       .rectangle(
@@ -361,11 +357,6 @@ export class GameScene extends Phaser.Scene {
     this.lastDamageChart?.destroy();
     // TODO: allow interacting with sideboard/shop during combat
     this.input.enabled = false;
-    // hide the shop
-    if (!this.scene.isPaused(ShopScene.KEY)) {
-      this.scene.setVisible(false, ShopScene.KEY);
-      this.scene.pause(ShopScene.KEY);
-    }
 
     const { neutralRound } = this.state;
     if (neutralRound) {
@@ -545,7 +536,6 @@ export class GameScene extends Phaser.Scene {
     // disable moving Pokemon on/off the board
     this.input.off(Phaser.Input.Events.POINTER_DOWN, this.movePokemonListener);
     // disable the shop
-    this.shopButton.setVisible(false);
     this.scene.stop(this.shop);
     // can still examine board, look at enemy boards, take screenshots etc.
   }
@@ -594,17 +584,13 @@ export class GameScene extends Phaser.Scene {
     this.humanPlayer.movePokemon(selectedPokemon, newLocation);
   }
 
-  /**
-   * Opens or closes the shop
-   */
-  toggleShop() {
-    if (!this.scene.isPaused(ShopScene.KEY)) {
-      this.scene.pause(ShopScene.KEY);
-      this.scene.setVisible(false, ShopScene.KEY);
-    } else {
+  private setShopVisible(open: boolean) {
+    if (open) {
       this.scene.resume(ShopScene.KEY);
-      this.scene.setVisible(true, ShopScene.KEY);
+    } else {
+      this.scene.pause(ShopScene.KEY);
     }
+    this.scene.setVisible(open, ShopScene.KEY);
   }
 
   /**

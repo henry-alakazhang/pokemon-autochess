@@ -1,0 +1,102 @@
+/*
+ * The BAG / POKéMON buttons from the BW battle touch screen (reference/bw-ui/bw-battle-touch-screen.jpg), at 2x.
+ * The outline is the button itself showing around a slightly smaller inner shape.
+ */
+.octagon-button {
+  --cut: 20px;
+  --tone: var(--octagon-pokemon);
+  --tone-shade: var(--octagon-pokemon-shade);
+
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: var(--octagon-outline);
+  clip-path: polygon(
+    var(--cut) 0,
+    calc(100% - var(--cut)) 0,
+    100% var(--cut),
+    100% calc(100% - var(--cut)),
+    calc(100% - var(--cut)) 100%,
+    var(--cut) 100%,
+    0 calc(100% - var(--cut)),
+    0 var(--cut)
+  );
+  cursor: pointer;
+}
+
+.octagon-button--bag {
+  --tone: var(--octagon-bag);
+  --tone-shade: var(--octagon-bag-shade);
+}
+
+.octagon-button::before {
+  --inner-cut: calc(var(--cut) - 3px);
+
+  content: '';
+  position: absolute;
+  inset: 6px;
+  background:
+    radial-gradient(var(--octagon-dot) 1px, transparent 1.5px) 0 0 / 8px 8px,
+    var(--octagon-fill);
+  clip-path: polygon(
+    var(--inner-cut) 0,
+    calc(100% - var(--inner-cut)) 0,
+    100% var(--inner-cut),
+    100% calc(100% - var(--inner-cut)),
+    calc(100% - var(--inner-cut)) 100%,
+    var(--inner-cut) 100%,
+    0 calc(100% - var(--inner-cut)),
+    0 var(--inner-cut)
+  );
+}
+
+/* Two copies of the label stacked: an outlined one underneath and the two-tone one on top */
+.octagon-button__label {
+  position: relative;
+  display: grid;
+  font-family: var(--font-primary);
+  font-size: 20px;
+  line-height: 20px;
+  text-transform: uppercase;
+  -webkit-font-smoothing: none;
+}
+
+.octagon-button__label > * {
+  grid-area: 1 / 1;
+}
+
+.octagon-button__outline {
+  color: var(--octagon-text-outline);
+  text-shadow:
+    2px 0 var(--octagon-text-outline),
+    -2px 0 var(--octagon-text-outline),
+    0 2px var(--octagon-text-outline),
+    0 -2px var(--octagon-text-outline),
+    2px 2px var(--octagon-text-outline),
+    -2px -2px var(--octagon-text-outline),
+    2px -2px var(--octagon-text-outline),
+    -2px 2px var(--octagon-text-outline);
+}
+
+.octagon-button__fill {
+  background: linear-gradient(
+    to bottom,
+    var(--tone) 50%,
+    var(--tone-shade) 50%
+  );
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+}
+
+.octagon-button:focus {
+  outline: none;
+}
+
+.octagon-button:enabled:active {
+  transform: translateY(2px);
+}
