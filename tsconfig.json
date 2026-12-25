@@ -3,6 +3,7 @@
     "target": "esnext",
     "moduleResolution": "bundler",
     "module": "esnext",
+    "jsx": "react-jsx",
     "strict": true,
     "sourceMap": true,
     "skipLibCheck": true,

@@ -1,0 +1,25 @@
+@font-face {
+  font-family: 'Truth and Ideals';
+  src: url('../fonts/truth-and-ideals.woff2') format('woff2');
+  font-display: block;
+}
+
+.bw-text {
+  font-family: var(--font-primary);
+  font-size: 20px;
+  line-height: 28px;
+  color: var(--text-light);
+  text-shadow:
+    2px 0 var(--text-light-shadow),
+    0 2px var(--text-light-shadow),
+    2px 2px var(--text-light-shadow);
+  -webkit-font-smoothing: none;
+}
+
+.bw-text--on-light {
+  color: var(--text-dark);
+  text-shadow:
+    2px 0 var(--text-dark-shadow),
+    0 2px var(--text-dark-shadow),
+    2px 2px var(--text-dark-shadow);
+}

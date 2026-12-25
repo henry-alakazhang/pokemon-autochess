@@ -1,0 +1,35 @@
+/*
+ * Design tokens. Mostly sampled/scraped from the Pokemon BW UI
+ * which I'm taking full unadulterated "inspiration" from
+ */
+:root {
+  /* Typography */
+  --font-primary: 'Truth and Ideals', monospace;
+
+  /* Text colours */
+  --text-light: #efefef;
+  --text-light-shadow: #8c8c8c;
+  --text-dark: #6b736b;
+  --text-dark-shadow: #d6d6ce;
+
+  /* Page BG colours */
+  --bg-scanline-light: #292929;
+  --bg-scanline-dark: #101010;
+
+  /*
+   * Panels. Most BW panels have a 3-layer edge: edge, edge-light, edge.
+   */
+
+  /* Dark panel (title menu buttons) */
+  --panel-edge: #636363;
+  --panel-edge-light: #efefef;
+  --panel-fill: #181818;
+  --panel-bevel: #292929;
+  --panel-notch: #4a4a4a;
+  /* Selected dark panel (title menu) */
+  --panel-selected-edge: #089c94;
+  --panel-selected-edge-light: #63ffd6;
+  --panel-selected-fill: #394252;
+  --panel-selected-bevel: #394a5a;
+  --panel-selected-notch: #636b73;
+}

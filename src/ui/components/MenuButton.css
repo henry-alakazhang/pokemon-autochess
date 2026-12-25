@@ -1,0 +1,77 @@
+.menu-button {
+  --edge: var(--panel-edge);
+  --edge-light: var(--panel-edge-light);
+  --fill: var(--panel-fill);
+  --bevel: var(--panel-bevel);
+  --notch: var(--panel-notch);
+
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  height: 46px;
+  padding: 0 14px;
+  border: 2px solid var(--edge);
+  border-radius: 0;
+  background:
+    linear-gradient(
+      to bottom,
+      transparent 6px,
+      var(--bevel) 6px 8px,
+      transparent 8px calc(100% - 8px),
+      var(--bevel) calc(100% - 8px) calc(100% - 6px),
+      transparent calc(100% - 6px)
+    ),
+    var(--fill);
+  box-shadow:
+    inset 4px 0 0 var(--edge-light),
+    inset -4px 0 0 var(--edge-light),
+    inset 0 2px 0 var(--edge-light),
+    inset 0 -2px 0 var(--edge-light),
+    inset 6px 0 0 var(--edge),
+    inset -6px 0 0 var(--edge),
+    inset 0 4px 0 var(--edge),
+    inset 0 -4px 0 var(--edge);
+  text-align: left;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.menu-button::before,
+.menu-button::after {
+  content: '';
+  position: absolute;
+  right: 8px;
+  bottom: 6px;
+  clip-path: polygon(100% 0, 100% 100%, 0 100%);
+}
+
+.menu-button::before {
+  width: 16px;
+  height: 14px;
+  background: var(--bevel);
+}
+
+.menu-button::after {
+  width: 14px;
+  height: 14px;
+  background: var(--notch);
+}
+
+.menu-button:enabled:hover,
+.menu-button:focus-visible {
+  --edge: var(--panel-selected-edge);
+  --edge-light: var(--panel-selected-edge-light);
+  --fill: var(--panel-selected-fill);
+  --bevel: var(--panel-selected-bevel);
+  --notch: var(--panel-selected-notch);
+}
+
+.menu-button:focus {
+  outline: none;
+}
+
+.menu-button:disabled {
+  cursor: default;
+  opacity: 0.5;
+}

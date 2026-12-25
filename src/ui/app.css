@@ -1,0 +1,52 @@
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background-color: var(--bg-scanline-dark);
+  background-image: repeating-linear-gradient(
+    to bottom,
+    var(--bg-scanline-light) 0 2px,
+    var(--bg-scanline-dark) 2px 4px
+  );
+  color: #d8d8e0;
+}
+
+.app {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-height: 100vh;
+  padding: 24px 16px;
+}
+
+.game-canvas {
+  color: #000;
+}
+
+.game-canvas[hidden] {
+  display: none;
+}
+
+canvas {
+  display: block;
+}
+
+.description {
+  font-family: 'Anonymous Pro', monospace;
+  max-width: 800px;
+  margin-top: 32px;
+}
+
+.description__credit {
+  text-align: right;
+}
+
+a:link {
+  color: #78d1fa;
+}
+
+a:visited {
+  color: #c678fa;
+}

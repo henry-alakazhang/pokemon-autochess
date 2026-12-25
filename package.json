@@ -14,8 +14,8 @@
     "preview": "vite preview",
     "deploy": "gh-pages -d build",
     "build-deploy": "yarn build && yarn deploy",
-    "lint": "eslint --cache --ext ts .",
-    "fix": "eslint --cache --ext ts . --fix",
+    "lint": "eslint --cache .",
+    "fix": "eslint --cache . --fix",
     "test": "jest",
     "test:watch": "jest --watch"
   },
@@ -23,15 +23,20 @@
     "@eslint/eslintrc": "^3.3.1",
     "@eslint/js": "^9.38.0",
     "@jest/globals": "^30.2.0",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
     "@typescript-eslint/eslint-plugin": "^8.46.1",
     "@typescript-eslint/parser": "^8.46.1",
+    "@vitejs/plugin-react": "^6.4.0",
     "eslint": "^9.38.0",
     "eslint-config-prettier": "^6.0.0",
     "eslint-plugin-import": "^2.32.0",
     "eslint-plugin-local-rules": "^3.0.2",
     "eslint-plugin-prettier": "^5.5.4",
+    "eslint-plugin-react-hooks": "^7.1.1",
     "gh-pages": "^6.3.0",
     "glob": "^15.0.11",
+    "globals": "^17.15.1",
     "jest": "^30.2.0",
     "jest-canvas-mock": "^2.5.2",
     "jest-environment-jsdom": "^30.2.0",
@@ -42,6 +47,8 @@
     "vite": "^8.4.6"
   },
   "dependencies": {
-    "phaser": "^3.90.0"
+    "phaser": "^3.90.0",
+    "react": "^19",
+    "react-dom": "^19"
   }
 }
