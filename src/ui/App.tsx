@@ -1,9 +1,26 @@
-import { GameScreen } from './game/GameScreen';
+import { useCallback, useState } from 'react';
+import type { GameMode } from '../scenes/game/game.helpers';
+import { GameBoard } from './game/GameBoard';
+import { MainMenu } from './menu/MainMenu';
+import './game/game.css';
 
 export function App() {
+  const [mode, setMode] = useState<GameMode>();
+  const [progress, setProgress] = useState<number | null>(0);
+  const exit = useCallback(() => setMode(undefined), []);
+
   return (
     <div className="app">
-      <GameScreen />
+      {!mode && (
+        <MainMenu
+          loaded={progress === null}
+          loadProgress={progress ?? 1}
+          onStart={setMode}
+        />
+      )}
+      <main hidden={!mode} className="game-screen">
+        <GameBoard mode={mode} onProgress={setProgress} onExit={exit} />
+      </main>
       <footer className="description">
         <p>
           Have you ever played DAC, TFT, Underlords, Hearthstone Battlegrounds
