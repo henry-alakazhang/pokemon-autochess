@@ -3,6 +3,7 @@ import { createGame } from '../../game';
 import { GameEvents } from '../../game.events';
 import type { GameState } from '../../core/game-state';
 import { GameScene } from '../../scenes/game/game.scene';
+import { GameHud } from './GameHud';
 
 interface Props {
   state?: GameState;
@@ -25,20 +26,22 @@ export function GameBoard({ state, onProgress, onExit }: Props) {
         setReadyGame(instance);
         onProgress(null);
       });
-      instance.events.on(GameEvents.EXIT_TO_MENU, onExit);
     });
 
     return () => {
       cancelAnimationFrame(frame);
       game?.events.off(GameEvents.LOAD_PROGRESS, onProgress);
       game?.events.off(GameEvents.LOAD_COMPLETE);
-      game?.events.off(GameEvents.EXIT_TO_MENU, onExit);
       game?.destroy(true);
     };
-  }, [onProgress, onExit]);
+  }, [onProgress]);
 
   useEffect(() => {
-    if (!state || !readyGame) {
+    if (!readyGame) {
+      return;
+    }
+    if (!state) {
+      readyGame.scene.stop(GameScene.KEY);
       return;
     }
 
@@ -49,10 +52,13 @@ export function GameBoard({ state, onProgress, onExit }: Props) {
   }, [state, readyGame]);
 
   return (
-    <div
-      ref={container}
-      className="game-canvas"
-      onContextMenu={(event) => event.preventDefault()}
-    />
+    <div className="game-board">
+      <div
+        ref={container}
+        className="game-canvas"
+        onContextMenu={(event) => event.preventDefault()}
+      />
+      {state && <GameHud state={state} onExit={onExit} />}
+    </div>
   );
 }

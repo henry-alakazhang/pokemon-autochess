@@ -26,6 +26,8 @@
   --panel-fill: #181818;
   --panel-bevel: #292929;
   --panel-notch: #4a4a4a;
+  /* See-through dark panel (title menu "CONTINUE" box) */
+  --panel-fill-translucent: rgba(52, 56, 56, 0.78);
   /* Selected dark panel (title menu) */
   --panel-selected-edge: #089c94;
   --panel-selected-edge-light: #63ffd6;

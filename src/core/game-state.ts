@@ -43,6 +43,8 @@ function getRandomNames(amount: number): string[] {
   return shuffle(names, amount).slice(0, amount);
 }
 
+export type GamePhase = 'prep' | 'combat' | 'finished';
+
 export class GameState {
   readonly pool: ShopPool;
   readonly humanPlayer: Player;
@@ -52,6 +54,9 @@ export class GameState {
   result: 'win' | 'loss' | undefined = undefined;
   /** Final position, set when the human player is knocked out */
   placement: number | undefined = undefined;
+  /** The player whose board and stats are on screen */
+  viewedPlayer: Player;
+  private fighting = false;
 
   constructor(readonly mode: GameMode) {
     this.pool = new ShopPool(
@@ -67,12 +72,14 @@ export class GameState {
         this.players.push(new Player(name, mode, this.pool));
       }
     }
+    this.viewedPlayer = this.humanPlayer;
     this.humanPlayer.refreshShop();
     makeAutoObservable(this, {
       mode: false,
       pool: false,
       humanPlayer: false,
       players: observable.shallow,
+      viewedPlayer: observable.ref,
     });
   }
 
@@ -84,7 +91,27 @@ export class GameState {
     return this.stage.neutralRounds?.[this.round];
   }
 
+  get phase(): GamePhase {
+    if (this.result) {
+      return 'finished';
+    }
+    return this.fighting ? 'combat' : 'prep';
+  }
+
+  watch(player: Player) {
+    this.viewedPlayer = player;
+  }
+
+  beginCombat() {
+    if (this.phase !== 'prep') {
+      return;
+    }
+    this.viewedPlayer = this.humanPlayer;
+    this.fighting = true;
+  }
+
   advanceRound() {
+    this.fighting = false;
     if (this.result) {
       return;
     }

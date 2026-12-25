@@ -1,0 +1,30 @@
+/* Laid over the 900x700 canvas. Positions are percentages so they track the canvas when it scales. */
+.game-hud {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.game-hud__round {
+  position: absolute;
+  top: calc(6 / 700 * 100%);
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+
+/* Sits above the shop, which opens over the top of the board */
+.game-hud__player {
+  position: absolute;
+  top: calc(6 / 700 * 100%);
+  left: calc(36 / 900 * 100%);
+}
+
+.game-hud__action {
+  position: absolute;
+  top: calc(537 / 700 * 100%);
+  left: 50%;
+  width: 200px;
+  transform: translate(-50%, -50%);
+  pointer-events: auto;
+}

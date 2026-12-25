@@ -1,4 +1,4 @@
-import { autorun } from 'mobx';
+import { autorun, reaction } from 'mobx';
 import { Player, PokemonLocation, BENCH_SIZE } from '../../core/player';
 import { synergyData } from '../../core/data/game.model';
 import type { GameState } from '../../core/game-state';
@@ -10,7 +10,6 @@ import { NextCombatSidebar } from '../../objects/next-combat-sidebar.object';
 import { PlayerObject } from '../../objects/player.object';
 import { PokemonObject } from '../../objects/pokemon.object';
 import { defaultStyle, titleStyle } from '../../objects/text.helpers';
-import { GameEvents } from '../../game.events';
 import { Coords } from './combat/combat.helpers';
 import {
   CombatEndEvent,
@@ -116,14 +115,14 @@ export class GameScene extends Phaser.Scene {
     return this.state.players.map((player) => this.playerViews.get(player)!);
   }
 
-  nextRoundButton: Button;
+  get currentVisiblePlayer() {
+    return this.playerViews.get(this.state.viewedPlayer)!;
+  }
+
   shopButton: Button;
   humanPlayer: PlayerObject;
-  currentVisiblePlayer: PlayerObject;
-  playerInfoText: Phaser.GameObjects.Text;
   sellArea: Phaser.GameObjects.Shape;
   sellText: Phaser.GameObjects.Text;
-  currentRoundText: Phaser.GameObjects.Text;
   boardLimitText: Phaser.GameObjects.Text;
   movePokemonListener: (event: Phaser.Input.Pointer) => void;
 
@@ -197,11 +196,6 @@ export class GameScene extends Phaser.Scene {
       .setZ(-1)
       .setVisible(false);
 
-    this.currentRoundText = this.add
-      .text(this.game.canvas.width / 2, 30, '', defaultStyle)
-      .setFontSize(20)
-      .setOrigin(0.5, 0);
-
     this.playerViews.clear();
     state.players.forEach((player, index) => {
       const view = this.add.existing(
@@ -219,14 +213,6 @@ export class GameScene extends Phaser.Scene {
       }
     });
     this.humanPlayer = this.playerViews.get(state.humanPlayer)!;
-    this.currentVisiblePlayer = this.humanPlayer;
-
-    this.playerInfoText = this.add.text(
-      50,
-      100,
-      `Level: ${this.currentVisiblePlayer.model.level}\nGold: ${this.currentVisiblePlayer.model.gold}`,
-      defaultStyle
-    );
     this.boardLimitText = this.add
       .text(GRID_X, GRID_Y + 70, '', {
         ...titleStyle,
@@ -243,7 +229,28 @@ export class GameScene extends Phaser.Scene {
         .setAlpha(deployed.length < teamSize ? 0.4 : 0.2)
         .setText(`${deployed.length}/${teamSize}`);
     });
-    this.events.once(Phaser.Scenes.Events.SHUTDOWN, stopBoardLimit);
+    const stopWatching = reaction(
+      () => state.viewedPlayer,
+      (player, previous) => {
+        this.playerViews.get(previous)?.setVisible(false);
+        this.playerViews.get(player)?.setVisible(true);
+        this.boardLimitText.setVisible(player === state.humanPlayer);
+      }
+    );
+    const stopPhase = reaction(
+      () => state.phase,
+      (phase) => {
+        if (phase === 'combat') {
+          this.startCombat();
+        }
+      }
+    );
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      stopBoardLimit();
+      stopWatching();
+      stopPhase();
+      this.scene.stop(ShopScene.KEY);
+    });
 
     // Create a detailed "next fight" sidebar for PVE game modes
     // This takes the space of the sidebar with all the players in it.
@@ -299,24 +306,9 @@ export class GameScene extends Phaser.Scene {
           this.selectedPokemon = undefined;
         }
       });
-
-    this.nextRoundButton = new Button(this, SIDEBOARD_X, 530, 'Next Round');
-    this.nextRoundButton.on(Button.Events.CLICK, () => {
-      this.nextRoundButton.setVisible(false).setActive(false);
-      this.startCombat();
-    });
-    this.add.existing(this.nextRoundButton);
   }
 
   update() {
-    const { stageIndex, round, stage } = this.state;
-    this.currentRoundText.setText(
-      `Stage ${stageIndex + 1}: [${round}] / ${stage.rounds}`
-    );
-    this.playerInfoText.setText(
-      `Level: ${this.currentVisiblePlayer.model.level}\nGold: ${this.currentVisiblePlayer.model.gold}`
-    );
-
     this.players
       .sort((a, b) => b.model.hp - a.model.hp)
       .forEach((player, index) => {
@@ -329,14 +321,7 @@ export class GameScene extends Phaser.Scene {
     this.sellArea.setVisible(!!this.selectedPokemon);
   }
 
-  destroy() {
-    this.scene.stop(ShopScene.KEY);
-  }
-
   async startCombat() {
-    // switch view back to own board
-    this.watchPlayer(this.humanPlayer);
-
     // take AI player turns
     // note: this will do nothing in PVE game modes
     await Promise.all(
@@ -523,8 +508,6 @@ export class GameScene extends Phaser.Scene {
     );
     this.input.enabled = true;
 
-    this.nextRoundButton.setActive(true).setVisible(true);
-
     if (!this.state.result) {
       this.shop.renderShop();
       this.nextCombatSidebar?.setNextRound(this.state.neutralRound);
@@ -559,14 +542,6 @@ export class GameScene extends Phaser.Scene {
   }
 
   endGame() {
-    // disable next round button and turn it into an EXIT button
-    this.nextRoundButton
-      .setText('Exit game')
-      .off(Button.Events.CLICK)
-      .once(Button.Events.CLICK, () => {
-        this.scene.stop();
-        this.game.events.emit(GameEvents.EXIT_TO_MENU);
-      });
     // disable moving Pokemon on/off the board
     this.input.off(Phaser.Input.Events.POINTER_DOWN, this.movePokemonListener);
     // disable the shop
@@ -576,11 +551,7 @@ export class GameScene extends Phaser.Scene {
   }
 
   watchPlayer(player: PlayerObject) {
-    this.currentVisiblePlayer.setVisible(false);
-    player.setVisible(true);
-    this.currentVisiblePlayer = player;
-
-    this.boardLimitText.setVisible(player === this.humanPlayer);
+    this.state.watch(player.model);
   }
 
   /**
