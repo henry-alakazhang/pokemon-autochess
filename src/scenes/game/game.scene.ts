@@ -739,11 +739,12 @@ export class GameScene extends Phaser.Scene {
     const player = new Player(round.name, this.gameMode, this.pool);
     round.board.forEach((pokemon) => {
       const purchase = player.addPokemon(pokemon.name);
-      if (purchase)
+      if (purchase) {
         player.movePokemon(purchase.added.id, {
           location: 'mainboard',
           coords: pokemon.location,
         });
+      }
     });
     return new PlayerObject(this, player, -100, -100);
   }

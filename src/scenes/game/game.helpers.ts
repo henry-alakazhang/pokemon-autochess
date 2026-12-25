@@ -1,4 +1,3 @@
-import { Category, getSynergyTier, synergyData } from '../../core/game.model';
 import { getPokemonStrength } from '../../core/pokemon.helpers';
 import { Pokemon, PokemonName, pokemonData } from '../../core/pokemon.model';
 import { shuffle } from '../../helpers';
@@ -83,7 +82,6 @@ export const DEFAULT_SHOP_POOL = {
  * A representation of a game mode, with all its options
  */
 export interface GameMode {
-  readonly synergyTier: (category: Category, count: number) => number;
   /** Debug name. */
   readonly name: string;
   /** The set of stages (which are made up of rounds) */
@@ -129,10 +127,6 @@ export interface Stage {
   // readonly pokemarts: number[];
 }
 
-function synergyTier(category: Category, count: number) {
-  return getSynergyTier(synergyData[category], count);
-}
-
 export function getHyperRollGameMode(): GameMode {
   const streakGold = (streak: number) => {
     if (streak > 5) {
@@ -156,7 +150,6 @@ export function getHyperRollGameMode(): GameMode {
 
   return {
     name: 'hyper',
-    synergyTier,
     stages: [
       {
         rounds: 1,
@@ -207,7 +200,6 @@ export function getHyperRollGameMode(): GameMode {
 export function getDebugGameMode(): GameMode {
   return {
     name: 'debug',
-    synergyTier,
     stages: [{ rounds: 99, damage: () => 1, gold: () => 50 }],
     levels: [{ teamSize: 6, expToLevel: 0, shopOdds: [0, 1, 1, 1, 1, 1] }],
     shopPool: {

@@ -176,13 +176,19 @@ describe('shop rerolling', () => {
       { 1: 2, 2: 0, 3: 0, 4: 0, 5: 0 }
     );
 
-    expect(pool.reroll({ level: 0 })).toEqual(['litwick', 'litwick', , , ,]);
+    expect(pool.reroll({ level: 0 })).toStrictEqual([
+      'litwick',
+      'litwick',
+      undefined,
+      undefined,
+      undefined,
+    ]);
 
     // should have used all remaining Pokemon
     expect(pool.pools[1]).toHaveLength(0);
   });
 
-  test('should handle passed shops with deleted elements', () => {
+  test('should only return unsold offers to the pool', () => {
     Math.random = alwaysFirst;
     const pool = new ShopPool(
       [[0, 1, 0, 0, 0, 0]],
@@ -192,15 +198,13 @@ describe('shop rerolling', () => {
       } as any,
       { 1: 5, 2: 0, 3: 0, 4: 0, 5: 0 }
     );
-    const shop: PokemonName[] = [
+    const shop: (PokemonName | undefined)[] = [
       'litwick',
-      'litwick',
-      'litwick',
+      undefined,
+      undefined,
       'litwick',
       'litwick',
     ];
-    delete shop[1];
-    delete shop[2];
 
     expect(pool.reroll({ level: 0 }, shop)).toEqual([
       'litwick',

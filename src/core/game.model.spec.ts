@@ -637,8 +637,25 @@ describe('individual synergy effects', () => {
   // TODO: implement calculateDamage tests
   describe.skip('dark', () => {});
 
-  // TODO: write test - this one is complex.
-  describe.skip('steel', () => {});
+  test.each([
+    [3, 30],
+    [5, 60],
+  ])('Steel (%i) keeps coins between combats', (count, expected) => {
+    const player = createPlayer({
+      scene: gameScene,
+      board: [{ name: 'magnemite', location: { x: 0, y: 3 } }],
+      synergies: [['steel', count]],
+    });
+    scene = startTestingCombatScene(game, gameScene, { player });
+    const opponent = getPokemonInScene(scene, 'neutral_only_rattata');
+    opponent.takeDamage(opponent.maxHP);
+
+    scene = startTestingCombatScene(game, gameScene, { player });
+    tick(scene, 10);
+    const gimmighoul = getPokemonInScene(scene, 'gimmighoul');
+    gimmighoul.takeDamage(gimmighoul.maxHP);
+    expect(player.model.synergyState.steel).toBe(expected);
+  });
 
   // TODO: implement calculateDamage tests
   describe.skip('fairy', () => {});

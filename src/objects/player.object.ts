@@ -16,6 +16,7 @@ import { PokemonObject } from './pokemon.object';
 import { SynergyMarker } from './synergy-marker.object';
 import { defaultStyle } from './text.helpers';
 
+// TODO: Revisit whether this needs to extend GameObject once the player UI moves to React.
 export class PlayerObject extends Phaser.GameObjects.GameObject {
   static Events = {
     SELECT: 'selectPlayer',
@@ -87,7 +88,9 @@ export class PlayerObject extends Phaser.GameObjects.GameObject {
       const removed = new Set(this.sprites.keys());
       model.mainboard.forEach((column, col) =>
         column.forEach((unit, row) => {
-          if (!unit) return;
+          if (!unit) {
+            return;
+          }
           removed.delete(unit.id);
           this.placeSprite(unit, {
             location: 'mainboard',
@@ -96,7 +99,9 @@ export class PlayerObject extends Phaser.GameObjects.GameObject {
         })
       );
       model.sideboard.forEach((unit, index) => {
-        if (!unit) return;
+        if (!unit) {
+          return;
+        }
         removed.delete(unit.id);
         this.placeSprite(unit, { location: 'sideboard', index });
       });
@@ -184,19 +189,25 @@ export class PlayerObject extends Phaser.GameObjects.GameObject {
 
   private unitId(sprite: PokemonObject) {
     for (const [id, candidate] of this.sprites) {
-      if (candidate === sprite) return id;
+      if (candidate === sprite) {
+        return id;
+      }
     }
   }
 
   movePokemon(sprite: PokemonObject, location: PokemonLocation) {
     const id = this.unitId(sprite);
-    if (id === undefined) return;
+    if (id === undefined) {
+      return;
+    }
     this.model.movePokemon(id, location);
   }
 
   sellPokemon(sprite: PokemonObject) {
     const id = this.unitId(sprite);
-    if (id === undefined) return;
+    if (id === undefined) {
+      return;
+    }
     this.model.sellPokemon(id);
   }
 
@@ -204,8 +215,12 @@ export class PlayerObject extends Phaser.GameObjects.GameObject {
     // Let the animation take ownership of consumed sprites before MobX removes them.
     return transaction(() => {
       const purchase = this.model.buyPokemon(index);
-      if (!purchase) return false;
-      if (!purchase.evolutions.length) return true;
+      if (!purchase) {
+        return false;
+      }
+      if (!purchase.evolutions.length) {
+        return true;
+      }
       if (purchase.index !== -1) {
         this.placeSprite(purchase.added, {
           location: 'sideboard',
@@ -216,7 +231,9 @@ export class PlayerObject extends Phaser.GameObjects.GameObject {
         const evolved = this.placeSprite(result, location).setVisible(false);
         for (const unit of consumed) {
           const sprite = this.sprites.get(unit.id);
-          if (!sprite) continue;
+          if (!sprite) {
+            continue;
+          }
           this.sprites.delete(unit.id);
           sprite.outlineSprite.setVisible(true);
           this.scene.add.tween({ targets: [sprite], scale: 1, duration: 400 });

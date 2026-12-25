@@ -1,3 +1,4 @@
+import { action } from 'mobx';
 import { flatten, getRandomInArray, isDefined } from '../helpers';
 import { FloatingText } from '../objects/floating-text.object';
 import { PlayerObject } from '../objects/player.object';
@@ -18,7 +19,11 @@ import {
   getCoordinatesForMainboard,
 } from '../scenes/game/game.helpers';
 import { GameScene } from '../scenes/game/game.scene';
+import type { Player } from './player';
 import { NEGATIVE_STATUS, Status } from './status.model';
+import { getSynergyTier, synergyTiers, SynergyTiers } from './synergy-tiers';
+
+export { getSynergyTier, getNextThreshold } from './synergy-tiers';
 
 export type Type =
   | 'normal'
@@ -169,52 +174,14 @@ export type Synergy = {
   readonly category: Category;
   readonly displayName: string;
   readonly description: string;
-  /** Amount of synergy required to trigger different levels */
-  readonly thresholds: number[];
-  /** If true, thresholds are exact matches (==) instead of minimum thresholds (>=) */
-  readonly isExactThreshold?: boolean;
-} & Effect<{ count: number }>;
+} & SynergyTiers &
+  Effect<{ count: number }>;
 
-export function getSynergyTier(synergy: Synergy, count: number) {
-  const { thresholds, isExactThreshold } = synergy;
-
-  if (isExactThreshold) {
-    // For exact matching, find the index of count in thresholds
-    const index = thresholds.indexOf(count);
-    // Return tier (index + 1) if found, or 0 if not found
-    return index !== -1 ? index + 1 : 0;
+const awardSteelCoins = action(
+  (player: Player, tier: number, amount: number) => {
+    player.synergyState.steel += tier === 2 ? amount * 2 : amount;
   }
-
-  // Standard threshold behavior (>= matching)
-  let tier = thresholds.findIndex((threshold) => count < threshold);
-  // if tier is -1, it means it's beyond the max
-  if (tier === -1) {
-    tier = thresholds.length;
-  }
-  return tier;
-}
-
-export function getNextThreshold(synergy: Synergy, count: number) {
-  const { thresholds, isExactThreshold } = synergy;
-
-  if (isExactThreshold) {
-    // For exact thresholds, find nearest value below (this is the easiest criteria to meet)
-    let nextThreshold = thresholds[0];
-    for (const threshold of thresholds) {
-      if (threshold <= count && threshold > nextThreshold) {
-        nextThreshold = threshold;
-      }
-    }
-    return nextThreshold;
-  } else {
-    // Standard threshold behaviour: tier starts at 1, so next threshold is just that entry.
-    return (
-      thresholds[getSynergyTier(synergy, count)] ??
-      // tier can be `thresholds.length`, in which case it should be max.
-      thresholds[thresholds.length - 1]
-    );
-  }
-}
+);
 
 export const synergyData: { [k in Category]: Synergy } = {
   normal: {
@@ -225,7 +192,7 @@ to Pick Up a Pokeball at end of round.
 
  (3) - After winning rounds.
  (6) - After all rounds.`,
-    thresholds: [3, 6],
+    ...synergyTiers['normal'],
     onRoundEnd({ scene, board, player, won, count }) {
       const tier = getSynergyTier(this, count);
       if (tier === 0) {
@@ -260,7 +227,7 @@ when low on health.
  (2) - Activates below 33% health.
  (4) - Activates below 50% health.
  (6) - Activates below 66% health.`,
-    thresholds: [2, 4, 6],
+    ...synergyTiers['fire'],
     calculateDamage({ attacker, baseAmount, side, count }): number {
       const tier = getSynergyTier(this, count);
       if (tier === 0) {
@@ -291,7 +258,7 @@ more damage, and heal them on hit.
 
  (2) - 25% more damage, heal for 150 HP.
  (4) - 45% more damage, heal for 300 HP.`,
-    thresholds: [2, 4],
+    ...synergyTiers['fighting'],
     onMoveUse({ user, count }) {
       const tier = getSynergyTier(this, count);
       if (tier === 0) {
@@ -370,7 +337,7 @@ Water-type you have.
   Rotom-Wash: Gain 2 PP.
   Lapras: +1 to Special Defense.
 `,
-    thresholds: [1, 2, 3, 4, 5],
+    ...synergyTiers['water'],
     onTimer({ board, side, count, time }) {
       const tier = getSynergyTier(this, count);
       if (tier === 0) {
@@ -419,7 +386,7 @@ moves and attacks which hit an area.
  (2) - 20% less damage
  (4) - 35% less damage
  (6) - 50% less damage`,
-    thresholds: [2, 4, 6],
+    ...synergyTiers['flying'],
     calculateDamage({
       defender,
       baseAmount,
@@ -455,7 +422,7 @@ recovered, split among all enemies.
  (2) - Heal 15% of damage
  (3) - Heal 25% of damage
  (4) - Heal 40% of damage`,
-    thresholds: [2, 3, 4],
+    ...synergyTiers['grass'],
     onHit({ scene, attacker, damage, count }) {
       // TODO add animation for healing?
       const tier = getSynergyTier(this, count);
@@ -513,7 +480,7 @@ at the end of each of their turns.
 
  (3) - 1 stack on hit, max 6 stacks
  (5) - 2 stacks on hit, max 12 stacks`,
-    thresholds: [3, 5],
+    ...synergyTiers['poison'],
     onHit({ attacker, defender, count }) {
       const tier = getSynergyTier(this, count);
       if (tier === 0) {
@@ -546,7 +513,7 @@ it raises the Speed of other nearby allies.
 
  (2) - within 1 tile
  (4) - within 2 tiles`,
-    thresholds: [2, 4],
+    ...synergyTiers['electric'],
     onMoveUse({ scene, board, user, count }) {
       const tier = getSynergyTier(this, count);
       if (tier === 0) {
@@ -590,7 +557,7 @@ it raises the Speed of other nearby allies.
  (2) - 25% of hit
  (3) - 35% of hit
  (4) - 45% of hit`,
-    thresholds: [2, 4],
+    ...synergyTiers['ground'],
     onHit({
       scene,
       board,
@@ -650,7 +617,7 @@ when starting combat isolated.
  (2) - +1 to Atk/SpAtk
  (3) - And +1 to Def/SpDef
  (4) - And +1 to Speed`,
-    thresholds: [2, 3, 4],
+    ...synergyTiers['psychic'],
     onRoundStart({ scene, board, side, count }) {
       const tier = getSynergyTier(this, count);
       if (tier === 0) {
@@ -703,7 +670,7 @@ and take less damage from each hit.
  (2) - +15 / -15 damage
  (4) - +30 / -30 damage
  (6) - +50 / -50 damage`,
-    thresholds: [2, 4, 6],
+    ...synergyTiers['rock'],
     calculateDamage({ attacker, defender, baseAmount, side, count }): number {
       const tier = getSynergyTier(this, count);
       if (tier === 0) {
@@ -736,7 +703,7 @@ take damage.
 
  (2) - 10% max HP
  (3) - and become slowed for 4 seconds`,
-    thresholds: [2, 3],
+    ...synergyTiers['ice'],
     onRoundStart({ board, side, count }) {
       const tier = getSynergyTier(this, count);
       if (tier === 0) {
@@ -765,7 +732,7 @@ take damage.
 Pokemon at the start of the round.
 
  (3) - One copy`,
-    thresholds: [3],
+    ...synergyTiers['bug'],
     onRoundStart({ scene, board, side, count }) {
       const tier = getSynergyTier(this, count);
       if (tier === 0) {
@@ -806,7 +773,7 @@ Pokemon at the start of the round.
     description: `Boosts the power of Dragon-type moves.
 
  (3) - 50% more damage.`,
-    thresholds: [3],
+    ...synergyTiers['dragon'],
     calculateDamage({ attacker, baseAmount, side, count, flags }): number {
       const tier = getSynergyTier(this, count);
       if (tier === 0) {
@@ -836,7 +803,7 @@ damage and Blind the target for 1 second.
  (2) - 44 + 4% max HP special damage
  (3) - 144 + 14% max HP special damage
  (4) - 244 + 24% max HP special damage`,
-    thresholds: [2, 4, 6],
+    ...synergyTiers['ghost'],
     onHit({ scene, attacker, defender, count }) {
       const tier = getSynergyTier(this, count);
       if (tier === 0) {
@@ -883,7 +850,7 @@ to both their attacks and their moves.
  (2) - 15% chance to deal 200% damage.
  (4) - 30% chance to deal 250% damage.
  (6) - 45% chance to deal 300% damage.`,
-    thresholds: [2, 4, 6],
+    ...synergyTiers['dark'],
     onRoundStart({ scene, board, side, count }) {
       const tier = getSynergyTier(this, count);
       // note: we don't skip tier 0 here because Dark-types
@@ -939,7 +906,7 @@ the number of Gimmighoul Coins it has.
  (3) - +5 per KO, +25 on Gimmighoul.
  (5) - Get double coins and a chance
        to get money from Gimmighouls!`,
-    thresholds: [3, 5],
+    ...synergyTiers['steel'],
     onRoundStart({ scene, board, count, side }) {
       const tier = getSynergyTier(this, count);
       if (tier === 0) {
@@ -978,7 +945,7 @@ the number of Gimmighoul Coins it has.
 
       // Gimmighoul gives extra coins when KO'd by the enemy
       if (pokemon.name === 'gimmighoul' && pokemon.side !== side) {
-        player.model.gainCoins(tier === 1 ? 25 : 50);
+        awardSteelCoins(player.model, tier, 25);
         // and can drop extra loot when synergy is at tier 2
         if (tier === 2) {
           // TODO: make this more exciting than just random money
@@ -990,7 +957,7 @@ the number of Gimmighoul Coins it has.
           }
         }
       } else {
-        player.model.gainCoins(tier === 1 ? 5 : 10);
+        awardSteelCoins(player.model, tier, 5);
       }
     },
     onTimer({ scene, board, player, side, count, time }) {
@@ -1044,7 +1011,7 @@ the number of Gimmighoul Coins it has.
                 { isAttack: false, triggerEvents: false }
               );
               if (coins >= 150 && enemy.currentHP <= 0) {
-                player.model.gainCoins(tier === 1 ? 25 : 50);
+                awardSteelCoins(player.model, tier, 25);
               }
             }
           });
@@ -1197,7 +1164,7 @@ damage they can take from one hit.
 
  (2) - 1/4 of their max HP
  (3) - 1/6 of their max HP`,
-    thresholds: [2, 3],
+    ...synergyTiers['fairy'],
     calculateDamage({ defender, baseAmount, side, count }): number {
       const tier = getSynergyTier(this, count);
       if (tier === 0) {
@@ -1220,7 +1187,7 @@ time they hit an opponent.
  (2) - up to 2 times
  (4) - up to 3 times
  (6) - up to 4 times`,
-    thresholds: [2, 4, 6],
+    ...synergyTiers['sweeper'],
     onHit({ attacker, count }) {
       const tier = getSynergyTier(this, count);
       if (tier === 0) {
@@ -1250,7 +1217,7 @@ boost their Attack, Special Attack and Speed.
 
  (2) - Stacks once
  (4) - Stacks up to three times`,
-    thresholds: [2, 4],
+    ...synergyTiers['revenge killer'],
     onDeath({ scene, board, pokemon, side, count }) {
       const tier = getSynergyTier(this, count);
       if (tier === 0) {
@@ -1305,7 +1272,7 @@ when they deal damage.
 
  (2) - Ignore 40% of Defenses
  (4) - Ignore 80% of Defenses`,
-    thresholds: [2, 4],
+    ...synergyTiers['wallbreaker'],
     calculateDamage({
       attacker,
       defender,
@@ -1362,8 +1329,7 @@ entry hazard:
 their hazards at the start of the fight.
 If you have all 4, the effects are
 enhanced significantly.`,
-    thresholds: [1, 4],
-    isExactThreshold: true,
+    ...synergyTiers['hazard setter'],
     onMoveUse({ user, count }) {
       const tier = getSynergyTier(this, count);
       if (tier === 0) {
@@ -1447,7 +1413,7 @@ enhanced significantly.`,
  (2) - 400 bonus HP
  (4) - 800 bonus HP
  (6) - 1500 bonus HP`,
-    thresholds: [2, 4, 6],
+    ...synergyTiers['bulky attacker'],
     onRoundStart({ board, side, count }) {
       const tier = getSynergyTier(this, count);
       if (tier === 0) {
@@ -1477,7 +1443,7 @@ at round start.
  (2) - 20 to self, half to allies
  (4) - 50 to self
  (6) - 80 to self`,
-    thresholds: [2, 4, 6],
+    ...synergyTiers['wall'],
     onRoundStart({ board, side, count }) {
       const tier = getSynergyTier(this, count);
       if (tier === 0) {
@@ -1524,7 +1490,7 @@ opponents with reduced stats or status effects.
   (3) - 2 extra PP
   (4) - 3 extra PP
 `,
-    thresholds: [2, 3],
+    ...synergyTiers['disruptor'],
     onHit({ attacker, defender, flags: { isAttack }, count }) {
       const tier = getSynergyTier(this, count);
       if (tier === 0) {
@@ -1561,7 +1527,7 @@ it and adjacent allies gain a shield.
  (2) - 10% of max HP.
  (3) - 15% of max HP.
  (4) - 25% of max HP.`,
-    thresholds: [2, 3],
+    ...synergyTiers['support'],
     onMoveUse({ scene, board, user, count }) {
       const tier = getSynergyTier(this, count);
       if (tier === 0) {
@@ -1602,7 +1568,7 @@ They switch back in when it faints.
 The Mech gains stats from the Pivots and
 has all of their types combined together.`,
     // TODO Its attacks hit multiple targets.`
-    thresholds: [3],
+    ...synergyTiers['pivot'],
     onRoundStart({ scene, board, side, count }) {
       const isType: { [k in Type]: boolean } = {
         normal: true,
@@ -1715,7 +1681,7 @@ whichever one is lower.
  (2) - 5% of HP/PP per turn
  (3) - 7% of HP/PP
  (4) - 9% of HP/PP`,
-    thresholds: [2, 3, 4],
+    ...synergyTiers['utility'],
     onTurnStart({ pokemon, count }) {
       const tier = getSynergyTier(this, count);
       if (tier === 0) {

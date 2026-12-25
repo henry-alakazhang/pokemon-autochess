@@ -53,11 +53,13 @@ export class ShopPool {
 
   reroll(
     player: { level: number },
-    currentShop: (PokemonName | undefined)[] = Array(5)
+    currentShop: (PokemonName | undefined)[] = Array(5).fill(undefined)
   ) {
     // return the original Pokemon to the shop (if applicable)
     currentShop.forEach((pokemon) => {
-      if (pokemon) this.returnToShop(pokemon);
+      if (pokemon !== undefined) {
+        this.returnToShop(pokemon);
+      }
     });
 
     const newShop: (PokemonName | undefined)[] = [];

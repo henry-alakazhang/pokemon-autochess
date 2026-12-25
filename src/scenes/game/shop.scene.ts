@@ -52,7 +52,9 @@ export class ShopScene extends Phaser.Scene {
     );
 
     rerollButton.on(Button.Events.CLICK, () => {
-      if (this.player.model.reroll()) this.renderShop();
+      if (this.player.model.reroll()) {
+        this.renderShop();
+      }
     });
 
     this.input.on(
@@ -182,7 +184,9 @@ export class ShopScene extends Phaser.Scene {
     }
 
     this.pokemonForSale = this.player.model.currentShop.map((pokemon, i) => {
-      if (!pokemon) return undefined;
+      if (!pokemon) {
+        return undefined;
+      }
       const currCoords = this.getCoordinatesForShopIndex(i);
       return new PokemonForSaleObject(
         this,
@@ -197,7 +201,7 @@ export class ShopScene extends Phaser.Scene {
     const bought = this.player.buyPokemon(index);
     if (bought) {
       this.pokemonForSale[index]?.destroy();
-      delete this.pokemonForSale[index];
+      this.pokemonForSale[index] = undefined;
     }
     return bought;
   }

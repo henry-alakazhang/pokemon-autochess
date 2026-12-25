@@ -95,7 +95,9 @@ function genericPrioritiseBoard(
   // Always add the "strongest" Pokemon, which should be
   // the first Pokemon in the list (sorted by strength)
   // ==========================================================
-  if (!deduplicatedPokemon.length) return [];
+  if (!deduplicatedPokemon.length) {
+    return [];
+  }
   addToCurrentBoard(deduplicatedPokemon[0]);
 
   // ==========================================================
@@ -515,7 +517,9 @@ export function takeEnemyTurn(player: Player, strategy: AIStrategy) {
       }
 
       const order = strategy.prioritiseBoard(player);
-      for (const column of player.mainboard) column.fill(undefined);
+      for (const column of player.mainboard) {
+        column.fill(undefined);
+      }
       player.sideboard.fill(undefined);
       const nextColumn = Array(BOARD_WIDTH).fill(0);
       order.forEach((unit, index) => {
@@ -535,7 +539,9 @@ export function takeEnemyTurn(player: Player, strategy: AIStrategy) {
         .forEach((unit) => player.sellPokemon(unit.id));
       if (!player.canAddPokemonToSideboard()) {
         player.sideboard.slice(-3).forEach((unit) => {
-          if (unit) player.sellPokemon(unit.id);
+          if (unit) {
+            player.sellPokemon(unit.id);
+          }
         });
       }
     } while (strategy.decideReroll(player) && player.reroll());

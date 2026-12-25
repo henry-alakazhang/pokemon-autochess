@@ -3,6 +3,7 @@ import type { GameMode, Stage } from '../scenes/game/game.helpers';
 import type { ShopPool } from '../scenes/game/shop.helpers';
 import type { Category } from './game.model';
 import type { PokemonName } from './pokemon.model';
+import { getSynergyTier, synergyTiers } from './synergy-tiers';
 
 export const BOARD_WIDTH = 6;
 export const BENCH_SIZE = 8;
@@ -63,10 +64,6 @@ export class Player {
     this.gold += amount;
   }
 
-  gainCoins(amount: number) {
-    this.synergyState.steel += amount;
-  }
-
   get deployed() {
     return this.mainboard.flat().filter((unit) => unit !== undefined);
   }
@@ -76,7 +73,9 @@ export class Player {
     const seen = new Set<PokemonName>();
     for (const unit of this.deployed) {
       const { base, categories } = this.pool.pokemonData[unit.name];
-      if (seen.has(base)) continue;
+      if (seen.has(base)) {
+        continue;
+      }
       seen.add(base);
       for (const category of categories) {
         counts[category] = (counts[category] ?? 0) + 1;
@@ -92,7 +91,7 @@ export class Player {
         return {
           category,
           count,
-          tier: this.mode.synergyTier(category, count),
+          tier: getSynergyTier(synergyTiers[category], count),
         };
       })
       .sort(
@@ -128,7 +127,9 @@ export class Player {
   locate(id: number): PokemonLocation | undefined {
     for (const [x, column] of this.mainboard.entries()) {
       const y = column.findIndex((unit) => unit?.id === id);
-      if (y !== -1) return { location: 'mainboard', coords: { x, y } };
+      if (y !== -1) {
+        return { location: 'mainboard', coords: { x, y } };
+      }
     }
     const index = this.sideboard.findIndex((unit) => unit?.id === id);
     return index === -1 ? undefined : { location: 'sideboard', index };
@@ -136,15 +137,18 @@ export class Player {
 
   movePokemon(id: number, to: PokemonLocation) {
     const from = this.locate(id);
-    if (!from) return;
+    if (!from) {
+      return;
+    }
     const target = this.at(to);
     if (
       from.location === 'sideboard' &&
       to.location === 'mainboard' &&
       !target &&
       !this.canAddPokemonToMainboard()
-    )
+    ) {
       return;
+    }
     this.put(to, this.at(from));
     this.put(from, target);
   }
@@ -154,7 +158,9 @@ export class Player {
   }
 
   reroll() {
-    if (this.gold < REROLL_COST) return false;
+    if (this.gold < REROLL_COST) {
+      return false;
+    }
     this.gold -= REROLL_COST;
     this.refreshShop();
     return true;
@@ -162,11 +168,17 @@ export class Player {
 
   buyPokemon(index: number) {
     const name = this.currentShop[index];
-    if (!name) return;
+    if (!name) {
+      return;
+    }
     const cost = this.pool.pokemonData[name].tier;
-    if (this.gold < cost) return;
+    if (this.gold < cost) {
+      return;
+    }
     const purchase = this.addPokemon(name);
-    if (!purchase) return;
+    if (!purchase) {
+      return;
+    }
     this.gold -= cost;
     this.currentShop[index] = undefined;
     return purchase;
@@ -177,34 +189,48 @@ export class Player {
     const evolutions: Evolution[] = [];
     let unit: OwnedPokemon = { id: this.nextId, name };
     // A third copy can merge directly into the team even with a full bench.
-    if (index !== -1) this.sideboard[index] = unit;
+    if (index !== -1) {
+      this.sideboard[index] = unit;
+    }
     const added = unit;
     while (true) {
       const evolution = this.pool.pokemonData[unit.name].evolution;
-      if (!evolution) break;
+      if (!evolution) {
+        break;
+      }
       const matches = [...this.deployed, ...this.sideboard].filter(
         (other): other is OwnedPokemon => other?.name === unit.name
       );
-      if (index === -1 && !evolutions.length) matches.push(unit);
-      if (matches.length < 3) break;
+      if (index === -1 && !evolutions.length) {
+        matches.push(unit);
+      }
+      if (matches.length < 3) {
+        break;
+      }
       const consumed = matches.slice(0, 3);
       const location = this.locate(consumed[0].id)!;
       for (const other of consumed) {
         const slot = this.locate(other.id);
-        if (slot) this.put(slot, undefined);
+        if (slot) {
+          this.put(slot, undefined);
+        }
       }
       unit = { id: ++this.nextId, name: evolution };
       this.put(location, unit);
       evolutions.push({ consumed, result: unit, location });
     }
-    if (index === -1 && !evolutions.length) return;
+    if (index === -1 && !evolutions.length) {
+      return;
+    }
     this.nextId++;
     return { added, index, evolutions };
   }
 
   sellPokemon(id: number) {
     const location = this.locate(id);
-    if (!location) return;
+    if (!location) {
+      return;
+    }
     const unit = this.at(location)!;
     const { tier, stage } = this.pool.pokemonData[unit.name];
     this.gold += tier + 2 * (stage - 1);
