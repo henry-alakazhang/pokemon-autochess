@@ -531,7 +531,8 @@ export function takeEnemyTurn(player: Player, strategy: AIStrategy) {
           pokemonData[unit.name].basicAttack.range === 1
             ? Math.ceil(BOARD_WIDTH / 2)
             : BOARD_WIDTH - 1;
-        player.mainboard[nextColumn[row]++][row] = unit;
+        player.mainboard[nextColumn[row]][row] = unit;
+        nextColumn[row]++;
       });
 
       strategy

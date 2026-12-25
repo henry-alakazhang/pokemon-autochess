@@ -214,14 +214,14 @@ export class Player {
           this.put(slot, undefined);
         }
       }
-      unit = { id: ++this.nextId, name: evolution };
+      unit = { id: unit.id + 1, name: evolution };
       this.put(location, unit);
       evolutions.push({ consumed, result: unit, location });
     }
     if (index === -1 && !evolutions.length) {
       return;
     }
-    this.nextId++;
+    this.nextId = unit.id + 1;
     return { added, index, evolutions };
   }
 
