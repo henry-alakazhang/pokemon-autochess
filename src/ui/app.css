@@ -21,18 +21,6 @@ body {
   padding: 24px 16px;
 }
 
-.game-canvas {
-  color: #000;
-}
-
-.game-canvas[hidden] {
-  display: none;
-}
-
-canvas {
-  display: block;
-}
-
 .description {
   font-family: 'Anonymous Pro', monospace;
   max-width: 800px;

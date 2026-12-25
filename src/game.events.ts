@@ -4,5 +4,3 @@ export const GameEvents = {
   LOAD_COMPLETE: 'loadComplete',
   EXIT_TO_MENU: 'exitToMenu',
 } as const;
-
-export const LOADED_REGISTRY_KEY = 'assetsLoaded';
