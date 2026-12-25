@@ -1,33 +1,31 @@
 import { PokemonName } from '../../core/pokemon.model';
 import { Button } from '../../objects/button.object';
-import { Player } from '../../objects/player.object';
+import { PlayerObject } from '../../objects/player.object';
 import { PokemonForSaleObject } from '../../objects/pokemon-for-sale.object';
 import { defaultStyle, titleStyle } from '../../objects/text.helpers';
 import { Coords } from './combat/combat.helpers';
 import { GameMode } from './game.helpers';
-import { ShopPool } from './shop.helpers';
 
 const CELL_WIDTH = 140;
 const CELL_HEIGHT = 90;
 const CELL_COUNT = 5;
 const POKEMON_OFFSET = 10;
-const REROLL_COST = 2;
+
 const BORDER_SIZE = 50;
 
 export interface ShopSceneData {
   readonly gameMode: GameMode;
-  readonly player: Player;
-  readonly pool: ShopPool;
+  readonly player: PlayerObject;
 }
 
 export class ShopScene extends Phaser.Scene {
   static readonly KEY = 'ShopScene';
   private centre: Coords = { x: 0, y: 0 };
-  private pokemonForSale: PokemonForSaleObject[] = Array(CELL_COUNT);
+  private pokemonForSale: (PokemonForSaleObject | undefined)[] =
+    Array(CELL_COUNT);
 
   private gameMode: GameMode;
-  private player: Player;
-  private pool: ShopPool;
+  private player: PlayerObject;
 
   private oddsTitle: Phaser.GameObjects.Text;
   private oddsTexts: Phaser.GameObjects.Text[];
@@ -45,7 +43,6 @@ export class ShopScene extends Phaser.Scene {
   create(data: ShopSceneData): void {
     this.gameMode = data.gameMode;
     this.player = data.player;
-    this.pool = data.pool;
 
     this.drawBase();
     this.reroll();
@@ -55,12 +52,8 @@ export class ShopScene extends Phaser.Scene {
     );
 
     rerollButton.on(Button.Events.CLICK, () => {
-      // maybe not best to be handled by the shop
-      if (this.player.gold >= REROLL_COST) {
-        this.player.gold -= REROLL_COST;
-        this.reroll();
-      } else {
-        console.log('Not enough gold to reroll');
+      if (this.player.model.reroll()) {
+        this.renderShop();
       }
     });
 
@@ -155,56 +148,60 @@ export class ShopScene extends Phaser.Scene {
       .text(
         this.centre.x,
         this.centre.y + height / 2 - 5,
-        `${this.player.gold}`
+        `${this.player.model.gold}`
       )
       .setOrigin(0);
   }
 
   update() {
-    this.playerGoldText.setText(`${this.player.gold}`);
+    this.playerGoldText.setText(`${this.player.model.gold}`);
 
     // update this here; it gets called on round start anyway so it should always be up-to-date
-    this.gameMode.levels[this.player.level].shopOdds.forEach((rate, i) => {
-      if (i > 0) {
-        this.oddsTexts[i].setText(`${rate}%`);
+    this.gameMode.levels[this.player.model.level].shopOdds.forEach(
+      (rate, i) => {
+        if (i > 0) {
+          this.oddsTexts[i].setText(`${rate}%`);
+        }
       }
-    });
+    );
   }
 
   /**
    * Refreshes the shop with new pokemon.
    */
   reroll(): void {
-    // Remove the old pokemon
-    this.pokemonForSale.forEach((pokemon) => {
-      pokemon.destroy();
-    });
+    this.player.model.refreshShop();
+    this.renderShop();
+  }
 
-    let newShop = this.pool.reroll(
-      this.player,
-      this.pokemonForSale.map((pokemon) => pokemon.pokemonName)
-    );
-
+  private renderShop() {
+    this.pokemonForSale.forEach((pokemon) => pokemon?.destroy());
     // If in the DEBUG game mode, allow manual overrides from the console.
     const debugShop = (window as unknown as { DEBUG_FORCE_SHOP: PokemonName[] })
       .DEBUG_FORCE_SHOP;
     if (this.gameMode.name === 'debug' && debugShop) {
-      newShop = debugShop;
+      this.player.model.currentShop = [...debugShop];
     }
 
-    this.pokemonForSale = newShop.map((pokemon, i) => {
+    this.pokemonForSale = this.player.model.currentShop.map((pokemon, i) => {
+      if (!pokemon) {
+        return undefined;
+      }
       const currCoords = this.getCoordinatesForShopIndex(i);
-      return new PokemonForSaleObject(this, currCoords, pokemon, this.player);
+      return new PokemonForSaleObject(
+        this,
+        currCoords,
+        pokemon,
+        this.player.model
+      );
     });
   }
 
   buyPokemon(index: number): boolean {
-    const bought = this.player.buyPokemon(
-      this.pokemonForSale[index].pokemonName
-    );
+    const bought = this.player.buyPokemon(index);
     if (bought) {
-      this.pokemonForSale[index].destroy();
-      delete this.pokemonForSale[index];
+      this.pokemonForSale[index]?.destroy();
+      this.pokemonForSale[index] = undefined;
     }
     return bought;
   }

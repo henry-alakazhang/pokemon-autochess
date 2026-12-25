@@ -1,0 +1,249 @@
+import { computed, makeAutoObservable } from 'mobx';
+import type { GameMode, Stage } from '../scenes/game/game.helpers';
+import type { ShopPool } from '../scenes/game/shop.helpers';
+import { type Category, getSynergyTier, synergyData } from './game.model';
+import type { PokemonName } from './pokemon.model';
+
+export const BOARD_WIDTH = 6;
+export const BENCH_SIZE = 8;
+export const REROLL_COST = 2;
+
+export interface OwnedPokemon {
+  readonly id: number;
+  readonly name: PokemonName;
+}
+
+export type PokemonLocation =
+  | { location: 'mainboard'; coords: { x: number; y: number } }
+  | { location: 'sideboard'; index: number };
+
+export interface Evolution {
+  consumed: OwnedPokemon[];
+  result: OwnedPokemon;
+  location: PokemonLocation;
+}
+
+export class Player {
+  hp = 100;
+  gold: number;
+  level: number;
+  exp = 0;
+  streak = 0;
+  synergyState = { steel: 0 };
+  mainboard = Array.from({ length: BOARD_WIDTH }, () =>
+    Array<OwnedPokemon | undefined>(BOARD_WIDTH).fill(undefined)
+  );
+  sideboard = Array<OwnedPokemon | undefined>(BENCH_SIZE).fill(undefined);
+  currentShop = Array<PokemonName | undefined>(5).fill(undefined);
+  private nextId = 1;
+
+  constructor(
+    readonly playerName: string,
+    readonly mode: GameMode,
+    readonly pool: ShopPool
+  ) {
+    this.gold = mode.startingGold;
+    this.level = mode.stages[0].autolevel ?? 0;
+    makeAutoObservable(this, {
+      mode: false,
+      pool: false,
+      synergyMap: computed.struct,
+    });
+  }
+
+  get teamSize() {
+    return this.mode.levels[this.level].teamSize;
+  }
+
+  setLevel(level: number) {
+    this.level = Math.max(0, Math.min(level, this.mode.levels.length - 1));
+  }
+
+  gainGold(amount: number) {
+    this.gold += amount;
+  }
+
+  get deployed() {
+    return this.mainboard.flat().filter((unit) => unit !== undefined);
+  }
+
+  get synergyMap() {
+    const counts: Partial<Record<Category, number>> = {};
+    const seen = new Set<PokemonName>();
+    for (const unit of this.deployed) {
+      const { base, categories } = this.pool.pokemonData[unit.name];
+      if (seen.has(base)) {
+        continue;
+      }
+      seen.add(base);
+      for (const category of categories) {
+        counts[category] = (counts[category] ?? 0) + 1;
+      }
+    }
+    return counts;
+  }
+
+  get synergies() {
+    return Object.entries(this.synergyMap)
+      .map(([key, count]) => {
+        const category = key as Category;
+        return {
+          category,
+          count,
+          tier: getSynergyTier(synergyData[category], count),
+        };
+      })
+      .sort(
+        (a, b) =>
+          b.tier - a.tier ||
+          b.count - a.count ||
+          a.category.localeCompare(b.category)
+      );
+  }
+
+  canAddPokemonToMainboard() {
+    return this.deployed.length < this.teamSize;
+  }
+
+  canAddPokemonToSideboard() {
+    return this.sideboard.includes(undefined);
+  }
+
+  at(location: PokemonLocation) {
+    return location.location === 'mainboard'
+      ? this.mainboard[location.coords.x][location.coords.y]
+      : this.sideboard[location.index];
+  }
+
+  private put(location: PokemonLocation, unit?: OwnedPokemon) {
+    if (location.location === 'mainboard') {
+      this.mainboard[location.coords.x][location.coords.y] = unit;
+    } else {
+      this.sideboard[location.index] = unit;
+    }
+  }
+
+  locate(id: number): PokemonLocation | undefined {
+    for (const [x, column] of this.mainboard.entries()) {
+      const y = column.findIndex((unit) => unit?.id === id);
+      if (y !== -1) {
+        return { location: 'mainboard', coords: { x, y } };
+      }
+    }
+    const index = this.sideboard.findIndex((unit) => unit?.id === id);
+    return index === -1 ? undefined : { location: 'sideboard', index };
+  }
+
+  movePokemon(id: number, to: PokemonLocation) {
+    const from = this.locate(id);
+    if (!from) {
+      return;
+    }
+    const target = this.at(to);
+    if (
+      from.location === 'sideboard' &&
+      to.location === 'mainboard' &&
+      !target &&
+      !this.canAddPokemonToMainboard()
+    ) {
+      return;
+    }
+    this.put(to, this.at(from));
+    this.put(from, target);
+  }
+
+  refreshShop() {
+    this.currentShop = this.pool.reroll(this, this.currentShop);
+  }
+
+  reroll() {
+    if (this.gold < REROLL_COST) {
+      return false;
+    }
+    this.gold -= REROLL_COST;
+    this.refreshShop();
+    return true;
+  }
+
+  buyPokemon(index: number) {
+    const name = this.currentShop[index];
+    if (!name) {
+      return;
+    }
+    const cost = this.pool.pokemonData[name].tier;
+    if (this.gold < cost) {
+      return;
+    }
+    const purchase = this.addPokemon(name);
+    if (!purchase) {
+      return;
+    }
+    this.gold -= cost;
+    this.currentShop[index] = undefined;
+    return purchase;
+  }
+
+  addPokemon(name: PokemonName) {
+    const index = this.sideboard.indexOf(undefined);
+    const evolutions: Evolution[] = [];
+    let unit: OwnedPokemon = { id: this.nextId, name };
+    // A third copy can merge directly into the team even with a full bench.
+    if (index !== -1) {
+      this.sideboard[index] = unit;
+    }
+    const added = unit;
+    while (true) {
+      const evolution = this.pool.pokemonData[unit.name].evolution;
+      if (!evolution) {
+        break;
+      }
+      const matches = [...this.deployed, ...this.sideboard].filter(
+        (other): other is OwnedPokemon => other?.name === unit.name
+      );
+      if (index === -1 && !evolutions.length) {
+        matches.push(unit);
+      }
+      if (matches.length < 3) {
+        break;
+      }
+      const consumed = matches.slice(0, 3);
+      const location = this.locate(consumed[0].id)!;
+      for (const other of consumed) {
+        const slot = this.locate(other.id);
+        if (slot) {
+          this.put(slot, undefined);
+        }
+      }
+      unit = { id: unit.id + 1, name: evolution };
+      this.put(location, unit);
+      evolutions.push({ consumed, result: unit, location });
+    }
+    if (index === -1 && !evolutions.length) {
+      return;
+    }
+    this.nextId = unit.id + 1;
+    return { added, index, evolutions };
+  }
+
+  sellPokemon(id: number) {
+    const location = this.locate(id);
+    if (!location) {
+      return;
+    }
+    const unit = this.at(location)!;
+    const { tier, stage } = this.pool.pokemonData[unit.name];
+    this.gold += tier + 2 * (stage - 1);
+    this.pool.returnToShop(unit.name);
+    this.put(location, undefined);
+  }
+
+  battleResult(won: boolean, stage: Stage) {
+    if (won) {
+      this.streak = Math.max(1, this.streak + 1);
+    } else {
+      this.streak = Math.min(-1, this.streak - 1);
+      this.hp = Math.max(0, this.hp - stage.damage());
+    }
+    this.gold += stage.gold(this, won, Math.abs(this.streak));
+  }
+}

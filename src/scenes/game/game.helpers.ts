@@ -1,9 +1,11 @@
-import { getSynergyTier, synergyData } from '../../core/game.model';
 import { getPokemonStrength } from '../../core/pokemon.helpers';
-import { Pokemon, PokemonName } from '../../core/pokemon.model';
-import { flatten, isDefined, shuffle } from '../../helpers';
-import { Player } from '../../objects/player.object';
+import { Pokemon, PokemonName, pokemonData } from '../../core/pokemon.model';
+import { shuffle } from '../../helpers';
+import type { Player } from '../../core/player';
+import { BOARD_WIDTH } from '../../core/player';
 import { Coords } from './combat/combat.helpers';
+
+export { BOARD_WIDTH };
 
 // fixme: scale this off the canvas size
 /** X-coordinate of the center of the grid */
@@ -11,7 +13,6 @@ export const GRID_X = 450;
 /** Y-coordinate of the center of the grid */
 export const GRID_Y = 300;
 export const CELL_WIDTH = 70;
-export const BOARD_WIDTH = 6;
 
 /**
  * Returns the graphical x and y coordinates for a spot in the mainboard
@@ -254,15 +255,13 @@ export function getRandomNames(amount: number): string[] {
 }
 
 export function calculateBoardStrength(player: Player): number {
-  const totalStrength = flatten(player.mainboard)
-    .filter(isDefined)
-    .map((pokemon) => getPokemonStrength(pokemon.basePokemon))
+  const totalStrength = player.deployed
+    .map((pokemon) => getPokemonStrength(pokemonData[pokemon.name]))
     .reduce((a, b) => a + b, 0);
-  const totalSynergyTiers = player.synergies
-    .map((synergy) =>
-      getSynergyTier(synergyData[synergy.category], synergy.count)
-    )
-    .reduce((a, b) => a + 2 ** (b - 1), 0);
+  const totalSynergyTiers = player.synergies.reduce(
+    (total, { tier }) => total + 2 ** (tier - 1),
+    0
+  );
 
   return totalStrength + totalSynergyTiers;
 }

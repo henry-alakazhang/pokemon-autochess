@@ -2,19 +2,19 @@ import { Category, getSynergyTier, synergyData } from '../../core/game.model';
 import { getPokemonStrength } from '../../core/pokemon.helpers';
 import { Pokemon, pokemonData, PokemonName } from '../../core/pokemon.model';
 import { flatten, getRandomInArray, isDefined } from '../../helpers';
-import { Player } from '../player.object';
-import { PokemonObject } from '../pokemon.object';
+import { Player, OwnedPokemon, BOARD_WIDTH } from '../../core/player';
+import { runInAction } from 'mobx';
 
 export interface AIStrategy {
   readonly name: string;
   /** Given a player (with access to the current shop), return the Pokemon to buy */
   readonly decideBuys: (player: Player) => PokemonName[];
   /** Given a player (with access to their main/sideboard), order the Pokemon by priority to place on board */
-  readonly prioritiseBoard: (player: Player) => PokemonObject[];
+  readonly prioritiseBoard: (player: Player) => OwnedPokemon[];
   /** Given a player (with access to their gold/board), decide whether to reroll the sholl or not */
   readonly decideReroll: (player: Player) => boolean;
   /** Given a player (with access to their main/sideboard), decide whether to sell any Pokemon */
-  readonly decideSells?: (player: Player) => PokemonObject[];
+  readonly decideSells?: (player: Player) => OwnedPokemon[];
 }
 
 /**
@@ -23,17 +23,19 @@ export interface AIStrategy {
  */
 function genericPrioritiseBoard(
   player: Player,
-  sortFn = (a: PokemonObject, b: PokemonObject) =>
-    getPokemonStrength(b.basePokemon) - getPokemonStrength(a.basePokemon)
-): PokemonObject[] {
+  sortFn = (a: OwnedPokemon, b: OwnedPokemon) =>
+    getPokemonStrength(pokemonData[b.name]) -
+    getPokemonStrength(pokemonData[a.name])
+): OwnedPokemon[] {
   // Shortcut: For board size <= 2 just play strongest units.
   // ignore any specialised ordering logic as well.
   if (player.teamSize <= 2) {
     return [...flatten(player.mainboard), ...player.sideboard]
       .filter(isDefined)
       .sort(
-        (a: PokemonObject, b: PokemonObject) =>
-          getPokemonStrength(b.basePokemon) - getPokemonStrength(a.basePokemon)
+        (a: OwnedPokemon, b: OwnedPokemon) =>
+          getPokemonStrength(pokemonData[b.name]) -
+          getPokemonStrength(pokemonData[a.name])
       );
   }
 
@@ -48,15 +50,15 @@ function genericPrioritiseBoard(
   // ==========================================================
   const allSynergies: { [k in Category]?: number } = {};
   const seenPokemon: { [k in PokemonName]?: boolean } = {};
-  let deduplicatedPokemon: PokemonObject[] = [];
-  const duplicates: PokemonObject[] = [];
+  let deduplicatedPokemon: OwnedPokemon[] = [];
+  const duplicates: OwnedPokemon[] = [];
   allPokemon.forEach((pokemon) => {
-    if (seenPokemon[pokemon.basePokemon.base]) {
+    if (seenPokemon[pokemonData[pokemon.name].base]) {
       duplicates.push(pokemon);
       return;
     }
 
-    pokemon.basePokemon.categories.forEach((category) => {
+    pokemonData[pokemon.name].categories.forEach((category) => {
       // add 1 to the synergy, capping out at current max team size
       // eg. if 3 units on board and have 4 of a synergy on bench,
       // the max possible count for that synergy is still 3
@@ -66,23 +68,23 @@ function genericPrioritiseBoard(
       );
     });
     deduplicatedPokemon.push(pokemon);
-    seenPokemon[pokemon.basePokemon.base] = true;
+    seenPokemon[pokemonData[pokemon.name].base] = true;
   });
 
   // ==========================================================
   // STEP 2:
   // track a board and synergies we're building as we go
   // ==========================================================
-  const currentBoard: PokemonObject[] = [];
+  const currentBoard: OwnedPokemon[] = [];
   const currentSynergyCounts: { [k in Category]?: number } = {};
   /** Function that adds a Pokemon to the current board we're building */
-  const addToCurrentBoard = (pokemon: PokemonObject) => {
+  const addToCurrentBoard = (pokemon: OwnedPokemon) => {
     //  add to board
     currentBoard.push(pokemon);
     // remove from current working list
     deduplicatedPokemon = deduplicatedPokemon.filter((p) => p !== pokemon);
     // and count synergies
-    pokemon.basePokemon.categories.forEach((category) => {
+    pokemonData[pokemon.name].categories.forEach((category) => {
       currentSynergyCounts[category] =
         (currentSynergyCounts[category] ?? 0) + 1;
     });
@@ -93,6 +95,9 @@ function genericPrioritiseBoard(
   // Always add the "strongest" Pokemon, which should be
   // the first Pokemon in the list (sorted by strength)
   // ==========================================================
+  if (!deduplicatedPokemon.length) {
+    return [];
+  }
   addToCurrentBoard(deduplicatedPokemon[0]);
 
   // ==========================================================
@@ -137,7 +142,7 @@ function genericPrioritiseBoard(
       ) < biggestSynergyHighestTier
     ) {
       const mainSynergyMon = deduplicatedPokemon.find((pokemon) =>
-        pokemon.basePokemon.categories.includes(biggestSynergy)
+        pokemonData[pokemon.name].categories.includes(biggestSynergy)
       );
       if (mainSynergyMon) {
         addToCurrentBoard(mainSynergyMon);
@@ -148,7 +153,7 @@ function genericPrioritiseBoard(
     // otherwise, try to add some splash traits in
     const nextStrongestMon = deduplicatedPokemon[0];
     const improvesAnyTraitMon = deduplicatedPokemon.find((pokemon) =>
-      pokemon.basePokemon.categories.some(
+      pokemonData[pokemon.name].categories.some(
         (category) =>
           getSynergyTier(
             synergyData[category],
@@ -162,8 +167,8 @@ function genericPrioritiseBoard(
     );
     if (
       improvesAnyTraitMon &&
-      getPokemonStrength(nextStrongestMon.basePokemon) -
-        getPokemonStrength(improvesAnyTraitMon.basePokemon) <=
+      getPokemonStrength(pokemonData[nextStrongestMon.name]) -
+        getPokemonStrength(pokemonData[improvesAnyTraitMon.name]) <=
         2
     ) {
       // if the trait bot is not significantly weaker than the next strongest Pokemon, add it
@@ -211,15 +216,15 @@ function decideWant(
   [...flatten(player.mainboard), ...player.sideboard]
     .filter(isDefined)
     .forEach((pokemon) => {
-      const count = 3 ** (pokemon.basePokemon.stage - 1);
-      totalCopies[pokemon.basePokemon.base] =
-        (totalCopies[pokemon.basePokemon.base] ?? 0) + count;
+      const count = 3 ** (pokemonData[pokemon.name].stage - 1);
+      totalCopies[pokemonData[pokemon.name].base] =
+        (totalCopies[pokemonData[pokemon.name].base] ?? 0) + count;
     });
 
   // find board Pokemon with a lot of copies: that's the reroll target
   const allBoardUnits = flatten(player.mainboard)
     .filter(isDefined)
-    .map((pokemon) => pokemon.basePokemon.base);
+    .map((pokemon) => pokemonData[pokemon.name].base);
   const rerollTarget = allBoardUnits.find(
     (pokemonName) =>
       (totalCopies[pokemonName] ?? 0) >= 3 &&
@@ -243,10 +248,10 @@ function decideWant(
   // note: this should be sorted by approxiamte strength because he sideboard should be
   const potentialNextUnits = player.sideboard
     .filter(isDefined)
-    .filter((pokemon) => willImproveSynergies(pokemon.basePokemon));
+    .filter((pokemon) => willImproveSynergies(pokemonData[pokemon.name]));
   // and also find if there are any already-evolved ready-to-go ones.
   const strongNextUnit = potentialNextUnits.find(
-    (pokemon) => pokemon.basePokemon.stage >= 2
+    (pokemon) => pokemonData[pokemon.name].stage >= 2
   );
 
   // then we decide if we want the Pokemon
@@ -330,7 +335,7 @@ function decideWant(
     if (
       (potentialNextUnits.length < 6 - player.teamSize ||
         potentialNextUnits.some(
-          (potentialUnit) => potentialUnit.basePokemon.tier < pokemon.tier
+          (potentialUnit) => pokemonData[potentialUnit.name].tier < pokemon.tier
         )) &&
       pokemon.categories.some(
         (category) =>
@@ -378,7 +383,9 @@ function genericDecideSells(player: Player) {
 
   const wanted = decideWant(
     player,
-    player.sideboard.filter(isDefined).map((pokemon) => pokemon?.basePokemon),
+    player.sideboard
+      .filter(isDefined)
+      .map((pokemon) => pokemonData[pokemon.name]),
     { strict: true }
   );
   return (
@@ -394,11 +401,12 @@ function genericDecideSells(player: Player) {
 const basicFlexAI: AIStrategy = {
   name: 'Basic Flex',
   decideBuys: (player: Player) => {
+    const offers = player.currentShop.filter(isDefined);
     const wants = decideWant(
       player,
-      player.currentShop.map((pokemon) => pokemonData[pokemon])
+      offers.map((pokemon) => pokemonData[pokemon])
     );
-    return player.currentShop.filter((_, index) => wants[index] === true);
+    return offers.filter((_, index) => wants[index] === true);
   },
   prioritiseBoard: genericPrioritiseBoard,
   // always reroll if enough gold to buy some units
@@ -415,12 +423,13 @@ function generateHardForceAI(
     name: `Hard Force ${primary} + ${splash.join(' + ')}`,
     /** Buy Pokemon of the categories being forced */
     decideBuys: (player: Player) => {
+      const offers = player.currentShop.filter(isDefined);
       const wants = decideWant(
         player,
-        player.currentShop.map((pokemon) => pokemonData[pokemon]),
+        offers.map((pokemon) => pokemonData[pokemon]),
         { forced: primary ? [primary, ...splash] : splash }
       );
-      return player.currentShop.filter((_, index) => wants[index] === true);
+      return offers.filter((_, index) => wants[index] === true);
     },
     /**
      * Prioritise Pokemon that will match the forced types
@@ -430,19 +439,20 @@ function generateHardForceAI(
       return genericPrioritiseBoard(player, (a, b) => {
         // always prioritise primary force units (if there is a primary trait)
         const primaryCategoryDiff =
-          b.basePokemon.categories.filter((c) => c === primary).length -
-          a.basePokemon.categories.filter((c) => c === primary).length;
+          pokemonData[b.name].categories.filter((c) => c === primary).length -
+          pokemonData[a.name].categories.filter((c) => c === primary).length;
 
         // include secondary categories based on how many there are
         const splashCategoryDiff =
-          b.basePokemon.categories.filter((category) =>
+          pokemonData[b.name].categories.filter((category) =>
             splash.includes(category)
           ).length -
-          a.basePokemon.categories.filter((category) =>
+          pokemonData[a.name].categories.filter((category) =>
             splash.includes(category)
           ).length;
         const pokemonStrengthDiff =
-          getPokemonStrength(b.basePokemon) - getPokemonStrength(a.basePokemon);
+          getPokemonStrength(pokemonData[b.name]) -
+          getPokemonStrength(pokemonData[a.name]);
         // pick Pokemon that fit the categories, then order by power
         return primaryCategoryDiff || splashCategoryDiff || pokemonStrengthDiff;
       });
@@ -496,4 +506,45 @@ export function getRandomAI(): AIStrategy {
 
   // plus some hard forcers
   return getRandomInArray(hardForceStrategies);
+}
+
+export function takeEnemyTurn(player: Player, strategy: AIStrategy) {
+  runInAction(() => {
+    player.refreshShop();
+    do {
+      for (const name of strategy.decideBuys(player)) {
+        player.buyPokemon(player.currentShop.indexOf(name));
+      }
+
+      const order = strategy.prioritiseBoard(player);
+      for (const column of player.mainboard) {
+        column.fill(undefined);
+      }
+      player.sideboard.fill(undefined);
+      const nextColumn = Array(BOARD_WIDTH).fill(0);
+      order.forEach((unit, index) => {
+        if (index >= player.teamSize) {
+          player.sideboard[index - player.teamSize] = unit;
+          return;
+        }
+        const row =
+          pokemonData[unit.name].basicAttack.range === 1
+            ? Math.ceil(BOARD_WIDTH / 2)
+            : BOARD_WIDTH - 1;
+        player.mainboard[nextColumn[row]][row] = unit;
+        nextColumn[row]++;
+      });
+
+      strategy
+        .decideSells?.(player)
+        .forEach((unit) => player.sellPokemon(unit.id));
+      if (!player.canAddPokemonToSideboard()) {
+        player.sideboard.slice(-3).forEach((unit) => {
+          if (unit) {
+            player.sellPokemon(unit.id);
+          }
+        });
+      }
+    } while (strategy.decideReroll(player) && player.reroll());
+  });
 }

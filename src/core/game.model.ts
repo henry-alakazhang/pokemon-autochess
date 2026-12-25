@@ -1,6 +1,7 @@
+import { action } from 'mobx';
 import { flatten, getRandomInArray, isDefined } from '../helpers';
 import { FloatingText } from '../objects/floating-text.object';
-import { Player } from '../objects/player.object';
+import { PlayerObject } from '../objects/player.object';
 import { PokemonObject } from '../objects/pokemon.object';
 import {
   getCenter,
@@ -18,6 +19,7 @@ import {
   getCoordinatesForMainboard,
 } from '../scenes/game/game.helpers';
 import { GameScene } from '../scenes/game/game.scene';
+import type { Player } from './player';
 import { NEGATIVE_STATUS, Status } from './status.model';
 
 export type Type =
@@ -64,7 +66,7 @@ export interface Effect<ExtraConfig = unknown> {
   readonly onMoveUse?: (
     config: {
       scene: CombatScene;
-      player: Player;
+      player: PlayerObject;
       board: CombatScene['board'];
       user: PokemonObject;
     } & ExtraConfig
@@ -73,7 +75,7 @@ export interface Effect<ExtraConfig = unknown> {
   readonly onHit?: (
     config: {
       scene: CombatScene;
-      player: Player;
+      player: PlayerObject;
       board: CombatScene['board'];
       attacker: PokemonObject;
       defender: PokemonObject;
@@ -85,7 +87,7 @@ export interface Effect<ExtraConfig = unknown> {
   readonly onBeingHit?: (
     config: {
       scene: CombatScene;
-      player: Player;
+      player: PlayerObject;
       board: CombatScene['board'];
       attacker: PokemonObject;
       defender: PokemonObject;
@@ -97,7 +99,7 @@ export interface Effect<ExtraConfig = unknown> {
   readonly onDeath?: (
     config: {
       scene: CombatScene;
-      player: Player;
+      player: PlayerObject;
       board: CombatScene['board'];
       pokemon: PokemonObject;
       side: 'player' | 'enemy';
@@ -107,7 +109,7 @@ export interface Effect<ExtraConfig = unknown> {
   readonly onTurnStart?: (
     config: {
       scene: CombatScene;
-      player: Player;
+      player: PlayerObject;
       board: CombatScene['board'];
       pokemon: PokemonObject;
     } & ExtraConfig
@@ -116,7 +118,7 @@ export interface Effect<ExtraConfig = unknown> {
   readonly onTimer?: (
     config: {
       scene: CombatScene;
-      player: Player;
+      player: PlayerObject;
       board: CombatScene['board'];
       side: 'player' | 'enemy';
       /** Time elapsed in SECONDS */
@@ -127,7 +129,7 @@ export interface Effect<ExtraConfig = unknown> {
   readonly onRoundStart?: (
     config: {
       scene: CombatScene;
-      player: Player;
+      player: PlayerObject;
       board: CombatScene['board'];
       side: 'player' | 'enemy';
     } & ExtraConfig
@@ -136,7 +138,7 @@ export interface Effect<ExtraConfig = unknown> {
   readonly onRoundEnd?: (
     config: {
       scene: GameScene;
-      player: Player;
+      player: PlayerObject;
       board: CombatScene['board'];
       won: boolean;
     } & ExtraConfig
@@ -144,7 +146,7 @@ export interface Effect<ExtraConfig = unknown> {
   /** Possible extra damage calculation */
   readonly calculateDamage?: (
     config: {
-      player: Player;
+      player: PlayerObject;
       attacker: PokemonObject;
       defender: PokemonObject;
       baseAmount: number;
@@ -216,6 +218,12 @@ export function getNextThreshold(synergy: Synergy, count: number) {
   }
 }
 
+const awardSteelCoins = action(
+  (player: Player, tier: number, amount: number) => {
+    player.synergyState.steel += tier === 2 ? amount * 2 : amount;
+  }
+);
+
 export const synergyData: { [k in Category]: Synergy } = {
   normal: {
     category: 'normal',
@@ -246,7 +254,7 @@ to Pick Up a Pokeball at end of round.
             scene.add.existing(
               new FloatingText(scene, pokemon.x, pokemon.y, 'Pick up!')
             );
-            player.gold++;
+            player.model.gainGold(1);
           }
         });
     },
@@ -978,19 +986,19 @@ the number of Gimmighoul Coins it has.
 
       // Gimmighoul gives extra coins when KO'd by the enemy
       if (pokemon.name === 'gimmighoul' && pokemon.side !== side) {
-        player.synergyState.steel += tier === 1 ? 25 : 50;
+        awardSteelCoins(player.model, tier, 25);
         // and can drop extra loot when synergy is at tier 2
         if (tier === 2) {
           // TODO: make this more exciting than just random money
           const rand = Math.random();
           if (rand > 0.9) {
-            player.gold += 2;
+            player.model.gainGold(2);
           } else if (rand > 0.6) {
-            player.gold++;
+            player.model.gainGold(1);
           }
         }
       } else {
-        player.synergyState.steel += tier === 1 ? 5 : 10;
+        awardSteelCoins(player.model, tier, 5);
       }
     },
     onTimer({ scene, board, player, side, count, time }) {
@@ -999,7 +1007,7 @@ the number of Gimmighoul Coins it has.
         return;
       }
 
-      const coins = player.synergyState.steel;
+      const coins = player.model.synergyState.steel;
       const sideGimmighoul = player.extraSynergyObjects.steel?.sprite;
 
       // Triggers at 10 seconds
@@ -1044,7 +1052,7 @@ the number of Gimmighoul Coins it has.
                 { isAttack: false, triggerEvents: false }
               );
               if (coins >= 150 && enemy.currentHP <= 0) {
-                player.synergyState.steel += tier === 1 ? 25 : 50;
+                awardSteelCoins(player.model, tier, 25);
               }
             }
           });
@@ -1098,7 +1106,7 @@ the number of Gimmighoul Coins it has.
         return;
       }
 
-      const coins = player.synergyState.steel;
+      const coins = player.model.synergyState.steel;
       const gimmighoul = player.extraSynergyObjects.steel?.sprite;
 
       // These fields are all unused but needed to satisfy the Move types and display correctly.

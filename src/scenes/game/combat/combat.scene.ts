@@ -4,7 +4,7 @@ import { PokemonName } from '../../../core/pokemon.model';
 import { flatten, generateId, isDefined } from '../../../helpers';
 import { DamageChart } from '../../../objects/damage-chart.object';
 import { FloatingText } from '../../../objects/floating-text.object';
-import { Player } from '../../../objects/player.object';
+import { PlayerObject } from '../../../objects/player.object';
 import {
   PokemonAnimationType,
   PokemonObject,
@@ -45,8 +45,8 @@ export interface CombatEndEvent {
 }
 export type CombatBoard = Array<Array<PokemonObject | undefined>>;
 export interface CombatSceneData {
-  readonly player: Player;
-  readonly enemy: Player;
+  readonly player: PlayerObject;
+  readonly enemy: PlayerObject;
   /**
    * Whether to automatically start Pokemon turns.
    * Only really used to disable this in tests.
@@ -82,8 +82,8 @@ export class CombatScene extends Scene {
   private timer: number;
 
   private players: {
-    player: Player;
-    enemy: Player;
+    player: PlayerObject;
+    enemy: PlayerObject;
   };
 
   constructor() {
@@ -128,7 +128,7 @@ export class CombatScene extends Scene {
       .text(
         this.game.canvas.width / 2,
         50,
-        `VS ${data.enemy.playerName}`,
+        `VS ${data.enemy.model.playerName}`,
         defaultStyle
       )
       .setFontSize(17)

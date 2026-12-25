@@ -1,5 +1,5 @@
 import { expect } from '@jest/globals';
-import { Category } from '../core/game.model';
+import { type Category, getSynergyTier, synergyData } from '../core/game.model';
 import { PokemonName } from '../core/pokemon.model';
 import { Coords } from '../scenes/game/combat/combat.helpers';
 import {
@@ -60,12 +60,14 @@ export function createPlayer({
     board: board.map(({ name, location }) => ({ name, location })),
   });
 
-  // Force set the synergies
-  player.synergies = synergies.map(([category, count]) => ({
-    category,
-    count,
-  }));
-  // Don't call updateSynergies or it'll reset the manually updated ones.
+  // Combat fixtures can exercise a tier without fielding a full team.
+  Object.defineProperty(player, 'synergies', {
+    value: synergies.map(([category, count]) => ({
+      category,
+      count,
+      tier: getSynergyTier(synergyData[category], count),
+    })),
+  });
   return player;
 }
 

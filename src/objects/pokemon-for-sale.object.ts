@@ -1,7 +1,6 @@
 import { pokemonData, PokemonName } from '../core/pokemon.model';
-import { flatten } from '../helpers';
 import { Coords } from '../scenes/game/combat/combat.helpers';
-import { Player } from './player.object';
+import type { Player } from '../core/player';
 import { titleStyle } from './text.helpers';
 
 /**
@@ -20,7 +19,7 @@ export class PokemonForSaleObject extends Phaser.GameObjects.GameObject {
     public scene: Phaser.Scene,
     public centre: Coords,
     public pokemonName: PokemonName,
-    private player: Player
+    player: Player
   ) {
     super(scene, 'PokemonForSale');
 
@@ -37,8 +36,8 @@ export class PokemonForSaleObject extends Phaser.GameObjects.GameObject {
 
     // if player has any of a given pokemon, add a highlight to the shop item
     if (
-      [...flatten(player.mainboard), ...player.sideboard].some(
-        (p) => p?.basePokemon.base === pokemonName
+      [...player.deployed, ...player.sideboard].some(
+        (p) => p && pokemonData[p.name].base === pokemonName
       )
     ) {
       this.sheen = scene.add.graphics({ x: this.centre.x, y: this.centre.y });
