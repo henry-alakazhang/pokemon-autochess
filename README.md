@@ -7,7 +7,7 @@ Play at https://autochess.caterpie.ninja
 I don't own the concept of Pokemon, the sprites, or anything else related to Pokemon. Those belong to GameFreak, The Pokemon Company and Nintendo. I'm well aware such disclaimers don't really mean anything, but oh well.
 
 ## Resource credits
-All resources acquired from the [Pokemon Essentials Resource Pack](https://www.pokecommunity.com/threads/generation-9-resource-pack-v21-1.527398/)
+All Pokemon resources acquired from the [Pokemon Essentials Resource Pack](https://www.pokecommunity.com/threads/generation-9-resource-pack-v21-1.527398/)
 
 Specifically:
 
@@ -31,6 +31,8 @@ Pokemon Gen 9 Overworld sprites:
 -Gen 8 Pokemon Overworlds - SageDeoxys, Wolfang62, LarryTurbo, tammyclaydon
 -PLA Pokemon Overworlds - Boonzeet, DarkusShadow, princess-phoenix, Ezeart, WolfPP
 -Gen 9 Pokemon Overworlds - Azria, DarkusShadow, EduarPokeN, Carmanekko, StarWolff, Caruban
+
+Gen 5 font "Truth and Ideals" - bonzairob @ 3dPE
 
 ## Running the game
 

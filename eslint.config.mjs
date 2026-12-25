@@ -3,6 +3,7 @@ import js from "@eslint/js";
 import tsParser from "@typescript-eslint/parser";
 import localRules from "eslint-plugin-local-rules";
 import prettier from "eslint-plugin-prettier";
+import reactHooks from "eslint-plugin-react-hooks";
 import { defineConfig } from "eslint/config";
 import globals from "globals";
 import path from "node:path";
@@ -17,6 +18,8 @@ const compat = new FlatCompat({
 });
 
 export default defineConfig([{
+    ignores: ["build/**", "public/**"],
+}, {
     extends: compat.extends(
         "plugin:prettier/recommended",
         "plugin:@typescript-eslint/recommended",
@@ -26,6 +29,7 @@ export default defineConfig([{
     plugins: {
         prettier,
         "local-rules": localRules,
+        "react-hooks": reactHooks,
     },
 
     languageOptions: {
@@ -40,7 +44,7 @@ export default defineConfig([{
         sourceType: "module",
     },
 
-    files: ["**/*.ts"],
+    files: ["**/*.ts", "**/*.tsx"],
 
     rules: {
         "consistent-return": 0,
@@ -67,7 +71,9 @@ export default defineConfig([{
         "@typescript-eslint/explicit-member-accessibility": 0,
         "@typescript-eslint/explicit-module-boundary-types": 0,
         "@typescript-eslint/ban-types": 0,
-        "@typescript-eslint/no-shadow": 2
+        "@typescript-eslint/no-shadow": 2,
+        "react-hooks/rules-of-hooks": 2,
+        "react-hooks/exhaustive-deps": 1,
     },
 }, {
     files: ["**/*.spec.ts"],

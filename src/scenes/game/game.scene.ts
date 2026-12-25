@@ -7,7 +7,7 @@ import { NextCombatSidebar } from '../../objects/next-combat-sidebar.object';
 import { Player } from '../../objects/player.object';
 import { PokemonObject } from '../../objects/pokemon.object';
 import { defaultStyle, titleStyle } from '../../objects/text.helpers';
-import { MenuScene } from '../menu.scene';
+import { GameEvents } from '../../game.events';
 import { Coords } from './combat/combat.helpers';
 import {
   CombatEndEvent,
@@ -637,7 +637,8 @@ export class GameScene extends Phaser.Scene {
       .setText('Exit game')
       .off(Button.Events.CLICK)
       .once(Button.Events.CLICK, () => {
-        this.scene.start(MenuScene.KEY);
+        this.scene.stop();
+        this.game.events.emit(GameEvents.EXIT_TO_MENU);
       });
     // disable moving Pokemon on/off the board
     this.input.off(Phaser.Input.Events.POINTER_DOWN, this.movePokemonListener);
