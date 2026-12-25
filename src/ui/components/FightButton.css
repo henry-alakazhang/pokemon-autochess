@@ -3,7 +3,7 @@
  * The outline is the button itself showing around a slightly smaller inner shape.
  */
 .fight-button {
-  --cut: 32px;
+  --cut: 24px;
 
   position: relative;
   display: grid;

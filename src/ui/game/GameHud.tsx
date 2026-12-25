@@ -1,8 +1,8 @@
 import { observer } from 'mobx-react-lite';
 import type { GameState } from '../../core/game-state';
+import { CornerButton } from '../components/CornerButton';
 import { FightButton } from '../components/FightButton';
 import { MenuButton } from '../components/MenuButton';
-import { OctagonButton } from '../components/OctagonButton';
 import { Panel } from '../components/Panel';
 import './game-hud.css';
 
@@ -31,13 +31,11 @@ export const GameHud = observer(function GameHud({ state, onExit }: Props) {
         <>
           <div className="game-hud__action">
             <FightButton onClick={() => state.beginCombat()}>
-              Next Round
+              Fight!
             </FightButton>
           </div>
           <div className="game-hud__shop">
-            <OctagonButton onClick={() => state.toggleShop()}>
-              Shop
-            </OctagonButton>
+            <CornerButton onClick={() => state.toggleShop()}>Shop</CornerButton>
           </div>
         </>
       )}

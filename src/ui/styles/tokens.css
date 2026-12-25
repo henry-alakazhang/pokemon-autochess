@@ -46,10 +46,17 @@
   /* BAG / RUN / POKéMON octagons */
   --octagon-fill: #383838;
   --octagon-dot: #484848;
-  --octagon-outline: #f8f8f8;
   --octagon-text-outline: #202020;
   --octagon-bag: #f8c860;
   --octagon-bag-shade: #f8b028;
   --octagon-pokemon: #70f850;
   --octagon-pokemon-shade: #50c828;
+  /*
+   * Thin double edge: a light line, then a dark one inside it.
+   * From reference/bw-ui/bw-battle-touch-screen-2.png, which is blurry, so these are approximate.
+   */
+  --octagon-bag-edge: #d8c498;
+  --octagon-bag-edge-dark: #322400;
+  --octagon-pokemon-edge: #98c080;
+  --octagon-pokemon-edge-dark: #082a00;
 }

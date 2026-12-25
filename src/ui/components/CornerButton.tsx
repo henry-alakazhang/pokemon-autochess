@@ -1,5 +1,5 @@
 import { ButtonHTMLAttributes } from 'react';
-import './OctagonButton.css';
+import './CornerButton.css';
 
 interface Props
   extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'className'> {
@@ -7,7 +7,7 @@ interface Props
   tone?: 'bag' | 'pokemon';
 }
 
-export function OctagonButton({
+export function CornerButton({
   children,
   tone = 'pokemon',
   type = 'button',
@@ -16,14 +16,14 @@ export function OctagonButton({
   return (
     <button
       type={type}
-      className={`octagon-button octagon-button--${tone}`}
+      className={`corner-button corner-button--${tone}`}
       {...props}
     >
-      <span className="octagon-button__label">
-        <span className="octagon-button__outline" aria-hidden>
+      <span className="corner-button__label">
+        <span className="corner-button__outline" aria-hidden>
           {children}
         </span>
-        <span className="octagon-button__fill">{children}</span>
+        <span className="corner-button__fill">{children}</span>
       </span>
     </button>
   );

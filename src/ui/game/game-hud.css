@@ -48,8 +48,8 @@
 .game-hud__action {
   grid-area: action;
   place-self: center;
-  width: 296px;
-  height: 72px;
+  width: 192px;
+  height: 52px;
   pointer-events: auto;
 }
 
@@ -58,10 +58,11 @@
   height: auto;
 }
 
+/* Flush with the canvas corner */
 .game-hud__shop {
   grid-area: shop;
-  place-self: center;
-  width: 160px;
-  height: 64px;
+  place-self: end;
+  width: 150px;
+  height: 72px;
   pointer-events: auto;
 }
