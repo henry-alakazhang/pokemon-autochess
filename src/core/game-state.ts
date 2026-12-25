@@ -50,6 +50,8 @@ export class GameState {
   stageIndex = 0;
   round = 1;
   result: 'win' | 'loss' | undefined = undefined;
+  /** Final position, set when the human player is knocked out */
+  placement: number | undefined = undefined;
 
   constructor(readonly mode: GameMode) {
     this.pool = new ShopPool(
@@ -89,6 +91,8 @@ export class GameState {
     this.players = this.players.filter((player) => player.hp > 0);
     if (!this.humanPlayer.hp) {
       this.result = 'loss';
+      // Everyone still alive finished ahead. Players knocked out in the same round share a place.
+      this.placement = this.players.length + 1;
       return;
     }
     const lastRound = this.round === this.stage.rounds;

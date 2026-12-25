@@ -534,7 +534,7 @@ export class GameScene extends Phaser.Scene {
     if (this.state.result === 'loss') {
       const lossText = this.state.mode.isPVE
         ? 'GAME OVER'
-        : `YOU PLACED #${this.players.length}`;
+        : `YOU PLACED #${this.state.placement}`;
       this.add
         .text(GRID_X, GRID_Y, lossText, {
           ...defaultStyle,

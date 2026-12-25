@@ -40,3 +40,15 @@ test.each([true, false])('finishing a campaign with a win: %s', (won) => {
   expect(game.stage).toBe(stage);
   expect(game.round).toBe(2);
 });
+
+test('placement counts the players still alive when you are knocked out', () => {
+  const game = new GameState(getHyperRollGameMode());
+  const [human, survivor, ...rest] = game.players;
+  for (const player of [human, ...rest]) {
+    player.battleResult(false, { ...game.stage, damage: () => 100 });
+  }
+  game.advanceRound();
+  expect(survivor.hp).toBeGreaterThan(0);
+  expect(game.result).toBe('loss');
+  expect(game.placement).toBe(2);
+});
