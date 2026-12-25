@@ -1,16 +1,16 @@
 import { useEffect, useRef, useState } from 'react';
 import { createGame } from '../../game';
 import { GameEvents } from '../../game.events';
-import type { GameMode } from '../../scenes/game/game.helpers';
+import type { GameState } from '../../core/game-state';
 import { GameScene } from '../../scenes/game/game.scene';
 
 interface Props {
-  mode?: GameMode;
+  state?: GameState;
   onProgress: (progress: number | null) => void;
   onExit: () => void;
 }
 
-export function GameBoard({ mode, onProgress, onExit }: Props) {
+export function GameBoard({ state, onProgress, onExit }: Props) {
   const container = useRef<HTMLDivElement>(null);
   const [readyGame, setReadyGame] = useState<Phaser.Game>();
 
@@ -38,15 +38,15 @@ export function GameBoard({ mode, onProgress, onExit }: Props) {
   }, [onProgress, onExit]);
 
   useEffect(() => {
-    if (!mode || !readyGame) {
+    if (!state || !readyGame) {
       return;
     }
 
     // Phaser boots in a hidden container. Measure it again when it has a layout.
     readyGame.scale.getParentBounds();
     readyGame.scale.refresh();
-    readyGame.scene.start(GameScene.KEY, mode);
-  }, [mode, readyGame]);
+    readyGame.scene.start(GameScene.KEY, state);
+  }, [state, readyGame]);
 
   return (
     <div

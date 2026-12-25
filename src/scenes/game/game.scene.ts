@@ -1,7 +1,8 @@
 import { autorun } from 'mobx';
 import { Player, PokemonLocation, BENCH_SIZE } from '../../core/player';
 import { synergyData } from '../../core/game.model';
-import { buyablePokemon, pokemonData } from '../../core/pokemon.model';
+import type { GameState } from '../../core/game-state';
+import type { NeutralRound } from '../../core/game-mode';
 import { flatten, getRandomInArray, isDefined, shuffle } from '../../helpers';
 import { Button } from '../../objects/button.object';
 import { DamageChart } from '../../objects/damage-chart.object';
@@ -20,13 +21,9 @@ import {
   BOARD_WIDTH,
   calculateBoardStrength,
   CELL_WIDTH,
-  GameMode,
-  getRandomNames,
   GRID_X,
   GRID_Y,
-  NeutralRound,
 } from './game.helpers';
-import { ShopPool } from './shop.helpers';
 import { ShopScene, ShopSceneData } from './shop.scene';
 
 // FIXME: scale this off the canvas width
@@ -110,29 +107,14 @@ export function getSideboardLocationForCoordinates({
   };
 }
 
-/**
- * The main game scene.
- *
- * Keeps track of player state that persists through a whole game session,
- * including board layout, sideboard contents and shop contents.
- */
 export class GameScene extends Phaser.Scene {
   static readonly KEY = 'GameScene';
+  private state: GameState;
+  private playerViews = new Map<Player, PlayerObject>();
 
-  /**
-   * The pool of available Pokemon to buy in the shop
-   *
-   * EVERY POOL IN THE GAME is a reference to this object.
-   */
-  private pool: ShopPool;
-
-  private gameMode: GameMode;
-  /** Current stage, zero-indexed */
-  private currentStage: number;
-  /** Current round within a stage. This is just a number (ie. 1-indexed) */
-  private currentRound: number;
-
-  players: PlayerObject[];
+  get players() {
+    return this.state.players.map((player) => this.playerViews.get(player)!);
+  }
 
   nextRoundButton: Button;
   shopButton: Button;
@@ -166,7 +148,8 @@ export class GameScene extends Phaser.Scene {
     });
   }
 
-  create(mode: GameMode) {
+  create(state: GameState) {
+    this.state = state;
     this.prepGrid = this.add.grid(
       GRID_X, // center x
       GRID_Y, // center y
@@ -214,56 +197,29 @@ export class GameScene extends Phaser.Scene {
       .setZ(-1)
       .setVisible(false);
 
-    this.gameMode = mode;
-    this.pool = new ShopPool(
-      mode.levels.map((level) => level.shopOdds),
-      buyablePokemon,
-      pokemonData,
-      this.gameMode.shopPool
-    );
-    this.currentStage = 0;
-    this.currentRound = 1;
     this.currentRoundText = this.add
-      .text(
-        this.game.canvas.width / 2,
-        30,
-        `Stage ${this.currentStage + 1}: ${this.currentRound} / ${
-          this.gameMode.stages[this.currentStage].rounds
-        }`,
-        defaultStyle
-      )
+      .text(this.game.canvas.width / 2, 30, '', defaultStyle)
       .setFontSize(20)
       .setOrigin(0.5, 0);
 
-    // Create human player first
-    this.humanPlayer = this.add.existing(
-      new PlayerObject(this, new Player('You', mode, this.pool), 720, 100, true)
-    );
-    this.players = [this.humanPlayer];
+    this.playerViews.clear();
+    state.players.forEach((player, index) => {
+      const view = this.add.existing(
+        new PlayerObject(
+          this,
+          player,
+          720,
+          100 + 30 * index,
+          player === state.humanPlayer
+        )
+      );
+      this.playerViews.set(player, view);
+      if (!state.mode.isPVE) {
+        view.on(PlayerObject.Events.SELECT, () => this.watchPlayer(view));
+      }
+    });
+    this.humanPlayer = this.playerViews.get(state.humanPlayer)!;
     this.currentVisiblePlayer = this.humanPlayer;
-
-    if (!this.gameMode.isPVE) {
-      // Multiplayer Mode: add other players
-      this.players = [
-        this.humanPlayer,
-        ...getRandomNames(7).map((name, index) =>
-          this.add.existing(
-            // Space evenly after the player
-            new PlayerObject(
-              this,
-              new Player(name, mode, this.pool),
-              720,
-              130 + 30 * index
-            )
-          )
-        ),
-      ];
-      this.players.forEach((player) => {
-        player.on(PlayerObject.Events.SELECT, () => {
-          this.watchPlayer(player);
-        });
-      });
-    }
 
     this.playerInfoText = this.add.text(
       50,
@@ -291,17 +247,14 @@ export class GameScene extends Phaser.Scene {
 
     // Create a detailed "next fight" sidebar for PVE game modes
     // This takes the space of the sidebar with all the players in it.
-    if (this.gameMode.isPVE) {
+    this.nextCombatSidebar = undefined;
+    if (state.mode.isPVE) {
       this.nextCombatSidebar = new NextCombatSidebar(this, 720, 150);
-      const neutralRound =
-        this.gameMode.stages[this.currentStage].neutralRounds?.[
-          this.currentRound
-        ];
-      this.nextCombatSidebar.setNextRound(neutralRound);
+      this.nextCombatSidebar.setNextRound(state.neutralRound);
     }
 
     this.scene.launch(ShopScene.KEY, {
-      gameMode: this.gameMode,
+      gameMode: state.mode,
       player: this.humanPlayer,
     } as ShopSceneData);
     this.shop = this.scene.get(ShopScene.KEY) as ShopScene;
@@ -356,16 +309,15 @@ export class GameScene extends Phaser.Scene {
   }
 
   update() {
+    const { stageIndex, round, stage } = this.state;
     this.currentRoundText.setText(
-      `Stage ${this.currentStage + 1}: [${this.currentRound}] / ${
-        this.gameMode.stages[this.currentStage].rounds
-      }`
+      `Stage ${stageIndex + 1}: [${round}] / ${stage.rounds}`
     );
     this.playerInfoText.setText(
       `Level: ${this.currentVisiblePlayer.model.level}\nGold: ${this.currentVisiblePlayer.model.gold}`
     );
 
-    [...this.players]
+    this.players
       .sort((a, b) => b.model.hp - a.model.hp)
       .forEach((player, index) => {
         player.update();
@@ -430,10 +382,7 @@ export class GameScene extends Phaser.Scene {
       this.scene.pause(ShopScene.KEY);
     }
 
-    const neutralRound =
-      this.gameMode.stages[this.currentStage].neutralRounds?.[
-        this.currentRound
-      ];
+    const { neutralRound } = this.state;
     if (neutralRound) {
       // if there's a neutral round, create the neutral round.
       const opponent = this.generateNeutralPlayer(neutralRound);
@@ -556,32 +505,14 @@ export class GameScene extends Phaser.Scene {
         count: synergy.count,
       });
     });
-    player.model.battleResult(won, this.gameMode.stages[this.currentStage]);
+    player.model.battleResult(won, this.state.stage);
     if (!player.model.hp && player !== this.humanPlayer) {
       player.nameInList.setColor('#aaaaaa').disableInteractive();
     }
   }
 
   startDowntime() {
-    // remove any dead players
-    // this will basically do nothing in PVE game modes
-    this.players = this.players.filter((player) => player.model.hp > 0);
-
-    this.currentRound += 1;
-    if (this.currentRound > this.gameMode.stages[this.currentStage].rounds) {
-      this.currentRound = 1;
-      this.currentStage++;
-
-      // if game mode includes autolevelling, autolevel them
-      const newLevel = this.gameMode.stages[this.currentStage].autolevel;
-      if (newLevel) {
-        this.players.forEach((player) => {
-          player.model.setLevel(newLevel);
-        });
-      }
-    }
-
-    this.shop.reroll();
+    this.state.advanceRound();
     // show all the prep-only stuff
     this.currentVisiblePlayer.mainboard.forEach((col) =>
       col.forEach((pokemon) => pokemon?.setVisible(true))
@@ -594,16 +525,14 @@ export class GameScene extends Phaser.Scene {
 
     this.nextRoundButton.setActive(true).setVisible(true);
 
-    if (this.nextCombatSidebar) {
-      const neutralRound =
-        this.gameMode.stages[this.currentStage]?.neutralRounds?.[
-          this.currentRound
-        ];
-      this.nextCombatSidebar.setNextRound(neutralRound);
+    if (!this.state.result) {
+      this.shop.renderShop();
+      this.nextCombatSidebar?.setNextRound(this.state.neutralRound);
+      return;
     }
 
-    if (this.humanPlayer.model.hp <= 0) {
-      const lossText = this.gameMode.isPVE
+    if (this.state.result === 'loss') {
+      const lossText = this.state.mode.isPVE
         ? 'GAME OVER'
         : `YOU PLACED #${this.players.length}`;
       this.add
@@ -618,20 +547,15 @@ export class GameScene extends Phaser.Scene {
       return;
     }
 
-    if (
-      (!this.gameMode.isPVE && this.players.length <= 1) ||
-      this.currentStage >= this.gameMode.stages.length
-    ) {
-      this.add
-        .text(GRID_X, GRID_Y, 'YOU WIN!!', {
-          ...defaultStyle,
-          backgroundColor: '#242',
-          fontSize: '40px',
-        })
-        .setDepth(200)
-        .setOrigin(0.5, 0.5);
-      this.endGame();
-    }
+    this.add
+      .text(GRID_X, GRID_Y, 'YOU WIN!!', {
+        ...defaultStyle,
+        backgroundColor: '#242',
+        fontSize: '40px',
+      })
+      .setDepth(200)
+      .setOrigin(0.5, 0.5);
+    this.endGame();
   }
 
   endGame() {
@@ -723,9 +647,7 @@ export class GameScene extends Phaser.Scene {
   ][] {
     // literally just shuffle it and return pairs
     // TODO: prevent the same players playing too often.
-    const order = shuffle(this.players.map((_, index) => index)).map(
-      (index) => this.players[index]
-    );
+    const order = shuffle(this.players);
 
     return [
       [order[0], order[1]],
@@ -736,22 +658,7 @@ export class GameScene extends Phaser.Scene {
   }
 
   generateNeutralPlayer(round: NeutralRound): PlayerObject {
-    const player = new Player(
-      round.name,
-      // FIXME: This limits the maximum size of a team for neutral rounds as well...
-      this.gameMode,
-      this.pool
-    );
-
-    round.board.forEach((pokemon) => {
-      const purchase = player.addPokemon(pokemon.name);
-      if (purchase) {
-        player.movePokemon(purchase.added.id, {
-          location: 'mainboard',
-          coords: pokemon.location,
-        });
-      }
-    });
+    const player = this.state.generateNeutralPlayer(round);
     return new PlayerObject(this, player, -100, -100);
   }
 }

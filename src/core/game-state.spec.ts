@@ -1,0 +1,42 @@
+import { expect, test } from '@jest/globals';
+import { getHyperRollGameMode } from './game-mode';
+import { GameState } from './game-state';
+
+test('a match shares one shop pool and levels surviving players between stages', () => {
+  const game = new GameState(getHyperRollGameMode());
+  const { humanPlayer, players } = game;
+  expect(players).toHaveLength(8);
+  expect(players.every((player) => player.pool === game.pool)).toBe(true);
+  const shop = humanPlayer.currentShop;
+  expect(shop.every(Boolean)).toBe(true);
+  expect(game.neutralRound).toBe(game.mode.stages[0].neutralRounds![1]);
+
+  game.advanceRound();
+  expect(game.stageIndex).toBe(1);
+  expect(game.round).toBe(1);
+  expect(humanPlayer.currentShop).not.toBe(shop);
+  expect(game.players.every((player) => player.level === 1)).toBe(true);
+
+  for (const opponent of players.slice(1)) {
+    opponent.battleResult(false, { ...game.stage, damage: () => 100 });
+  }
+  game.advanceRound();
+  expect(game.players).toEqual([humanPlayer]);
+  expect(game.result).toBe('win');
+});
+
+test.each([true, false])('finishing a campaign with a win: %s', (won) => {
+  const mode = getHyperRollGameMode();
+  const stage = { ...mode.stages[0], rounds: 2, damage: () => 100 };
+  const game = new GameState({ ...mode, isPVE: true, stages: [stage] });
+  expect(game.players).toHaveLength(1);
+  game.advanceRound();
+  expect(game.result).toBeUndefined();
+  expect(game.round).toBe(2);
+
+  game.humanPlayer.battleResult(won, game.stage);
+  game.advanceRound();
+  expect(game.result).toBe(won ? 'win' : 'loss');
+  expect(game.stage).toBe(stage);
+  expect(game.round).toBe(2);
+});

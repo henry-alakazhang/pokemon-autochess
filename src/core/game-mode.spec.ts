@@ -1,5 +1,5 @@
 import { describe, expect, test } from '@jest/globals';
-import { DEFAULT_LEVELS } from './game.helpers';
+import { DEFAULT_LEVELS } from './game-mode';
 
 describe('game modes', () => {
   describe('level shop odds', () => {

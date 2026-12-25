@@ -1,6 +1,6 @@
 import { computed, makeAutoObservable } from 'mobx';
-import type { GameMode, Stage } from '../scenes/game/game.helpers';
-import type { ShopPool } from '../scenes/game/shop.helpers';
+import type { GameMode, Stage } from './game-mode';
+import type { ShopPool } from './shop-pool';
 import { type Category, getSynergyTier, synergyData } from './game.model';
 import type { PokemonName } from './pokemon.model';
 

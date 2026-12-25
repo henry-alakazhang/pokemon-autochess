@@ -1,25 +1,25 @@
 import { useCallback, useState } from 'react';
-import type { GameMode } from '../scenes/game/game.helpers';
+import { GameState } from '../core/game-state';
 import { GameBoard } from './game/GameBoard';
 import { MainMenu } from './menu/MainMenu';
 import './game/game.css';
 
 export function App() {
-  const [mode, setMode] = useState<GameMode>();
+  const [game, setGame] = useState<GameState>();
   const [progress, setProgress] = useState<number | null>(0);
-  const exit = useCallback(() => setMode(undefined), []);
+  const exit = useCallback(() => setGame(undefined), []);
 
   return (
     <div className="app">
-      {!mode && (
+      {!game && (
         <MainMenu
           loaded={progress === null}
           loadProgress={progress ?? 1}
-          onStart={setMode}
+          onStart={(mode) => setGame(new GameState(mode))}
         />
       )}
-      <main hidden={!mode} className="game-screen">
-        <GameBoard mode={mode} onProgress={setProgress} onExit={exit} />
+      <main hidden={!game} className="game-screen">
+        <GameBoard state={game} onProgress={setProgress} onExit={exit} />
       </main>
       <footer className="description">
         <p>

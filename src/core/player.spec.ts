@@ -1,7 +1,7 @@
 import { describe, expect, test } from '@jest/globals';
 import { reaction } from 'mobx';
-import { getHyperRollGameMode } from '../scenes/game/game.helpers';
-import { ShopPool } from '../scenes/game/shop.helpers';
+import { getHyperRollGameMode } from './game-mode';
+import { ShopPool } from './shop-pool';
 import { getRandomAI, takeEnemyTurn } from '../objects/ai/ai';
 import { Player, PokemonLocation } from './player';
 import { pokemonData } from './pokemon.model';

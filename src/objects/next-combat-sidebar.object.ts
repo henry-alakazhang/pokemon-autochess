@@ -1,6 +1,6 @@
 import { getBaseTexture } from '../helpers';
 import { GameScene } from '../scenes/game/game.scene';
-import { NeutralRound } from '../scenes/game/game.helpers';
+import { NeutralRound } from '../core/game-mode';
 import { defaultStyle, titleStyle } from './text.helpers';
 
 /**
