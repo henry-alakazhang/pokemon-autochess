@@ -53,6 +53,14 @@ export default defineConfig([{
         "import/extensions": 0,
         "lines-between-class-members": 0,
         "no-plusplus": 0,
+        "curly": [2, "all"],
+        "no-restricted-syntax": [
+            2,
+            {
+                selector: "UpdateExpression:not(ExpressionStatement > UpdateExpression):not(ForStatement > UpdateExpression.update)",
+                message: "Don't use the result of ++/-- in expressions",
+            },
+        ],
         "no-undef": 0,
         "no-console": 0,
         "no-nested-ternary": 0,
