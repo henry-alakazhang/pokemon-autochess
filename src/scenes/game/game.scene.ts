@@ -736,7 +736,13 @@ export class GameScene extends Phaser.Scene {
   }
 
   generateNeutralPlayer(round: NeutralRound): PlayerObject {
-    const player = new Player(round.name, this.gameMode, this.pool);
+    const player = new Player(
+      round.name,
+      // FIXME: This limits the maximum size of a team for neutral rounds as well...
+      this.gameMode,
+      this.pool
+    );
+
     round.board.forEach((pokemon) => {
       const purchase = player.addPokemon(pokemon.name);
       if (purchase) {
