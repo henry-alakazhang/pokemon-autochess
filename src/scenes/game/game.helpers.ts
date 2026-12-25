@@ -1,9 +1,12 @@
-import { getSynergyTier, synergyData } from '../../core/game.model';
+import { Category, getSynergyTier, synergyData } from '../../core/game.model';
 import { getPokemonStrength } from '../../core/pokemon.helpers';
-import { Pokemon, PokemonName } from '../../core/pokemon.model';
-import { flatten, isDefined, shuffle } from '../../helpers';
-import { Player } from '../../objects/player.object';
+import { Pokemon, PokemonName, pokemonData } from '../../core/pokemon.model';
+import { shuffle } from '../../helpers';
+import type { Player } from '../../core/player';
+import { BOARD_WIDTH } from '../../core/player';
 import { Coords } from './combat/combat.helpers';
+
+export { BOARD_WIDTH };
 
 // fixme: scale this off the canvas size
 /** X-coordinate of the center of the grid */
@@ -11,7 +14,6 @@ export const GRID_X = 450;
 /** Y-coordinate of the center of the grid */
 export const GRID_Y = 300;
 export const CELL_WIDTH = 70;
-export const BOARD_WIDTH = 6;
 
 /**
  * Returns the graphical x and y coordinates for a spot in the mainboard
@@ -81,6 +83,7 @@ export const DEFAULT_SHOP_POOL = {
  * A representation of a game mode, with all its options
  */
 export interface GameMode {
+  readonly synergyTier: (category: Category, count: number) => number;
   /** Debug name. */
   readonly name: string;
   /** The set of stages (which are made up of rounds) */
@@ -126,6 +129,10 @@ export interface Stage {
   // readonly pokemarts: number[];
 }
 
+function synergyTier(category: Category, count: number) {
+  return getSynergyTier(synergyData[category], count);
+}
+
 export function getHyperRollGameMode(): GameMode {
   const streakGold = (streak: number) => {
     if (streak > 5) {
@@ -149,6 +156,7 @@ export function getHyperRollGameMode(): GameMode {
 
   return {
     name: 'hyper',
+    synergyTier,
     stages: [
       {
         rounds: 1,
@@ -199,6 +207,7 @@ export function getHyperRollGameMode(): GameMode {
 export function getDebugGameMode(): GameMode {
   return {
     name: 'debug',
+    synergyTier,
     stages: [{ rounds: 99, damage: () => 1, gold: () => 50 }],
     levels: [{ teamSize: 6, expToLevel: 0, shopOdds: [0, 1, 1, 1, 1, 1] }],
     shopPool: {
@@ -254,15 +263,13 @@ export function getRandomNames(amount: number): string[] {
 }
 
 export function calculateBoardStrength(player: Player): number {
-  const totalStrength = flatten(player.mainboard)
-    .filter(isDefined)
-    .map((pokemon) => getPokemonStrength(pokemon.basePokemon))
+  const totalStrength = player.deployed
+    .map((pokemon) => getPokemonStrength(pokemonData[pokemon.name]))
     .reduce((a, b) => a + b, 0);
-  const totalSynergyTiers = player.synergies
-    .map((synergy) =>
-      getSynergyTier(synergyData[synergy.category], synergy.count)
-    )
-    .reduce((a, b) => a + 2 ** (b - 1), 0);
+  const totalSynergyTiers = player.synergies.reduce(
+    (total, { tier }) => total + 2 ** (tier - 1),
+    0
+  );
 
   return totalStrength + totalSynergyTiers;
 }

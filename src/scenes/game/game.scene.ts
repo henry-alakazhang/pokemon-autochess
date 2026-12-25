@@ -1,10 +1,12 @@
+import { autorun } from 'mobx';
+import { Player, PokemonLocation, BENCH_SIZE } from '../../core/player';
 import { synergyData } from '../../core/game.model';
 import { buyablePokemon, pokemonData } from '../../core/pokemon.model';
 import { flatten, getRandomInArray, isDefined, shuffle } from '../../helpers';
 import { Button } from '../../objects/button.object';
 import { DamageChart } from '../../objects/damage-chart.object';
 import { NextCombatSidebar } from '../../objects/next-combat-sidebar.object';
-import { Player } from '../../objects/player.object';
+import { PlayerObject } from '../../objects/player.object';
 import { PokemonObject } from '../../objects/pokemon.object';
 import { defaultStyle, titleStyle } from '../../objects/text.helpers';
 import { GameEvents } from '../../game.events';
@@ -32,17 +34,13 @@ import { ShopScene, ShopSceneData } from './shop.scene';
 const SIDEBOARD_X = 450;
 /** Y-coordinate of the center of the sideboard */
 const SIDEBOARD_Y = 600;
-const CELL_COUNT = 8;
+const CELL_COUNT = BENCH_SIZE;
 
 // FIXME: scale this off the canvas width
 /** X-coordinate of the center of the shop */
 const SHOP_X = 450;
 /** Y-coordinate of the center of the shop */
 const SHOP_Y = 175;
-
-export type PokemonLocation =
-  | { location: 'mainboard'; coords: Coords }
-  | { location: 'sideboard'; index: number };
 
 /**
  * Returns the graphical x and y coordinates for a spot in the sideboard.
@@ -134,12 +132,12 @@ export class GameScene extends Phaser.Scene {
   /** Current round within a stage. This is just a number (ie. 1-indexed) */
   private currentRound: number;
 
-  players: Player[];
+  players: PlayerObject[];
 
   nextRoundButton: Button;
   shopButton: Button;
-  humanPlayer: Player;
-  currentVisiblePlayer: Player;
+  humanPlayer: PlayerObject;
+  currentVisiblePlayer: PlayerObject;
   playerInfoText: Phaser.GameObjects.Text;
   sellArea: Phaser.GameObjects.Shape;
   sellText: Phaser.GameObjects.Text;
@@ -239,11 +237,7 @@ export class GameScene extends Phaser.Scene {
 
     // Create human player first
     this.humanPlayer = this.add.existing(
-      new Player(this, 'You', 720, 100, {
-        pool: this.pool,
-        isHumanPlayer: true,
-        gameData: this.gameMode,
-      })
+      new PlayerObject(this, new Player('You', mode, this.pool), 720, 100, true)
     );
     this.players = [this.humanPlayer];
     this.currentVisiblePlayer = this.humanPlayer;
@@ -255,16 +249,17 @@ export class GameScene extends Phaser.Scene {
         ...getRandomNames(7).map((name, index) =>
           this.add.existing(
             // Space evenly after the player
-            new Player(this, name, 720, 130 + 30 * index, {
-              pool: this.pool,
-              isHumanPlayer: false,
-              gameData: this.gameMode,
-            })
+            new PlayerObject(
+              this,
+              new Player(name, mode, this.pool),
+              720,
+              130 + 30 * index
+            )
           )
         ),
       ];
       this.players.forEach((player) => {
-        player.on(Player.Events.SELECT, () => {
+        player.on(PlayerObject.Events.SELECT, () => {
           this.watchPlayer(player);
         });
       });
@@ -273,7 +268,7 @@ export class GameScene extends Phaser.Scene {
     this.playerInfoText = this.add.text(
       50,
       100,
-      `Level: ${this.currentVisiblePlayer.level}\nGold: ${this.currentVisiblePlayer.gold}`,
+      `Level: ${this.currentVisiblePlayer.model.level}\nGold: ${this.currentVisiblePlayer.model.gold}`,
       defaultStyle
     );
     this.boardLimitText = this.add
@@ -286,7 +281,13 @@ export class GameScene extends Phaser.Scene {
       // cenetered on the board
       .setOrigin(0.5, 0.5)
       .setDepth(-1);
-    this.updateBoardLimit();
+    const stopBoardLimit = autorun(() => {
+      const { deployed, teamSize } = this.humanPlayer.model;
+      this.boardLimitText
+        .setAlpha(deployed.length < teamSize ? 0.4 : 0.2)
+        .setText(`${deployed.length}/${teamSize}`);
+    });
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, stopBoardLimit);
 
     // Create a detailed "next fight" sidebar for PVE game modes
     // This takes the space of the sidebar with all the players in it.
@@ -302,7 +303,6 @@ export class GameScene extends Phaser.Scene {
     this.scene.launch(ShopScene.KEY, {
       gameMode: this.gameMode,
       player: this.humanPlayer,
-      pool: this.pool,
     } as ShopSceneData);
     this.shop = this.scene.get(ShopScene.KEY) as ShopScene;
     this.shop.setCentre({ x: SHOP_X, y: SHOP_Y });
@@ -341,9 +341,9 @@ export class GameScene extends Phaser.Scene {
     this.sellArea
       .setInteractive()
       .on(Phaser.Input.Events.POINTER_DOWN, (event: Phaser.Input.Pointer) => {
-        if (event.leftButtonDown()) {
-          this.humanPlayer.sellPokemon(this.selectedPokemon as PokemonObject);
-          this.updateBoardLimit();
+        if (event.leftButtonDown() && this.selectedPokemon) {
+          this.humanPlayer.sellPokemon(this.selectedPokemon);
+          this.selectedPokemon = undefined;
         }
       });
 
@@ -362,11 +362,11 @@ export class GameScene extends Phaser.Scene {
       }`
     );
     this.playerInfoText.setText(
-      `Level: ${this.currentVisiblePlayer.level}\nGold: ${this.currentVisiblePlayer.gold}`
+      `Level: ${this.currentVisiblePlayer.model.level}\nGold: ${this.currentVisiblePlayer.model.gold}`
     );
 
     [...this.players]
-      .sort((a, b) => b.hp - a.hp)
+      .sort((a, b) => b.model.hp - a.model.hp)
       .forEach((player, index) => {
         player.update();
         player.updatePosition(720, 100 + 30 * index);
@@ -532,8 +532,8 @@ export class GameScene extends Phaser.Scene {
           .get(CombatScene.KEY)
           .events.once(CombatScene.Events.COMBAT_END, () => {
             const won =
-              calculateBoardStrength(pair1.player) >
-              calculateBoardStrength(pair2.player);
+              calculateBoardStrength(pair1.player.model) >
+              calculateBoardStrength(pair2.player.model);
             // apply to whichever players are real
             if (pair1.isReal) {
               this.handleCombatResult(pair1.player, won);
@@ -546,8 +546,7 @@ export class GameScene extends Phaser.Scene {
     });
   }
 
-  // TODO: should this all just live inside Player?
-  handleCombatResult(player: Player, won: boolean) {
+  handleCombatResult(player: PlayerObject, won: boolean) {
     player.synergies.forEach((synergy) => {
       synergyData[synergy.category].onRoundEnd?.({
         scene: this,
@@ -557,14 +556,16 @@ export class GameScene extends Phaser.Scene {
         count: synergy.count,
       });
     });
-    player.battleResult(won, this.gameMode.stages[this.currentStage]);
+    player.model.battleResult(won, this.gameMode.stages[this.currentStage]);
+    if (!player.model.hp && player !== this.humanPlayer) {
+      player.nameInList.setColor('#aaaaaa').disableInteractive();
+    }
   }
 
   startDowntime() {
     // remove any dead players
-    // note: disabling the player is handled by the player object
     // this will basically do nothing in PVE game modes
-    this.players = this.players.filter((player) => player.hp > 0);
+    this.players = this.players.filter((player) => player.model.hp > 0);
 
     this.currentRound += 1;
     if (this.currentRound > this.gameMode.stages[this.currentStage].rounds) {
@@ -575,7 +576,7 @@ export class GameScene extends Phaser.Scene {
       const newLevel = this.gameMode.stages[this.currentStage].autolevel;
       if (newLevel) {
         this.players.forEach((player) => {
-          player.level = newLevel;
+          player.model.setLevel(newLevel);
         });
       }
     }
@@ -586,7 +587,9 @@ export class GameScene extends Phaser.Scene {
       col.forEach((pokemon) => pokemon?.setVisible(true))
     );
     this.prepGrid.setVisible(true);
-    this.updateBoardLimit();
+    this.boardLimitText.setVisible(
+      this.currentVisiblePlayer === this.humanPlayer
+    );
     this.input.enabled = true;
 
     this.nextRoundButton.setActive(true).setVisible(true);
@@ -599,7 +602,7 @@ export class GameScene extends Phaser.Scene {
       this.nextCombatSidebar.setNextRound(neutralRound);
     }
 
-    if (this.humanPlayer.hp <= 0) {
+    if (this.humanPlayer.model.hp <= 0) {
       const lossText = this.gameMode.isPVE
         ? 'GAME OVER'
         : `YOU PLACED #${this.players.length}`;
@@ -648,12 +651,12 @@ export class GameScene extends Phaser.Scene {
     // can still examine board, look at enemy boards, take screenshots etc.
   }
 
-  watchPlayer(player: Player) {
+  watchPlayer(player: PlayerObject) {
     this.currentVisiblePlayer.setVisible(false);
     player.setVisible(true);
     this.currentVisiblePlayer = player;
 
-    this.updateBoardLimit();
+    this.boardLimitText.setVisible(player === this.humanPlayer);
   }
 
   /**
@@ -694,35 +697,6 @@ export class GameScene extends Phaser.Scene {
     }
 
     this.humanPlayer.movePokemon(selectedPokemon, newLocation);
-    this.updateBoardLimit();
-  }
-
-  // Update the big background text on the board saying how many units can still be placed
-  // Only show it for players when their board can still fit more units on it
-  updateBoardLimit() {
-    // looking at someone else's board, hide
-    if (this.currentVisiblePlayer !== this.humanPlayer) {
-      this.boardLimitText.setVisible(false);
-      return;
-    }
-
-    if (!this.humanPlayer.canAddPokemonToMainboard()) {
-      // can't add more Pokemon: show faintly
-      this.boardLimitText.setAlpha(0.2);
-    } else {
-      // can add more Pokemon: show more prominently
-      this.boardLimitText.setAlpha(0.4);
-    }
-
-    this.boardLimitText
-      .setVisible(true)
-      .setText(
-        `${
-          flatten(this.currentVisiblePlayer.mainboard).filter((v) =>
-            isDefined(v)
-          ).length
-        }/${this.currentVisiblePlayer.teamSize}`
-      );
   }
 
   /**
@@ -743,7 +717,10 @@ export class GameScene extends Phaser.Scene {
    *
    * If there aren't enough players, some of them will be undefined
    */
-  private matchmakePairings(): [Player | undefined, Player | undefined][] {
+  private matchmakePairings(): [
+    PlayerObject | undefined,
+    PlayerObject | undefined,
+  ][] {
     // literally just shuffle it and return pairs
     // TODO: prevent the same players playing too often.
     const order = shuffle(this.players.map((_, index) => index)).map(
@@ -758,22 +735,16 @@ export class GameScene extends Phaser.Scene {
     ];
   }
 
-  generateNeutralPlayer(round: NeutralRound): Player {
-    const player = new Player(this, round.name, -100, -100, {
-      pool: this.pool,
-      isHumanPlayer: false,
-      // FIXME: This limits the maximum size of a team for neutral rounds as well...
-      gameData: this.gameMode,
-    });
+  generateNeutralPlayer(round: NeutralRound): PlayerObject {
+    const player = new Player(round.name, this.gameMode, this.pool);
     round.board.forEach((pokemon) => {
-      player.addPokemonToSideboard(pokemon.name);
-      player.movePokemon(
-        // whatever lol, we just put it there.
-
-        player.sideboard[0]!,
-        { location: 'mainboard', coords: pokemon.location }
-      );
+      const purchase = player.addPokemon(pokemon.name);
+      if (purchase)
+        player.movePokemon(purchase.added.id, {
+          location: 'mainboard',
+          coords: pokemon.location,
+        });
     });
-    return player;
+    return new PlayerObject(this, player, -100, -100);
   }
 }

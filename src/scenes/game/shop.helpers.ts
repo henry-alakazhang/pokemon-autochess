@@ -1,6 +1,5 @@
 import { Pokemon, PokemonName } from '../../core/pokemon.model';
 import { getRandomInArray, getRandomIndex } from '../../helpers';
-import { Player } from '../../objects/player.object';
 import { DEFAULT_SHOP_POOL } from './game.helpers';
 
 /**
@@ -32,7 +31,7 @@ export class ShopPool {
     rates: [0, number, number, number, number, number][],
     // these are only used by tests to replace imports
     pokemonList: PokemonName[],
-    private pokemonData: { [k in PokemonName]: Pokemon },
+    readonly pokemonData: { [k in PokemonName]: Pokemon },
     poolSizes = DEFAULT_SHOP_POOL
   ) {
     rates.forEach((shopOdds, /* index, which is */ level) => {
@@ -52,23 +51,16 @@ export class ShopPool {
     });
   }
 
-  /**
-   * Empties a pool back into the shop and generates a new one.
-   *
-   * Note: If a unit has been bought, it is expecte to have
-   * been DELETEd from the array. Don't just null it out.
-   */
-  reroll(player: Player, currentShop: PokemonName[] = Array(5)): PokemonName[] {
+  reroll(
+    player: { level: number },
+    currentShop: (PokemonName | undefined)[] = Array(5)
+  ) {
     // return the original Pokemon to the shop (if applicable)
     currentShop.forEach((pokemon) => {
-      this.returnToShop(pokemon);
+      if (pokemon) this.returnToShop(pokemon);
     });
 
-    const newShop: PokemonName[] = [];
-    // populate it with new pokemon
-    // we use a for loop here rather than a map because we use `delete`
-    // to remove Pokemon from the shop, rather than marking as undefined
-    // iterating over an array with missing elements doesn't hit the empty spots
+    const newShop: (PokemonName | undefined)[] = [];
     for (let i = 0; i < currentShop.length; i++) {
       if (
         this.rates[player.level].every(
@@ -77,7 +69,7 @@ export class ShopPool {
       ) {
         // if every available tier for this player level is used up,
         // insert an empty element into the array
-        newShop.length++;
+        newShop.push(undefined);
         continue;
       }
 

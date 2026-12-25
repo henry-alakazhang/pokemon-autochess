@@ -23,7 +23,7 @@ export const goodAsGold = {
       return baseAmount;
     }
 
-    const coins = player.synergyState.steel;
+    const coins = player.model.synergyState.steel;
     return baseAmount + Math.floor(coins * 0.5);
   },
 } as const satisfies Move;

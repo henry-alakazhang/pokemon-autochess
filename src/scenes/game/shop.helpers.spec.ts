@@ -1,6 +1,5 @@
 import { afterEach, describe, expect, test } from '@jest/globals';
 import { PokemonName } from '../../core/pokemon.model';
-import { Player } from '../../objects/player.object';
 import { ShopPool } from './shop.helpers';
 
 const alwaysFirst = () => 0;
@@ -30,7 +29,7 @@ describe('shop rerolling', () => {
       { litwick: { tier: 1, stage: 1, base: 'litwick' } } as any,
       { 1: 5, 2: 0, 3: 0, 4: 0, 5: 0 }
     );
-    expect(pool.reroll({ level: 0 } as Player)).toEqual([
+    expect(pool.reroll({ level: 0 })).toEqual([
       'litwick',
       'litwick',
       'litwick',
@@ -56,7 +55,7 @@ describe('shop rerolling', () => {
       } as any,
       { 1: 5, 2: 5, 3: 0, 4: 0, 5: 0 }
     );
-    expect(pool.reroll({ level: 0 } as Player)).toEqual([
+    expect(pool.reroll({ level: 0 })).toEqual([
       'litwick',
       'litwick',
       'litwick',
@@ -65,7 +64,7 @@ describe('shop rerolling', () => {
     ]);
     expect(pool.pools[1]).toHaveLength(0);
 
-    expect(pool.reroll({ level: 1 } as Player)).toEqual([
+    expect(pool.reroll({ level: 1 })).toEqual([
       'abra',
       'abra',
       'abra',
@@ -86,7 +85,7 @@ describe('shop rerolling', () => {
       } as any,
       { 1: 3, 2: 0, 3: 0, 4: 0, 5: 0 }
     );
-    const rolls = pool.reroll({ level: 0 } as Player);
+    const rolls = pool.reroll({ level: 0 });
     expect(rolls).toEqual([
       // deterministic rng picks from the back
       'fletchling',
@@ -107,9 +106,9 @@ describe('shop rerolling', () => {
       { litwick: { tier: 1, stage: 1, base: 'litwick' } } as any,
       { 1: 10, 2: 0, 3: 0, 4: 0, 5: 0 }
     );
-    const rolls = pool.reroll({ level: 0 } as Player);
+    const rolls = pool.reroll({ level: 0 });
     expect(pool.pools[1]).toHaveLength(5);
-    pool.reroll({ level: 0 } as Player, rolls);
+    pool.reroll({ level: 0 }, rolls);
     expect(pool.pools[1]).toHaveLength(5);
   });
 
@@ -124,7 +123,7 @@ describe('shop rerolling', () => {
       } as any,
       { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 }
     );
-    const rolls = pool.reroll({ level: 0 } as Player, [
+    const rolls = pool.reroll({ level: 0 }, [
       'chandelure',
       'chandelure',
       'chandelure',
@@ -155,7 +154,7 @@ describe('shop rerolling', () => {
       } as any,
       { 1: 3, 2: 3, 3: 0, 4: 0, 5: 0 }
     );
-    expect(pool.reroll({ level: 0 } as Player)).toEqual([
+    expect(pool.reroll({ level: 0 })).toEqual([
       // the rng alternates, but is used twice per pull (once for tier, once for pokemon)
       // so tier 1 ends up being all pulled first
       'litwick',
@@ -177,13 +176,7 @@ describe('shop rerolling', () => {
       { 1: 2, 2: 0, 3: 0, 4: 0, 5: 0 }
     );
 
-    expect(pool.reroll({ level: 0 } as Player)).toEqual([
-      'litwick',
-      'litwick',
-      ,
-      ,
-      ,
-    ]);
+    expect(pool.reroll({ level: 0 })).toEqual(['litwick', 'litwick', , , ,]);
 
     // should have used all remaining Pokemon
     expect(pool.pools[1]).toHaveLength(0);
@@ -209,7 +202,7 @@ describe('shop rerolling', () => {
     delete shop[1];
     delete shop[2];
 
-    expect(pool.reroll({ level: 0 } as Player, shop)).toEqual([
+    expect(pool.reroll({ level: 0 }, shop)).toEqual([
       'litwick',
       'litwick',
       'litwick',
