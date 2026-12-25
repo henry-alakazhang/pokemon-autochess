@@ -23,6 +23,12 @@ export interface Evolution {
   location: PokemonLocation;
 }
 
+export interface Purchase {
+  added: OwnedPokemon;
+  index: number;
+  evolutions: Evolution[];
+}
+
 export class Player {
   hp = 100;
   gold: number;
@@ -35,6 +41,7 @@ export class Player {
   );
   sideboard = Array<OwnedPokemon | undefined>(BENCH_SIZE).fill(undefined);
   currentShop = Array<PokemonName | undefined>(5).fill(undefined);
+  onEvolution?: (purchase: Purchase) => void;
   private nextId = 1;
 
   constructor(
@@ -47,6 +54,7 @@ export class Player {
     makeAutoObservable(this, {
       mode: false,
       pool: false,
+      onEvolution: false,
       synergyMap: computed.struct,
     });
   }
@@ -180,10 +188,13 @@ export class Player {
     }
     this.gold -= cost;
     this.currentShop[index] = undefined;
+    if (purchase.evolutions.length) {
+      this.onEvolution?.(purchase);
+    }
     return purchase;
   }
 
-  addPokemon(name: PokemonName) {
+  addPokemon(name: PokemonName): Purchase | undefined {
     const index = this.sideboard.indexOf(undefined);
     const evolutions: Evolution[] = [];
     let unit: OwnedPokemon = { id: this.nextId, name };

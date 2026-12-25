@@ -1,6 +1,11 @@
-import { autorun, reaction, transaction } from 'mobx';
+import { autorun, reaction } from 'mobx';
 import type { Category } from '../core/data/game.model';
-import type { Player, OwnedPokemon, PokemonLocation } from '../core/player';
+import type {
+  Player,
+  OwnedPokemon,
+  PokemonLocation,
+  Purchase,
+} from '../core/player';
 import {
   CELL_WIDTH,
   getCoordinatesForMainboard,
@@ -23,6 +28,8 @@ export class PlayerObject extends Phaser.GameObjects.GameObject {
   };
 
   private sprites = new Map<number, PokemonObject>();
+  // Track sprites still merging after their Pokemon have been removed from the board.
+  private merging = new Set<PokemonObject>();
 
   nameInList: Phaser.GameObjects.Text;
   takingTurnIcon: Phaser.GameObjects.Text;
@@ -84,6 +91,16 @@ export class PlayerObject extends Phaser.GameObjects.GameObject {
       .text(x - 20, y, '🗘', defaultStyle)
       .setVisible(false);
 
+    if (isHumanPlayer) {
+      const animate = (purchase: Purchase) => this.animateEvolution(purchase);
+      model.onEvolution = animate;
+      this.once(Phaser.GameObjects.Events.DESTROY, () => {
+        if (model.onEvolution === animate) {
+          model.onEvolution = undefined;
+        }
+      });
+    }
+
     const stopBoard = autorun(() => {
       const removed = new Set(this.sprites.keys());
       model.mainboard.forEach((column, col) =>
@@ -143,6 +160,11 @@ export class PlayerObject extends Phaser.GameObjects.GameObject {
 
   setVisible(visible: boolean): this {
     this.visible = visible;
+    for (const sprite of this.merging) {
+      this.scene.tweens.killTweensOf(sprite);
+      sprite.destroy();
+    }
+    this.merging.clear();
     // Adjust visibility of all Pokemon
     this.sprites.forEach((sprite) => sprite.setVisible(visible));
     // And all synergy objects
@@ -211,50 +233,65 @@ export class PlayerObject extends Phaser.GameObjects.GameObject {
     this.model.sellPokemon(id);
   }
 
-  buyPokemon(index: number) {
-    // Let the animation take ownership of consumed sprites before MobX removes them.
-    return transaction(() => {
-      const purchase = this.model.buyPokemon(index);
-      if (!purchase) {
-        return false;
-      }
-      if (!purchase.evolutions.length) {
-        return true;
-      }
-      if (purchase.index !== -1) {
-        this.placeSprite(purchase.added, {
-          location: 'sideboard',
-          index: purchase.index,
-        });
-      }
-      for (const { consumed, result, location } of purchase.evolutions) {
-        const evolved = this.placeSprite(result, location).setVisible(false);
-        for (const unit of consumed) {
-          const sprite = this.sprites.get(unit.id);
-          if (!sprite) {
-            continue;
-          }
+  private animateEvolution({ added, index, evolutions }: Purchase) {
+    if (!this.visible) {
+      return;
+    }
+    if (index !== -1) {
+      this.placeSprite(added, { location: 'sideboard', index });
+    }
+
+    // Claim all inputs before the board reaction removes them, including intermediate evolutions.
+    const steps = evolutions.map(({ consumed, result, location }) => {
+      const evolved = this.placeSprite(result, location).setVisible(false);
+      const inputs: PokemonObject[] = [];
+      for (const unit of consumed) {
+        const sprite = this.sprites.get(unit.id);
+        if (sprite) {
           this.sprites.delete(unit.id);
-          sprite.outlineSprite.setVisible(true);
-          this.scene.add.tween({ targets: [sprite], scale: 1, duration: 400 });
-          sprite.move(evolved, {
-            duration: 400,
-            onComplete: () => sprite.destroy(),
-          });
+          this.merging.add(sprite);
+          inputs.push(sprite);
         }
-        this.scene.time.delayedCall(400, () => {
-          if (this.sprites.has(result.id)) {
-            evolved.setVisible(this.visible).setScale(1.5);
-            this.scene.add.tween({
-              targets: [evolved],
-              scale: 1,
-              duration: 400,
-            });
-          }
+      }
+      return { inputs, evolved };
+    });
+
+    const play = (step: number) => {
+      const { inputs, evolved } = steps[step];
+      const finish = () => {
+        if (!evolved.active) {
+          return;
+        }
+        evolved.setVisible(true).setScale(1.5);
+        if (step + 1 < steps.length) {
+          play(step + 1);
+        } else {
+          this.scene.add.tween({ targets: [evolved], scale: 1, duration: 400 });
+        }
+      };
+
+      let remaining = inputs.length;
+      if (!remaining) {
+        finish();
+        return;
+      }
+      for (const sprite of inputs) {
+        sprite.outlineSprite.setVisible(true);
+        this.scene.add.tween({ targets: [sprite], scale: 1, duration: 400 });
+        sprite.move(evolved, {
+          duration: 400,
+          onComplete: () => {
+            this.merging.delete(sprite);
+            sprite.destroy();
+            remaining--;
+            if (!remaining) {
+              finish();
+            }
+          },
         });
       }
-      return true;
-    });
+    };
+    play(0);
   }
 
   private renderSynergies() {
