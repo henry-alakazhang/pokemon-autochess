@@ -28,6 +28,7 @@ export class PlayerObject extends Phaser.GameObjects.GameObject {
   };
 
   private sprites = new Map<number, PokemonObject>();
+  // Track sprites still merging after their Pokemon have been removed from the board.
   private merging = new Set<PokemonObject>();
 
   nameInList: Phaser.GameObjects.Text;
