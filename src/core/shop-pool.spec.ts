@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, test } from '@jest/globals';
-import { PokemonName } from '../../core/pokemon.model';
-import { ShopPool } from './shop.helpers';
+import { PokemonName } from './pokemon.model';
+import { ShopPool } from './shop-pool';
 
 const alwaysFirst = () => 0;
 const alwaysLast = () => 0.99999;

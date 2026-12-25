@@ -1,15 +1,18 @@
 import { expect, test } from '@jest/globals';
-import { getDebugGameMode } from '../scenes/game/game.helpers';
+import { getDebugGameMode } from '../core/game-mode';
+import { GameState } from '../core/game-state';
 import { GameScene } from '../scenes/game/game.scene';
 import { createTestingGame } from '../testing/helpers';
 
 test('the preparation board follows model changes until the scene shuts down', async () => {
   const game = await createTestingGame();
   try {
-    game.scene.start(GameScene.KEY, getDebugGameMode());
+    const state = new GameState(getDebugGameMode());
+    game.scene.start(GameScene.KEY, state);
     const scene = game.scene.getScene(GameScene.KEY) as GameScene;
     const view = scene.humanPlayer;
-    const { model } = view;
+    const model = state.humanPlayer;
+    expect(view.model).toBe(model);
     const bench = { location: 'sideboard', index: 0 } as const;
     const board = { location: 'mainboard', coords: { x: 2, y: 3 } } as const;
 

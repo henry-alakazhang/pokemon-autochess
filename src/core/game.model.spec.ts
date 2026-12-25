@@ -1,7 +1,8 @@
 import { afterAll, beforeAll, describe, expect, test } from '@jest/globals';
 import { mapPokemonCoords } from '../scenes/game/combat/combat.helpers';
 import { CombatScene } from '../scenes/game/combat/combat.scene';
-import { getDebugGameMode } from '../scenes/game/game.helpers';
+import { getDebugGameMode } from './game-mode';
+import { GameState } from './game-state';
 import { GameScene } from '../scenes/game/game.scene';
 import {
   createPlayer,
@@ -124,7 +125,7 @@ describe('individual synergy effects', () => {
 
   beforeAll(async () => {
     game = await createTestingGame();
-    game.scene.start(GameScene.KEY, getDebugGameMode());
+    game.scene.start(GameScene.KEY, new GameState(getDebugGameMode()));
     gameScene = game.scene.getScene(GameScene.KEY) as GameScene;
   });
 

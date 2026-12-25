@@ -2,7 +2,7 @@ import {
   GameMode,
   getDebugGameMode,
   getHyperRollGameMode,
-} from '../../scenes/game/game.helpers';
+} from '../../core/game-mode';
 import { MenuButton } from '../components/MenuButton';
 import './menu.css';
 

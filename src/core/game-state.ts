@@ -1,0 +1,138 @@
+import { makeAutoObservable, observable } from 'mobx';
+import { shuffle } from '../helpers';
+import type { GameMode, NeutralRound } from './game-mode';
+import { Player } from './player';
+import { buyablePokemon, pokemonData } from './pokemon.model';
+import { ShopPool } from './shop-pool';
+
+function getRandomNames(amount: number): string[] {
+  const names = [
+    'Red',
+    'Leaf',
+    'Blue',
+    'Ethan',
+    'Kris',
+    'Lyra',
+    'Silver',
+    'May',
+    'Brendan',
+    'Wally',
+    'Lucas',
+    'Dawn',
+    'Barry',
+    'Hilbert',
+    'Hilda',
+    'Cheren',
+    'Bianca',
+    'Nate',
+    'Rosa',
+    'Hugh',
+    'Calem',
+    'Serena',
+    'Elio',
+    'Selene',
+    'Hau',
+    'Gladion',
+    'Victor',
+    'Gloria',
+    'Hop',
+    'Bede',
+    'Marnie',
+  ];
+
+  return shuffle(names, amount).slice(0, amount);
+}
+
+export class GameState {
+  readonly pool: ShopPool;
+  readonly humanPlayer: Player;
+  players: Player[];
+  stageIndex = 0;
+  round = 1;
+  result: 'win' | 'loss' | undefined = undefined;
+
+  constructor(readonly mode: GameMode) {
+    this.pool = new ShopPool(
+      mode.levels.map((level) => level.shopOdds),
+      buyablePokemon,
+      pokemonData,
+      mode.shopPool
+    );
+    this.humanPlayer = new Player('You', mode, this.pool);
+    this.players = [this.humanPlayer];
+    if (!mode.isPVE) {
+      for (const name of getRandomNames(7)) {
+        this.players.push(new Player(name, mode, this.pool));
+      }
+    }
+    this.humanPlayer.refreshShop();
+    makeAutoObservable(this, {
+      mode: false,
+      pool: false,
+      humanPlayer: false,
+      players: observable.shallow,
+    });
+  }
+
+  get stage() {
+    return this.mode.stages[this.stageIndex];
+  }
+
+  get neutralRound() {
+    return this.stage.neutralRounds?.[this.round];
+  }
+
+  advanceRound() {
+    if (this.result) {
+      return;
+    }
+    this.players = this.players.filter((player) => player.hp > 0);
+    if (!this.humanPlayer.hp) {
+      this.result = 'loss';
+      return;
+    }
+    const lastRound = this.round === this.stage.rounds;
+    const lastStage = this.stageIndex === this.mode.stages.length - 1;
+    if (
+      (lastRound && lastStage) ||
+      (!this.mode.isPVE && this.players.length === 1)
+    ) {
+      this.result = 'win';
+      return;
+    }
+
+    if (lastRound) {
+      this.stageIndex++;
+      this.round = 1;
+      const level = this.stage.autolevel;
+      if (level !== undefined) {
+        for (const player of this.players) {
+          player.setLevel(level);
+        }
+      }
+    } else {
+      this.round++;
+    }
+    this.humanPlayer.refreshShop();
+  }
+
+  generateNeutralPlayer(round: NeutralRound) {
+    const player = new Player(
+      round.name,
+      // FIXME: This limits the maximum size of a team for neutral rounds as well...
+      this.mode,
+      this.pool
+    );
+
+    round.board.forEach((pokemon) => {
+      const purchase = player.addPokemon(pokemon.name);
+      if (purchase) {
+        player.movePokemon(purchase.added.id, {
+          location: 'mainboard',
+          coords: pokemon.location,
+        });
+      }
+    });
+    return player;
+  }
+}

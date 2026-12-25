@@ -4,7 +4,7 @@ import { PlayerObject } from '../../objects/player.object';
 import { PokemonForSaleObject } from '../../objects/pokemon-for-sale.object';
 import { defaultStyle, titleStyle } from '../../objects/text.helpers';
 import { Coords } from './combat/combat.helpers';
-import { GameMode } from './game.helpers';
+import { GameMode } from '../../core/game-mode';
 
 const CELL_WIDTH = 140;
 const CELL_HEIGHT = 90;
@@ -45,7 +45,7 @@ export class ShopScene extends Phaser.Scene {
     this.player = data.player;
 
     this.drawBase();
-    this.reroll();
+    this.renderShop();
 
     const rerollButton = this.add.existing(
       new Button(this, this.centre.x, this.centre.y + 70, 'Reroll')
@@ -166,15 +166,7 @@ export class ShopScene extends Phaser.Scene {
     );
   }
 
-  /**
-   * Refreshes the shop with new pokemon.
-   */
-  reroll(): void {
-    this.player.model.refreshShop();
-    this.renderShop();
-  }
-
-  private renderShop() {
+  renderShop() {
     this.pokemonForSale.forEach((pokemon) => pokemon?.destroy());
     // If in the DEBUG game mode, allow manual overrides from the console.
     const debugShop = (window as unknown as { DEBUG_FORCE_SHOP: PokemonName[] })

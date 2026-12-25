@@ -1,6 +1,6 @@
-import { Pokemon, PokemonName } from '../../core/pokemon.model';
-import { getRandomInArray, getRandomIndex } from '../../helpers';
-import { DEFAULT_SHOP_POOL } from './game.helpers';
+import { Pokemon, PokemonName } from './pokemon.model';
+import { getRandomInArray, getRandomIndex } from '../helpers';
+import { DEFAULT_SHOP_POOL } from './game-mode';
 
 /**
  * A pool of buyable units which forms a shop.
