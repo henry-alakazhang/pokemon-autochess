@@ -1,5 +1,4 @@
 import { observer } from 'mobx-react-lite';
-import { useEffect } from 'react';
 import type { GameState } from '../../core/game-state';
 import { CornerButton } from '../components/CornerButton';
 import { FightButton } from '../components/FightButton';
@@ -15,25 +14,6 @@ interface Props {
 
 export const GameHud = observer(function GameHud({ state, onExit }: Props) {
   const { stageIndex, round, stage, viewedPlayer, phase } = state;
-
-  useEffect(() => {
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.code !== 'Space') {
-        return;
-      }
-      // A focused button already handles Space as a click
-      if (
-        event.target instanceof HTMLElement &&
-        event.target.closest('button, input, textarea')
-      ) {
-        return;
-      }
-      event.preventDefault();
-      state.toggleShop();
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [state]);
 
   return (
     <div className="game-hud">
