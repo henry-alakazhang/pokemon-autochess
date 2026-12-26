@@ -4,6 +4,8 @@ with a few glyphs redrawn for readability (see OVERRIDES).
 
 Needs Python 3 with Pillow and fontTools: pip install pillow fonttools brotli
 Run from the repo root: python3 scripts/build-narrow-font.py
+
+This shit is pure vibe code don't even bother reading it.
 """
 import re
 import urllib.request
