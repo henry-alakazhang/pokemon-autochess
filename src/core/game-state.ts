@@ -2,8 +2,17 @@ import { makeAutoObservable, observable } from 'mobx';
 import { shuffle } from '../helpers';
 import type { GameMode, NeutralRound } from './game-mode';
 import { Player } from './player';
-import { buyablePokemon, pokemonData } from './data/pokemon.model';
+import { buyablePokemon, pokemonData, PokemonName } from './data/pokemon.model';
 import { ShopPool } from './shop-pool';
+
+/** In debug mode, set `window.DEBUG_FORCE_SHOP` from the console to choose the shop contents */
+function getDebugShop(mode: GameMode): PokemonName[] | undefined {
+  if (mode.name !== 'debug' || typeof window === 'undefined') {
+    return undefined;
+  }
+  return (window as unknown as { DEBUG_FORCE_SHOP?: PokemonName[] })
+    .DEBUG_FORCE_SHOP;
+}
 
 function getRandomNames(amount: number): string[] {
   const names = [
@@ -74,7 +83,7 @@ export class GameState {
       }
     }
     this.viewedPlayer = this.humanPlayer;
-    this.humanPlayer.refreshShop();
+    this.refreshShop();
     makeAutoObservable(this, {
       mode: false,
       pool: false,
@@ -101,6 +110,25 @@ export class GameState {
 
   watch(player: Player) {
     this.viewedPlayer = player;
+  }
+
+  rerollShop() {
+    if (this.phase !== 'prep' || !this.humanPlayer.reroll()) {
+      return;
+    }
+    this.applyDebugShop();
+  }
+
+  private refreshShop() {
+    this.humanPlayer.refreshShop();
+    this.applyDebugShop();
+  }
+
+  private applyDebugShop() {
+    const debugShop = getDebugShop(this.mode);
+    if (debugShop) {
+      this.humanPlayer.currentShop = [...debugShop];
+    }
   }
 
   toggleShop() {
@@ -153,7 +181,8 @@ export class GameState {
     } else {
       this.round++;
     }
-    this.humanPlayer.refreshShop();
+    this.refreshShop();
+    this.shopOpen = true;
   }
 
   generateNeutralPlayer(round: NeutralRound) {

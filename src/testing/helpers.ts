@@ -11,7 +11,6 @@ import {
   CombatSceneData,
 } from '../scenes/game/combat/combat.scene';
 import { GameScene } from '../scenes/game/game.scene';
-import { ShopScene } from '../scenes/game/shop.scene';
 import { PokemonObject } from '../objects/pokemon.object';
 
 /**
@@ -30,7 +29,6 @@ export async function createTestingGame(): Promise<Phaser.Game> {
         static key = 'InitialScene';
       },
       GameScene,
-      ShopScene,
       CombatScene,
     ],
     physics: {

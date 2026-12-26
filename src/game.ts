@@ -1,7 +1,6 @@
 import { Game } from 'phaser';
 import { CombatScene } from './scenes/game/combat/combat.scene';
 import { GameScene } from './scenes/game/game.scene';
-import { ShopScene } from './scenes/game/shop.scene';
 import { LoadingScene } from './scenes/loading.scene';
 
 export function createGame(parent: HTMLElement): Game {
@@ -12,7 +11,7 @@ export function createGame(parent: HTMLElement): Game {
     height: 700,
     scale: { mode: Phaser.Scale.FIT },
     backgroundColor: '#3A4DB5',
-    scene: [LoadingScene, CombatScene, GameScene, ShopScene],
+    scene: [LoadingScene, CombatScene, GameScene],
     physics: {
       default: 'arcade',
     },

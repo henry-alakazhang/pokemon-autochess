@@ -1,0 +1,80 @@
+.party-slot {
+  --fill: var(--party-slot-fill);
+
+  position: relative;
+  display: block;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.party-slot--selected {
+  --fill: var(--party-slot-fill-selected);
+}
+
+.party-slot__frame {
+  position: absolute;
+  inset: 0;
+}
+
+.party-slot__fill {
+  fill: color-mix(in srgb, var(--fill) 80%, transparent);
+}
+
+.party-slot__sheen {
+  stop-color: var(--party-slot-sheen);
+  stop-opacity: 0.6;
+}
+
+.party-slot__sheen-clear {
+  stop-color: var(--party-slot-sheen);
+  stop-opacity: 0;
+}
+
+.party-slot__line {
+  fill: none;
+  stroke-width: 2;
+}
+
+.party-slot__line--outline {
+  stroke: var(--party-slot-outline);
+}
+
+.party-slot__line--edge {
+  stroke: var(--party-slot-edge);
+}
+
+.party-slot__line--inner {
+  stroke: var(--party-slot-edge-inner);
+}
+
+/* Inside the edge lines, cut to the same octagon so content can't poke into the corners */
+.party-slot__content {
+  --c: 6.5px;
+
+  position: absolute;
+  inset: 6px;
+  clip-path: polygon(
+    var(--c) 0,
+    calc(100% - var(--c)) 0,
+    100% var(--c),
+    100% calc(100% - var(--c)),
+    calc(100% - var(--c)) 100%,
+    var(--c) 100%,
+    0 calc(100% - var(--c)),
+    0 var(--c)
+  );
+}
+
+.party-slot:focus {
+  outline: none;
+}
+
+.party-slot:hover {
+  filter: brightness(1.15);
+}
+
+.party-slot:active {
+  transform: translateY(2px);
+}
