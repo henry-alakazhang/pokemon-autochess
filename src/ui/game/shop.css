@@ -1,5 +1,7 @@
-/* Opens over the top of the board */
+/* Opens over the top of the board and the synergies */
 .panel.shop {
+  position: relative;
+  z-index: 1;
   grid-column: 1 / -1;
   grid-row: 2;
   justify-self: center;

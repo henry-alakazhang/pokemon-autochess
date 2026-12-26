@@ -1,5 +1,5 @@
 import { observer } from 'mobx-react-lite';
-import { CSSProperties, useState } from 'react';
+import { CSSProperties, useLayoutEffect, useRef, useState } from 'react';
 import {
   Category,
   getNextThreshold,
@@ -24,33 +24,52 @@ function isType(category: Category): category is Type {
 
 function SynergyTooltip({ category }: { category: Category }) {
   const { displayName, description } = synergyData[category];
+  const ref = useRef<HTMLDivElement>(null);
+
+  // Move the tooltip up if it would run off the bottom of the board
+  useLayoutEffect(() => {
+    const tooltip = ref.current!;
+    const board = tooltip.closest('.game-board');
+    if (board) {
+      tooltip.style.top = '';
+      const overflow =
+        tooltip.getBoundingClientRect().bottom -
+        board.getBoundingClientRect().bottom;
+      tooltip.style.top = `${-Math.max(0, Math.ceil(overflow))}px`;
+    }
+  }, []);
+
   return (
-    <Panel className="synergy-tooltip">
-      {isType(category) ? (
-        <div
-          className="synergy-tooltip__title synergy-tooltip__title--type bw-text"
-          style={
-            { '--type-colour': `var(--type-${category})` } as CSSProperties
-          }
-        >
-          {displayName}
+    <div ref={ref} className="synergy-tooltip">
+      <Panel>
+        {isType(category) ? (
+          <div
+            className="synergy-tooltip__title synergy-tooltip__title--type bw-text"
+            style={
+              { '--type-colour': `var(--type-${category})` } as CSSProperties
+            }
+          >
+            {displayName}
+          </div>
+        ) : (
+          <div className="synergy-tooltip__title bw-text">{displayName}</div>
+        )}
+        <div className="synergy-tooltip__description bw-text">
+          {description}
         </div>
-      ) : (
-        <div className="synergy-tooltip__title bw-text">{displayName}</div>
-      )}
-      <div className="synergy-tooltip__description bw-text">{description}</div>
-      <div className="synergy-tooltip__pokemon">
-        {pokemonPerSynergy[category].map((name) => (
-          <span
-            key={name}
-            className="synergy-tooltip__mini"
-            style={{
-              backgroundImage: `url(assets/pokemon/mini/${name}.png)`,
-            }}
-          />
-        ))}
-      </div>
-    </Panel>
+        <div className="synergy-tooltip__pokemon">
+          {pokemonPerSynergy[category].map((name) => (
+            <span
+              key={name}
+              className="synergy-tooltip__mini"
+              style={{
+                backgroundImage: `url(assets/pokemon/mini/${name}.png)`,
+              }}
+            />
+          ))}
+        </div>
+      </Panel>
+    </div>
   );
 }
 
