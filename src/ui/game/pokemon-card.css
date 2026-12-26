@@ -42,9 +42,9 @@
   grid-template:
     'name name' 28px
     'attack sprite' 24px
-    'types sprite' 94px
+    'types sprite' 99px
     / 100px 1fr;
-  padding: 5px;
+  padding: 0 5px 5px;
 }
 
 .pokemon-card__name,
