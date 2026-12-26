@@ -16,8 +16,8 @@
     'pokemon . stats' 156px
     'moveTitle . stats' 28px
     'move move move' 92px
-    / 206px 2px 184px;
-  width: 396px;
+    / 252px 2px 184px;
+  width: 442px;
   border: 2px solid #181a17;
   background-color: var(--card-dark);
   background-image:
@@ -49,7 +49,7 @@
     'name name stage' 28px
     'attack sprite sprite' 24px
     'types sprite sprite' 94px
-    / 100px 12fr 4fr;
+    / 100px 1fr 30px;
   padding: 5px;
 }
 
