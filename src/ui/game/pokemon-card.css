@@ -129,22 +129,22 @@
 }
 
 .pokemon-card__tier--stage-3 {
-  width: 28px;
+  width: 26px;
 }
 
 .pokemon-card__tier--stage-3 img:nth-child(1) {
-  top: 3px;
-  left: 6px;
+  top: 4px;
+  left: 5px;
 }
 
 .pokemon-card__tier--stage-3 img:nth-child(2) {
-  top: 12px;
+  top: 11px;
   left: 0;
 }
 
 .pokemon-card__tier--stage-3 img:nth-child(3) {
-  top: 12px;
-  left: 13px;
+  top: 11px;
+  left: 11px;
 }
 
 .pokemon-card__icon {
