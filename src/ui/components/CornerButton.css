@@ -1,8 +1,5 @@
 /*
- * Based on the RUN button from the BW battle touch screen (reference/bw-ui/bw-battle-touch-screen.jpg), at 2x:
- * an octagon running off the edge of the screen. This one sits in the bottom-right corner,
- * so only its top edge, top-left diagonal and left edge show.
- * The thin double edge is from reference/bw-ui/bw-battle-touch-screen-2.png.
+ * Based on the corner buttons in the BW battle UI
  */
 .corner-button {
   --cut: 36px;
@@ -10,6 +7,7 @@
   --tone-shade: var(--octagon-pokemon-shade);
   --edge: var(--octagon-pokemon-edge);
   --edge-dark: var(--octagon-pokemon-edge-dark);
+  --c: var(--cut);
 
   position: relative;
   display: grid;
@@ -19,8 +17,30 @@
   padding: 4px 0 0 4px;
   border: 0;
   background: var(--edge);
-  clip-path: polygon(var(--cut) 0, 100% 0, 100% 100%, 0 100%, 0 var(--cut));
   cursor: pointer;
+}
+
+/* Each layer sets --c to its own cut size, so one shape per corner covers all of them */
+.corner-button,
+.corner-button::before,
+.corner-button::after {
+  clip-path: polygon(var(--c) 0, 100% 0, 100% 100%, 0 100%, 0 var(--c));
+}
+
+.corner-button--bottom-left,
+.corner-button--bottom-left::before,
+.corner-button--bottom-left::after {
+  clip-path: polygon(
+    0 0,
+    calc(100% - var(--c)) 0,
+    100% var(--c),
+    100% 100%,
+    0 100%
+  );
+}
+
+.corner-button--bottom-left {
+  padding: 4px 4px 0 0;
 }
 
 .corner-button--bag {
@@ -30,29 +50,22 @@
   --edge-dark: var(--octagon-bag-edge-dark);
 }
 
-/* Each layer is the same shape, inset by one more line: light edge, dark edge, fill */
+/* Multiple layers with different colours slightly inset from each other */
 .corner-button::before,
 .corner-button::after {
   content: '';
   position: absolute;
-  clip-path: polygon(
-    var(--inner-cut) 0,
-    100% 0,
-    100% 100%,
-    0 100%,
-    0 var(--inner-cut)
-  );
 }
 
 .corner-button::before {
-  --inner-cut: calc(var(--cut) - 1px);
+  --c: calc(var(--cut) - 1px);
 
   inset: 2px 0 0 2px;
   background: var(--edge-dark);
 }
 
 .corner-button::after {
-  --inner-cut: calc(var(--cut) - 2px);
+  --c: calc(var(--cut) - 2px);
 
   inset: 4px 0 0 4px;
   background:
@@ -60,7 +73,14 @@
     var(--octagon-fill);
 }
 
-/* Two copies of the label stacked: an outlined one underneath and the two-tone one on top */
+.corner-button--bottom-left::before {
+  inset: 2px 2px 0 0;
+}
+
+.corner-button--bottom-left::after {
+  inset: 4px 4px 0 0;
+}
+
 .corner-button__label {
   position: relative;
   z-index: 1;

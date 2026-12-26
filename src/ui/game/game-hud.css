@@ -1,9 +1,5 @@
 /*
- * Laid over the 900x700 canvas. Tracks and areas follow where Phaser draws things,
- * so areas without React content (synergies, board, players, damage, bench, level)
- * are still drawn by Phaser underneath.
- *
- * The middle column is as wide as the 8-slot bench. The 6-wide board sits centred in it.
+ * Static overlay over the Phaser board.
  */
 .game-hud {
   position: absolute;
@@ -29,7 +25,6 @@
   pointer-events: none;
 }
 
-/* Sits above the shop, which opens over the top of the board */
 .game-hud__player {
   grid-area: player;
   justify-self: start;

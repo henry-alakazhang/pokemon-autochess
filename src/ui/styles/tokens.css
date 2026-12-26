@@ -35,11 +35,7 @@
   --panel-selected-bevel: #394a5a;
   --panel-selected-notch: #636b73;
 
-  /*
-   * Battle touch screen (reference/bw-ui/bw-battle-touch-screen.jpg).
-   * Sampled from a JPEG, so these are rounded to the nearest 8.
-   */
-  /* "FIGHT!" lozenge */
+  /* "FIGHT!" button */
   --fight-fill: #403030;
   --fight-outline: #000000;
   --fight-text: #c80038;
@@ -51,10 +47,8 @@
   --octagon-bag-shade: #f8b028;
   --octagon-pokemon: #70f850;
   --octagon-pokemon-shade: #50c828;
-  /*
-   * Thin double edge: a light line, then a dark one inside it.
-   * From reference/bw-ui/bw-battle-touch-screen-2.png, which is blurry, so these are approximate.
-   */
+
+  /* 2 lines for the edge */
   --octagon-bag-edge: #d8c498;
   --octagon-bag-edge-dark: #322400;
   --octagon-pokemon-edge: #98c080;

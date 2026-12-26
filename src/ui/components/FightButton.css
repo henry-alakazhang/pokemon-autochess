@@ -1,6 +1,6 @@
 /*
- * The "FIGHT!" lozenge from the BW battle touch screen (reference/bw-ui/bw-battle-touch-screen.jpg), at 2x.
- * The outline is the button itself showing around a slightly smaller inner shape.
+ * Based on the FIGHT! button in the BW battle UI.
+ * todo: probably needs some other stuff around it to make the colour look less weird.
  */
 .fight-button {
   --cut: 24px;
