@@ -1,6 +1,9 @@
 /* Colours sampled from the BW summary screen */
 .pokemon-card {
+  --card-dark: #3a3a41;
+  --card-grid-line: #303037;
   --card-light: #e6e6e6;
+  --card-light-grid-line: #e0e0e0;
   --card-light-edge: #8d8d95;
   --card-stripe: #d4d4d4;
   --card-tab: #9c9c9c;
@@ -16,7 +19,11 @@
     / 200px 2px 184px;
   width: 390px;
   border: 2px solid #181a17;
-  background-color: #565565;
+  background-color: var(--card-dark);
+  background-image:
+    linear-gradient(to bottom, var(--card-grid-line) 0 2px, transparent 2px),
+    linear-gradient(to right, var(--card-grid-line) 0 2px, transparent 2px);
+  background-size: 32px 32px;
   color: var(--text-light);
   text-shadow:
     2px 0 var(--text-light-shadow),
@@ -141,6 +148,20 @@
   padding: 4px 6px;
   border-top: 2px solid var(--card-light-edge);
   background-color: var(--card-light);
+  background-image:
+    linear-gradient(
+      to bottom,
+      var(--card-light-grid-line) 0 2px,
+      transparent 2px
+    ),
+    linear-gradient(
+      to right,
+      var(--card-light-grid-line) 0 2px,
+      transparent 2px
+    );
+  background-size: 32px 32px;
+  /* lines up with the card's grid: this box starts 186px down */
+  background-position: 0 -186px;
   color: var(--card-text-dark);
   text-shadow: var(--card-text-dark-shadow);
   overflow-y: scroll;
