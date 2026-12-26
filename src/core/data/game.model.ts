@@ -598,7 +598,7 @@ it raises the Speed of other nearby allies.
  (2) - 25% of hit
  (3) - 35% of hit
  (4) - 45% of hit`,
-    thresholds: [2, 4],
+    thresholds: [2, 3, 4],
     onHit({
       scene,
       board,
@@ -844,7 +844,7 @@ damage and Blind the target for 1 second.
  (2) - 44 + 4% max HP special damage
  (3) - 144 + 14% max HP special damage
  (4) - 244 + 24% max HP special damage`,
-    thresholds: [2, 4, 6],
+    thresholds: [2, 3, 4],
     onHit({ scene, attacker, defender, count }) {
       const tier = getSynergyTier(this, count);
       if (tier === 0) {
@@ -1531,7 +1531,7 @@ opponents with reduced stats or status effects.
   (3) - 2 extra PP
   (4) - 3 extra PP
 `,
-    thresholds: [2, 3],
+    thresholds: [2, 3, 4],
     onHit({ attacker, defender, flags: { isAttack }, count }) {
       const tier = getSynergyTier(this, count);
       if (tier === 0) {
@@ -1568,7 +1568,7 @@ it and adjacent allies gain a shield.
  (2) - 10% of max HP.
  (3) - 15% of max HP.
  (4) - 25% of max HP.`,
-    thresholds: [2, 3],
+    thresholds: [2, 3, 4],
     onMoveUse({ scene, board, user, count }) {
       const tier = getSynergyTier(this, count);
       if (tier === 0) {
