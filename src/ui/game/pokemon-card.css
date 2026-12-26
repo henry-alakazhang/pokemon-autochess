@@ -6,23 +6,24 @@
 
   display: grid;
   grid-template:
-    'pokemon . stats' 156px
+    'pokemon . stats' 152px
     'moveTitle . stats' 28px
-    'move move move' 92px
-    / 232px 2px 180px;
-  width: 418px;
+    'move move move' 78px
+    / 198px 2px 156px;
   border: 2px solid var(--summary-outline);
   background-color: var(--summary-bg);
   background-image:
     linear-gradient(to bottom, var(--summary-bg-grid) 0 2px, transparent 2px),
     linear-gradient(to right, var(--summary-bg-grid) 0 2px, transparent 2px);
   background-size: 32px 32px;
+  /* keeps grid lines off the outline and out of the gaps around the stats */
+  background-position: 20px 12px;
   color: var(--text-light);
   text-shadow:
     2px 0 var(--text-light-shadow),
     0 2px var(--text-light-shadow),
     2px 2px var(--text-light-shadow);
-  font-family: var(--font-primary);
+  font-family: var(--font-narrow);
   font-size: 20px;
   line-height: 28px;
   font-synthesis: none;
@@ -41,16 +42,16 @@
   grid-template:
     'name name' 28px
     'attack sprite' 24px
-    'types sprite' 94px
+    'types sprite' 95px
     / 100px 1fr;
-  padding: 5px;
+  padding: 0 5px 5px;
 }
 
 .pokemon-card__name,
 .pokemon-card__attack {
   justify-self: start;
   margin-left: -5px;
-  padding: 0 20px 0 6px;
+  padding: 0 14px 0 6px;
   background-color: var(--summary-panel);
   color: var(--summary-text);
   text-shadow: var(--card-panel-text-shadow);
@@ -134,7 +135,7 @@
 
 .pokemon-card__stats {
   grid-area: stats;
-  padding: 6px 6px 6px 4px;
+  padding: 4px;
   line-height: 24px;
 }
 
@@ -168,7 +169,7 @@
 .pokemon-card__move-title {
   grid-area: moveTitle;
   justify-self: start;
-  padding: 0 20px 0 6px;
+  padding: 0 14px 0 6px;
   background-color: var(--summary-tab);
   white-space: nowrap;
   clip-path: var(--card-tab-clip);
@@ -187,10 +188,11 @@
     ),
     linear-gradient(to right, var(--summary-panel-grid) 0 2px, transparent 2px);
   background-size: 32px 32px;
-  /* lines up with the card's grid: this box starts 186px down */
-  background-position: 0 -186px;
+  /* continues the card's grid. This box's background starts 182px down */
+  background-position: 20px calc(12px - 182px);
   color: var(--summary-text);
   text-shadow: var(--card-panel-text-shadow);
+  line-height: 24px;
   overflow-y: scroll;
   scrollbar-width: thin;
   scrollbar-color: var(--summary-tab) var(--summary-panel);

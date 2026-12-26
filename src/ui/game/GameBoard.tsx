@@ -7,8 +7,8 @@ import { GameHud } from './GameHud';
 import { PokemonCard } from './PokemonCard';
 
 /** Size of the card in canvas pixels, to keep it on the canvas */
-const CARD_WIDTH = 418;
-const CARD_HEIGHT = 280;
+const CARD_WIDTH = 360;
+const CARD_HEIGHT = 262;
 
 interface Props {
   state?: GameState;
