@@ -20,7 +20,15 @@ function SynergyTooltip({ category }: { category: Category }) {
   const { displayName, description } = synergyData[category];
   return (
     <Panel className="synergy-tooltip">
-      <div className="synergy-tooltip__title bw-text">{displayName}</div>
+      <div
+        className="synergy-tooltip__title bw-text"
+        // Roles have no colour token, so they fall back to brighter text
+        style={{
+          color: `var(--type-${category.replace(/ /g, '-')}, var(--text-bright))`,
+        }}
+      >
+        {displayName}
+      </div>
       <div className="synergy-tooltip__description bw-text">{description}</div>
       <div className="synergy-tooltip__pokemon">
         {pokemonPerSynergy[category].map((name) => (

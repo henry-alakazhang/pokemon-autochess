@@ -11,6 +11,7 @@
   /* Text colours */
   --text-light: #efefef;
   --text-light-shadow: #8c8c8c;
+  --text-bright: #ffffff;
   --text-dark: #6b736b;
   --text-dark-shadow: #d6d6ce;
   /* Emphasised text, e.g. key stats. The pixel font has no bold */
@@ -42,6 +43,26 @@
   /* HGSS menu buttons */
   --menu-button-fill: #424242;
   --menu-button-outline: #000000;
+
+  /* Type colours, from the type badges */
+  --type-normal: #919aa2;
+  --type-fire: #ff9d55;
+  --type-fighting: #ce416b;
+  --type-water: #5090d6;
+  --type-flying: #8fa9de;
+  --type-grass: #63bc5a;
+  --type-poison: #aa6bc8;
+  --type-electric: #f4d23c;
+  --type-ground: #d97845;
+  --type-psychic: #fa7179;
+  --type-rock: #c5b68c;
+  --type-ice: #73cec0;
+  --type-bug: #91c02f;
+  --type-dragon: #0b6dc3;
+  --type-ghost: #5269ad;
+  --type-dark: #5a5465;
+  --type-steel: #598ea2;
+  --type-fairy: #ec8ee6;
 
   /* Synergy tiers, each with a highlight and a shade for a metallic look */
   --synergy-bronze: #b08d57;
