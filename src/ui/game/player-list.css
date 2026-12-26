@@ -1,0 +1,66 @@
+.player-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Based on the BW Pokedex list: dark bars with a slanted right end, green for the picked one */
+.player-list__row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  width: 100%;
+  height: 26px;
+  padding: 0 12px 0 4px;
+  border: 0;
+  background: var(--dex-row);
+  clip-path: polygon(0 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
+  text-align: left;
+  pointer-events: auto;
+}
+
+.player-list__row--viewed {
+  background: var(--dex-row-selected);
+}
+
+.player-list__row--out {
+  opacity: 0.6;
+}
+
+.player-list__row:enabled {
+  cursor: pointer;
+}
+
+.player-list__row:enabled:hover {
+  filter: brightness(1.3);
+}
+
+.player-list__row:focus {
+  outline: none;
+}
+
+/* Where the Pokedex has its ball icon */
+.player-list__icon {
+  flex: none;
+  width: 20px;
+  font-size: 14px;
+  line-height: 26px;
+  text-align: center;
+}
+
+.player-list__name {
+  flex: 1;
+  font-family: var(--font-narrow);
+  font-size: 20px;
+  line-height: 26px;
+  color: var(--text-light);
+  white-space: nowrap;
+  text-shadow:
+    2px 0 var(--text-light-shadow),
+    0 2px var(--text-light-shadow),
+    2px 2px var(--text-light-shadow);
+  -webkit-font-smoothing: none;
+}

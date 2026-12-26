@@ -41,6 +41,8 @@ export class Player {
   );
   sideboard = Array<OwnedPokemon | undefined>(BENCH_SIZE).fill(undefined);
   currentShop = Array<PokemonName | undefined>(5).fill(undefined);
+  /** Set while the AI is working out this player's turn */
+  takingTurn = false;
   onEvolution?: (purchase: Purchase) => void;
   private nextId = 1;
 
@@ -65,6 +67,10 @@ export class Player {
 
   setLevel(level: number) {
     this.level = Math.max(0, Math.min(level, this.mode.levels.length - 1));
+  }
+
+  setTakingTurn(takingTurn: boolean) {
+    this.takingTurn = takingTurn;
   }
 
   gainGold(amount: number) {
