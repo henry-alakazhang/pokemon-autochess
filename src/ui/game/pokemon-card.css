@@ -53,7 +53,7 @@
 .pokemon-card__attack {
   justify-self: start;
   margin-left: -5px;
-  padding: 0 20px 0 6px;
+  padding: 0 14px 0 6px;
   background-color: var(--summary-panel);
   color: var(--summary-text);
   text-shadow: var(--card-panel-text-shadow);
@@ -171,7 +171,7 @@
 .pokemon-card__move-title {
   grid-area: moveTitle;
   justify-self: start;
-  padding: 0 20px 0 6px;
+  padding: 0 14px 0 6px;
   background-color: var(--summary-tab);
   white-space: nowrap;
   clip-path: var(--card-tab-clip);
@@ -234,8 +234,13 @@
 
 /* Narrow font, with Truth and Ideals for the Pokemon and move names */
 .pokemon-card--mixed {
-  --card-left-col: 232px;
+  --card-top-row: 142px;
+  --card-left-col: 226px;
   --card-stats-col: 154px;
+}
+
+.pokemon-card--mixed .pokemon-card__stats {
+  line-height: 22px;
 }
 
 .pokemon-card--mixed :is(.pokemon-card__name, .pokemon-card__move-title) {
