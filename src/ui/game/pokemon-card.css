@@ -95,6 +95,37 @@
   position: absolute;
 }
 
+.pokemon-card__tier img:nth-child(1) {
+  translate: var(--ball-1);
+}
+
+.pokemon-card__tier img:nth-child(2) {
+  translate: var(--ball-2);
+}
+
+.pokemon-card__tier img:nth-child(3) {
+  translate: var(--ball-3);
+}
+
+/* One ball per evolution stage, back to front: single, one behind the other, triforce */
+.pokemon-card__tier--stage-1 {
+  --ball-1: 0 6px;
+  width: 15px;
+}
+
+.pokemon-card__tier--stage-2 {
+  --ball-1: 6px 4px;
+  --ball-2: 0 8px;
+  width: 21px;
+}
+
+.pokemon-card__tier--stage-3 {
+  --ball-1: 5px 4px;
+  --ball-2: 0 11px;
+  --ball-3: 11px 11px;
+  width: 26px;
+}
+
 .pokemon-card__icon {
   height: 20px;
   margin: 0 2px;
