@@ -1,0 +1,37 @@
+.combat-status__opponent {
+  text-align: center;
+}
+
+/* Sits beside the round panel so the panel stays centred */
+.combat-status__timer {
+  position: absolute;
+  top: -2px;
+  left: 100%;
+  margin-left: 8px;
+  min-width: 56px;
+  text-align: center;
+}
+
+.combat-status__timer--sped-up {
+  background: #884400;
+}
+
+.game-banner {
+  grid-area: board;
+  place-self: center;
+  background: #000000;
+  white-space: nowrap;
+}
+
+.game-banner--win {
+  background: #224422;
+}
+
+.game-banner__text {
+  font-size: 40px;
+  line-height: 56px;
+  text-shadow:
+    4px 0 var(--text-light-shadow),
+    0 4px var(--text-light-shadow),
+    4px 4px var(--text-light-shadow);
+}

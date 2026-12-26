@@ -125,6 +125,19 @@ describe('Player', () => {
     });
   });
 
+  test('should publish when the AI starts and ends its turn', () => {
+    const player = createPlayer();
+    const changes: boolean[] = [];
+    const dispose = reaction(
+      () => player.takingTurn,
+      (takingTurn) => changes.push(takingTurn)
+    );
+    player.setTakingTurn(true);
+    player.setTakingTurn(false);
+    dispose();
+    expect(changes).toEqual([true, false]);
+  });
+
   test('should allow AI to shop and deploy without creating a scene', () => {
     const player = createPlayer();
     takeEnemyTurn(player, getRandomAI());

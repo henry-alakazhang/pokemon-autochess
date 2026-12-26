@@ -1,0 +1,53 @@
+.damage-chart {
+  grid-area: damage;
+  align-self: start;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 100%;
+  margin: 10px 0 0;
+  padding: 4px;
+  background: var(--dex-row);
+  list-style: none;
+  overflow: hidden;
+}
+
+.damage-chart__entry {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 32px;
+}
+
+/* First frame of the 2-frame mini sheet, at half size */
+.damage-chart__icon {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  background-size: 64px 32px;
+  image-rendering: pixelated;
+}
+
+.damage-chart__track {
+  flex: none;
+  width: 60px;
+}
+
+.damage-chart__bar {
+  display: block;
+  height: 10px;
+  background: var(--text-light);
+}
+
+/* Small text at 1x */
+.damage-chart__amount {
+  font-family: var(--font-narrow);
+  font-size: 10px;
+  line-height: 12px;
+  color: var(--text-light);
+  text-shadow:
+    1px 0 var(--text-light-shadow),
+    0 1px var(--text-light-shadow),
+    1px 1px var(--text-light-shadow);
+  -webkit-font-smoothing: none;
+}

@@ -21,16 +21,9 @@ import { defaultStyle } from './text.helpers';
 
 // TODO: Revisit whether this needs to extend GameObject once the player UI moves to React.
 export class PlayerObject extends Phaser.GameObjects.GameObject {
-  static Events = {
-    SELECT: 'selectPlayer',
-  };
-
   private sprites = new Map<number, PokemonObject>();
   // Track sprites still merging after their Pokemon have been removed from the board.
   private merging = new Set<PokemonObject>();
-
-  nameInList: Phaser.GameObjects.Text;
-  takingTurnIcon: Phaser.GameObjects.Text;
 
   get mainboard() {
     return this.model.mainboard.map((column) =>
@@ -64,8 +57,6 @@ export class PlayerObject extends Phaser.GameObjects.GameObject {
   constructor(
     scene: GameScene,
     readonly model: Player,
-    x: number,
-    y: number,
     private readonly isHumanPlayer = false
   ) {
     super(scene, 'player');
@@ -73,19 +64,6 @@ export class PlayerObject extends Phaser.GameObjects.GameObject {
     if (!this.isHumanPlayer) {
       this.aiStrategy = getRandomAI();
     }
-
-    // not part of group - always visible
-    // TODO: move to game scene?
-    this.nameInList = scene.add
-      .text(x, y, `${model.playerName} - ${model.hp}`, defaultStyle)
-      .setInteractive()
-      .on(Phaser.Input.Events.POINTER_DOWN, () => {
-        this.emit(PlayerObject.Events.SELECT);
-      });
-
-    this.takingTurnIcon = scene.add
-      .text(x - 20, y, '🗘', defaultStyle)
-      .setVisible(false);
 
     if (isHumanPlayer) {
       const animate = (purchase: Purchase) => this.animateEvolution(purchase);
@@ -138,20 +116,9 @@ export class PlayerObject extends Phaser.GameObjects.GameObject {
   }
 
   update() {
-    this.nameInList.setText(
-      `${this.model.playerName} - ${this.model.hp} ${this.visible ? '👁️' : ''} ${
-        this.model.hp <= 0 ? '❌' : ''
-      }`
-    );
-
     this.extraSynergyObjects['steel']?.text.setText(
       this.model.synergyState.steel.toString()
     );
-  }
-
-  updatePosition(x: number, y: number) {
-    this.nameInList.setPosition(x, y);
-    this.takingTurnIcon.setPosition(x - 20, y);
   }
 
   setVisible(visible: boolean): this {
@@ -169,11 +136,6 @@ export class PlayerObject extends Phaser.GameObjects.GameObject {
       .flat()
       .forEach((object) => object.setVisible?.(visible));
     this.renderSynergies();
-    return this;
-  }
-
-  setTakingTurn(takingTurn: boolean): this {
-    this.takingTurnIcon.setVisible(takingTurn);
     return this;
   }
 

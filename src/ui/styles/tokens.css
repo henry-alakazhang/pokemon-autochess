@@ -75,6 +75,10 @@
   --synergy-gold-light: #fff4a3;
   --synergy-gold-dark: #d0a200;
 
+  /* Pokedex list rows */
+  --dex-row: #181818;
+  --dex-row-selected: #315a10;
+
   /* Summary screen (Pokemon info) */
   --summary-bg: #3a3a41;
   --summary-bg-grid: #303037;

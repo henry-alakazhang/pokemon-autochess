@@ -4,6 +4,11 @@ import { CornerButton } from '../components/CornerButton';
 import { FightButton } from '../components/FightButton';
 import { MenuButton } from '../components/MenuButton';
 import { Panel } from '../components/Panel';
+import { NextCombat } from './NextCombat';
+import { PlayerList } from './PlayerList';
+import { DamageChart } from './DamageChart';
+import { Banner } from './Banner';
+import { CombatStatus } from './CombatStatus';
 import { Shop } from './Shop';
 import { SynergyList } from './SynergyList';
 import './game-hud.css';
@@ -29,7 +34,15 @@ export const GameHud = observer(function GameHud({ state, onExit }: Props) {
         <span className="bw-text">
           Stage {stageIndex + 1}: [{round}] / {stage.rounds}
         </span>
+        <CombatStatus state={state} />
       </Panel>
+
+      <div className="game-hud__players">
+        <PlayerList state={state} />
+        {state.mode.isPVE && <NextCombat round={state.neutralRound} />}
+      </div>
+      <DamageChart state={state} />
+      <Banner state={state} />
 
       {phase === 'prep' && state.shopOpen && <Shop state={state} />}
 
