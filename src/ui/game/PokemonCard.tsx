@@ -20,7 +20,12 @@ function getMoveType(move?: Move): 'physical' | 'special' | 'other' {
 }
 
 // FIXME: test variants for the card size, pick one and remove
-export type PokemonCardVariant = 'text' | 'narrow';
+export type PokemonCardVariant = 'text' | 'narrow' | 'mixed';
+const VARIANT_CLASSES: Record<PokemonCardVariant, string> = {
+  text: 'pokemon-card--small-text',
+  narrow: 'pokemon-card--narrow',
+  mixed: 'pokemon-card--narrow pokemon-card--mixed',
+};
 
 interface Props {
   pokemon: Pokemon;
@@ -67,11 +72,7 @@ export function PokemonCard({ pokemon, variant }: Props) {
   return (
     <div
       className={
-        variant === 'text'
-          ? 'pokemon-card pokemon-card--small-text'
-          : variant
-            ? `pokemon-card pokemon-card--${variant}`
-            : 'pokemon-card'
+        variant ? `pokemon-card ${VARIANT_CLASSES[variant]}` : 'pokemon-card'
       }
     >
       <div className="pokemon-card__details">

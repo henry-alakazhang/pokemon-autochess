@@ -18,7 +18,7 @@ const names = (
 
 createRoot(document.getElementById('root')!).render(
   <div style={{ display: 'grid', gap: 24 }}>
-    {([undefined, 'narrow', 'text'] as const).map((variant) => (
+    {([undefined, 'mixed', 'narrow', 'text'] as const).map((variant) => (
       <div
         key={variant ?? 'default'}
         style={{

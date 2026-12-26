@@ -231,3 +231,13 @@
 .pokemon-card--narrow .pokemon-card__move-details {
   line-height: 24px;
 }
+
+/* Narrow font, with Truth and Ideals for the Pokemon and move names */
+.pokemon-card--mixed {
+  --card-left-col: 232px;
+  --card-stats-col: 154px;
+}
+
+.pokemon-card--mixed :is(.pokemon-card__name, .pokemon-card__move-title) {
+  font-family: var(--font-primary);
+}
