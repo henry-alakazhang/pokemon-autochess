@@ -1,12 +1,17 @@
 import type { Pokemon } from './core/data/pokemon.model';
 
-/** Events emitted on `game.events` for the React UI to listen to */
+/**
+ * Events emitted on `game.events` for the React UI to listen to.
+ *
+ * Only use this to pass UI events around.
+ * State should be transferred by the MobX observables.
+ **/
 export const GameEvents = {
   LOAD_PROGRESS: 'loadProgress',
   LOAD_COMPLETE: 'loadComplete',
   /** Payload: PokemonCardRequest */
   SHOW_POKEMON_CARD: 'showPokemonCard',
-  /** Payload: the owner to hide the card for, or nothing to hide any card */
+  /** Payload (optional): owner of the card */
   HIDE_POKEMON_CARD: 'hidePokemonCard',
 } as const;
 
