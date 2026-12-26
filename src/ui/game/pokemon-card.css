@@ -66,8 +66,6 @@
 
 .pokemon-card__name {
   grid-area: name;
-  justify-self: stretch;
-  margin-right: -5px;
   white-space: nowrap;
 }
 
@@ -97,7 +95,7 @@
   position: relative;
   display: inline-block;
   height: 28px;
-  margin: 0 2px;
+  margin-left: 6px;
   vertical-align: top;
 }
 
@@ -131,12 +129,12 @@
 }
 
 .pokemon-card__tier--stage-3 {
-  width: 30px;
+  width: 28px;
 }
 
 .pokemon-card__tier--stage-3 img:nth-child(1) {
-  top: 1px;
-  left: 7px;
+  top: 3px;
+  left: 6px;
 }
 
 .pokemon-card__tier--stage-3 img:nth-child(2) {
@@ -146,7 +144,7 @@
 
 .pokemon-card__tier--stage-3 img:nth-child(3) {
   top: 12px;
-  left: 15px;
+  left: 13px;
 }
 
 .pokemon-card__icon {
