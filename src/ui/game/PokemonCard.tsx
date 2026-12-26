@@ -19,11 +19,15 @@ function getMoveType(move?: Move): 'physical' | 'special' | 'other' {
   return 'other';
 }
 
+// FIXME: test variants for the card size, pick one and remove
+export type PokemonCardVariant = 'text' | 'narrow';
+
 interface Props {
   pokemon: Pokemon;
+  variant?: PokemonCardVariant;
 }
 
-export function PokemonCard({ pokemon }: Props) {
+export function PokemonCard({ pokemon, variant }: Props) {
   const isWall = pokemon.categories.includes('wall');
   const stats: {
     label: string;
@@ -61,7 +65,15 @@ export function PokemonCard({ pokemon }: Props) {
   ];
 
   return (
-    <div className="pokemon-card">
+    <div
+      className={
+        variant === 'text'
+          ? 'pokemon-card pokemon-card--small-text'
+          : variant
+            ? `pokemon-card pokemon-card--${variant}`
+            : 'pokemon-card'
+      }
+    >
       <div className="pokemon-card__details">
         <div className="pokemon-card__name">
           {pokemon.displayName}

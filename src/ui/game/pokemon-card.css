@@ -3,14 +3,17 @@
     2px 0 var(--summary-text-shadow), 0 2px var(--summary-text-shadow),
     2px 2px var(--summary-text-shadow);
   --card-tab-clip: polygon(0 0, 100% 0, calc(100% - 12px) 100%, 0 100%);
+  --card-top-row: 156px;
+  --card-move-row: 92px;
+  --card-left-col: 232px;
+  --card-stats-col: 180px;
 
   display: grid;
   grid-template:
-    'pokemon . stats' 156px
+    'pokemon . stats' var(--card-top-row)
     'moveTitle . stats' 28px
-    'move move move' 92px
-    / 232px 2px 180px;
-  width: 418px;
+    'move move move' var(--card-move-row)
+    / var(--card-left-col) 2px var(--card-stats-col);
   border: 2px solid var(--summary-outline);
   background-color: var(--summary-bg);
   background-image:
@@ -41,7 +44,7 @@
   grid-template:
     'name name' 28px
     'attack sprite' 24px
-    'types sprite' 94px
+    'types sprite' calc(var(--card-top-row) - 62px)
     / 100px 1fr;
   padding: 5px;
 }
@@ -187,11 +190,44 @@
     ),
     linear-gradient(to right, var(--summary-panel-grid) 0 2px, transparent 2px);
   background-size: 32px 32px;
-  /* lines up with the card's grid: this box starts 186px down */
-  background-position: 0 -186px;
+  /* lines up with the card's grid. This box's background starts below the top rows and its border */
+  background-position: 0 calc(-30px - var(--card-top-row));
   color: var(--summary-text);
   text-shadow: var(--card-panel-text-shadow);
   overflow-y: scroll;
   scrollbar-width: thin;
   scrollbar-color: var(--summary-tab) var(--summary-panel);
+}
+
+/* FIXME: test variants, pick one and remove */
+.pokemon-card--small-text {
+  --card-move-row: 66px;
+}
+
+.pokemon-card--small-text .pokemon-card__move-details {
+  font-size: 10px;
+  line-height: 14px;
+  text-shadow:
+    1px 0 var(--summary-text-shadow),
+    0 1px var(--summary-text-shadow),
+    1px 1px var(--summary-text-shadow);
+}
+
+/* Built by scripts/build-narrow-font.py */
+@font-face {
+  font-family: 'Gen3 Narrow';
+  src: url('../fonts/gen3-narrow.woff2') format('woff2');
+  font-display: block;
+}
+
+.pokemon-card--narrow {
+  --card-left-col: 204px;
+  --card-stats-col: 156px;
+  --card-move-row: 78px;
+
+  font-family: 'Gen3 Narrow', monospace;
+}
+
+.pokemon-card--narrow .pokemon-card__move-details {
+  line-height: 24px;
 }

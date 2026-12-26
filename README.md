@@ -33,6 +33,7 @@ Pokemon Gen 9 Overworld sprites:
 -Gen 9 Pokemon Overworlds - Azria, DarkusShadow, EduarPokeN, Carmanekko, StarWolff, Caruban
 
 Gen 5 font "Truth and Ideals" - bonzairob @ 3dPE
+Gen 3 narrow font - from the pret/pokeemerald decompilation (https://github.com/pret/pokeemerald), with a few glyphs redrawn
 
 ## Running the game
 
