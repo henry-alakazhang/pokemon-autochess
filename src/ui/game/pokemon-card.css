@@ -1,0 +1,197 @@
+.pokemon-card {
+  --card-panel-text-shadow:
+    2px 0 var(--summary-text-shadow), 0 2px var(--summary-text-shadow),
+    2px 2px var(--summary-text-shadow);
+  --card-tab-clip: polygon(0 0, 100% 0, calc(100% - 12px) 100%, 0 100%);
+
+  display: grid;
+  grid-template:
+    'pokemon . stats' 156px
+    'moveTitle . stats' 28px
+    'move move move' 92px
+    / 232px 2px 180px;
+  width: 418px;
+  border: 2px solid var(--summary-outline);
+  background-color: var(--summary-bg);
+  background-image:
+    linear-gradient(to bottom, var(--summary-bg-grid) 0 2px, transparent 2px),
+    linear-gradient(to right, var(--summary-bg-grid) 0 2px, transparent 2px);
+  background-size: 32px 32px;
+  color: var(--text-light);
+  text-shadow:
+    2px 0 var(--text-light-shadow),
+    0 2px var(--text-light-shadow),
+    2px 2px var(--text-light-shadow);
+  font-family: var(--font-primary);
+  font-size: 20px;
+  line-height: 28px;
+  font-synthesis: none;
+  -webkit-font-smoothing: none;
+}
+
+/* Sprites and balls are pixel art. Badges and damage icons are smooth art, so they keep the default smoothing */
+.pokemon-card__sprite,
+.pokemon-card__tier img {
+  image-rendering: pixelated;
+}
+
+.pokemon-card__details {
+  grid-area: pokemon;
+  display: grid;
+  grid-template:
+    'name name' 28px
+    'attack sprite' 24px
+    'types sprite' 94px
+    / 100px 1fr;
+  padding: 5px;
+}
+
+.pokemon-card__name,
+.pokemon-card__attack {
+  justify-self: start;
+  margin-left: -5px;
+  padding: 0 20px 0 6px;
+  background-color: var(--summary-panel);
+  color: var(--summary-text);
+  text-shadow: var(--card-panel-text-shadow);
+  clip-path: var(--card-tab-clip);
+}
+
+.pokemon-card__name {
+  grid-area: name;
+  white-space: nowrap;
+}
+
+.pokemon-card__attack {
+  grid-area: attack;
+  line-height: 24px;
+}
+
+.pokemon-card__sprite {
+  grid-area: sprite;
+  margin: auto;
+}
+
+.pokemon-card__types {
+  grid-area: types;
+  display: flex;
+  flex-direction: column;
+  justify-content: end;
+}
+
+.pokemon-card__types img {
+  width: 100px;
+}
+
+.pokemon-card__tier {
+  position: relative;
+  display: inline-block;
+  height: 28px;
+  margin-left: 6px;
+  vertical-align: top;
+}
+
+.pokemon-card__tier img {
+  position: absolute;
+}
+
+.pokemon-card__tier img:nth-child(1) {
+  translate: var(--ball-1);
+}
+
+.pokemon-card__tier img:nth-child(2) {
+  translate: var(--ball-2);
+}
+
+.pokemon-card__tier img:nth-child(3) {
+  translate: var(--ball-3);
+}
+
+/* One ball per evolution stage, back to front: single, one behind the other, triforce */
+.pokemon-card__tier--stage-1 {
+  --ball-1: 0 6px;
+  width: 15px;
+}
+
+.pokemon-card__tier--stage-2 {
+  --ball-1: 6px 4px;
+  --ball-2: 0 8px;
+  width: 21px;
+}
+
+.pokemon-card__tier--stage-3 {
+  --ball-1: 5px 4px;
+  --ball-2: 0 11px;
+  --ball-3: 11px 11px;
+  width: 26px;
+}
+
+.pokemon-card__icon {
+  height: 20px;
+  margin: 0 2px;
+  vertical-align: -1px;
+}
+
+.pokemon-card__stats {
+  grid-area: stats;
+  padding: 6px 6px 6px 4px;
+  line-height: 24px;
+}
+
+.pokemon-card__stats table {
+  width: 100%;
+  border-collapse: collapse;
+  border: 2px solid var(--summary-panel-edge);
+  background-color: var(--summary-panel);
+  color: var(--summary-text);
+  text-shadow: var(--card-panel-text-shadow);
+}
+
+.pokemon-card__stats tr:nth-child(even) {
+  background-color: var(--summary-panel-stripe);
+}
+
+.pokemon-card__stat-label {
+  padding: 0 4px 0 6px;
+}
+
+.pokemon-card__stat-label--emphasis,
+.pokemon-card__move-details strong {
+  color: var(--text-highlight);
+}
+
+.pokemon-card__stat-value {
+  padding: 0 6px 0 4px;
+  text-align: right;
+}
+
+.pokemon-card__move-title {
+  grid-area: moveTitle;
+  justify-self: start;
+  padding: 0 20px 0 6px;
+  background-color: var(--summary-tab);
+  white-space: nowrap;
+  clip-path: var(--card-tab-clip);
+}
+
+.pokemon-card__move-details {
+  grid-area: move;
+  padding: 4px 6px;
+  border-top: 2px solid var(--summary-panel-edge);
+  background-color: var(--summary-panel);
+  background-image:
+    linear-gradient(
+      to bottom,
+      var(--summary-panel-grid) 0 2px,
+      transparent 2px
+    ),
+    linear-gradient(to right, var(--summary-panel-grid) 0 2px, transparent 2px);
+  background-size: 32px 32px;
+  /* lines up with the card's grid: this box starts 186px down */
+  background-position: 0 -186px;
+  color: var(--summary-text);
+  text-shadow: var(--card-panel-text-shadow);
+  overflow-y: scroll;
+  scrollbar-width: thin;
+  scrollbar-color: var(--summary-tab) var(--summary-panel);
+}

@@ -8,8 +8,8 @@ import {
 import { generateId, getBaseTexture } from '../helpers';
 import { boundRange } from '../math.helpers';
 import { Coords, getTurnDelay } from '../scenes/game/combat/combat.helpers';
+import { GameEvents, PokemonCardRequest } from '../game.events';
 import { FloatingText } from './floating-text.object';
-import { PokemonCard } from './pokemon-card.object';
 
 interface SpriteParams {
   readonly scene: Phaser.Scene;
@@ -105,7 +105,6 @@ export class PokemonObject extends Phaser.Physics.Arcade.Sprite {
   colorMatrix: Phaser.Display.ColorMatrix;
   blindIcon: Phaser.GameObjects.Image;
   sleepIcon: Phaser.GameObjects.Sprite;
-  pokemonTooltip: Phaser.GameObjects.DOMElement;
   longPress: boolean;
 
   currentHP: number;
@@ -249,11 +248,6 @@ export class PokemonObject extends Phaser.Physics.Arcade.Sprite {
       .setVisible(false);
     this.attach(this.sleepIcon);
     this.colorMatrix = this.postFX.addColorMatrix();
-    // FIXME: Should probably just create one and reuse it between Pokemon
-    this.pokemonTooltip = this.scene.add
-      .existing(new PokemonCard(this.scene, this.x, this.y, this.basePokemon))
-      .setVisible(false);
-    this.attach(this.pokemonTooltip);
 
     // default state is facing the player
     this.playAnimation('down');
@@ -273,8 +267,7 @@ export class PokemonObject extends Phaser.Physics.Arcade.Sprite {
     this.setInteractive()
       .on(Phaser.Input.Events.POINTER_DOWN, (event: Phaser.Input.Pointer) => {
         if (event.rightButtonDown()) {
-          this.pokemonTooltip.setPosition(event.x, event.y);
-          this.pokemonTooltip.setVisible(true);
+          this.showCard(event.x, event.y);
         } else {
           // Hacky mobile support to make handle right-click via longpress instead.
           this.longPress = true;
@@ -283,8 +276,7 @@ export class PokemonObject extends Phaser.Physics.Arcade.Sprite {
             callback: () => {
               if (this.longPress) {
                 this.longPress = false;
-                this.pokemonTooltip.setPosition(event.x, event.y);
-                this.pokemonTooltip.setVisible(true);
+                this.showCard(event.x, event.y);
               }
             },
           });
@@ -296,20 +288,6 @@ export class PokemonObject extends Phaser.Physics.Arcade.Sprite {
       .on(Phaser.Input.Events.DRAG_START, () => {
         this.longPress = false;
       });
-    this.scene.input.on(
-      Phaser.Input.Events.POINTER_DOWN,
-      (event: Phaser.Input.Pointer) => {
-        // hide if clicked outside...
-        // bruh there has to be a better way of handling this
-        if (
-          event.leftButtonDown() ||
-          Math.abs(event.x - this.x) > 35 ||
-          Math.abs(event.y - this.y) > 35
-        ) {
-          this.pokemonTooltip.setVisible(false);
-        }
-      }
-    );
   }
 
   initPhysics() {
@@ -351,7 +329,18 @@ export class PokemonObject extends Phaser.Physics.Arcade.Sprite {
     this.cancellableEvents.push(event);
   }
 
+  showCard(x: number, y: number) {
+    const request: PokemonCardRequest = {
+      owner: this,
+      pokemon: this.basePokemon,
+      x: Math.round(x),
+      y: Math.round(y),
+    };
+    this.scene.game.events.emit(GameEvents.SHOW_POKEMON_CARD, request);
+  }
+
   destroy() {
+    this.scene?.game.events.emit(GameEvents.HIDE_POKEMON_CARD, this);
     // Only destroy if not part of the scene being destroyed.
     // Otherwise Phaser can throw errors trying to destroy the same thing twice.
     // https://github.com/photonstorm/phaser/issues/5520
@@ -360,7 +349,6 @@ export class PokemonObject extends Phaser.Physics.Arcade.Sprite {
       this.scene.scene.settings.status !== Phaser.Scenes.SHUTDOWN
     ) {
       this.outlineSprite.destroy();
-      this.pokemonTooltip.destroy();
       this.bars.destroy();
     }
     super.destroy();
@@ -440,17 +428,6 @@ export class PokemonObject extends Phaser.Physics.Arcade.Sprite {
     } else {
       this.colorMatrix.grayscale(0);
     }
-  }
-
-  /**
-   * Rerenders the Pokemon info card.
-   * Don't use this too much; it's probably not very performant.
-   */
-  redrawCard() {
-    this.pokemonTooltip.destroy();
-    this.pokemonTooltip = this.scene.add
-      .existing(new PokemonCard(this.scene, this.x, this.y, this.basePokemon))
-      .setVisible(false);
   }
 
   public playAnimation(type: PokemonAnimationType) {

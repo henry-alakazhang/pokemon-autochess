@@ -1193,7 +1193,6 @@ the number of Gimmighoul Coins it has.
           // Restore visibility (it disappears when Gholdengo goes on the board)
           gimmighoul.setVisible(true);
         }
-        gimmighoul.redrawCard();
       }
     },
   },
@@ -1697,7 +1696,6 @@ has all of their types combined together.`,
           });
         });
 
-      mech.redrawCard();
       mech.once(PokemonObject.Events.Dead, () => {
         pivots.forEach((slot) => {
           // get the nearest position to where they were at the start of round

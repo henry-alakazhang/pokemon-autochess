@@ -1,9 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
 import { createGame } from '../../game';
-import { GameEvents } from '../../game.events';
+import { GameEvents, PokemonCardRequest } from '../../game.events';
 import type { GameState } from '../../core/game-state';
 import { GameScene } from '../../scenes/game/game.scene';
 import { GameHud } from './GameHud';
+import { PokemonCard } from './PokemonCard';
+
+/** Size of the card in canvas pixels, to keep it on the canvas */
+const CARD_WIDTH = 418;
+const CARD_HEIGHT = 280;
 
 interface Props {
   state?: GameState;
@@ -14,6 +19,7 @@ interface Props {
 export function GameBoard({ state, onProgress, onExit }: Props) {
   const container = useRef<HTMLDivElement>(null);
   const [readyGame, setReadyGame] = useState<Phaser.Game>();
+  const [card, setCard] = useState<PokemonCardRequest>();
 
   useEffect(() => {
     let game: Phaser.Game | undefined;
@@ -51,14 +57,45 @@ export function GameBoard({ state, onProgress, onExit }: Props) {
     readyGame.scene.start(GameScene.KEY, state);
   }, [state, readyGame]);
 
+  useEffect(() => {
+    if (!readyGame) {
+      return;
+    }
+    const hideCard = (owner?: object) =>
+      setCard((current) =>
+        !owner || current?.owner === owner ? undefined : current
+      );
+    readyGame.events.on(GameEvents.SHOW_POKEMON_CARD, setCard);
+    readyGame.events.on(GameEvents.HIDE_POKEMON_CARD, hideCard);
+    return () => {
+      readyGame.events.off(GameEvents.SHOW_POKEMON_CARD, setCard);
+      readyGame.events.off(GameEvents.HIDE_POKEMON_CARD, hideCard);
+    };
+  }, [readyGame]);
+
   return (
     <div className="game-board">
       <div
         ref={container}
         className="game-canvas"
         onContextMenu={(event) => event.preventDefault()}
+        // Capture so this runs before Phaser, which may open a new card for the same click
+        onPointerDownCapture={() => setCard(undefined)}
       />
       {state && <GameHud state={state} onExit={onExit} />}
+      {state && card && readyGame && (
+        <div
+          className="game-board__card"
+          style={{
+            left: `${(card.x / readyGame.scale.width) * 100}%`,
+            top: `${(card.y / readyGame.scale.height) * 100}%`,
+            transform: `translate(${card.x + CARD_WIDTH > readyGame.scale.width ? '-100%' : '0'}, ${card.y < CARD_HEIGHT ? '0' : '-100%'})`,
+          }}
+          onContextMenu={(event) => event.preventDefault()}
+        >
+          <PokemonCard pokemon={card.pokemon} />
+        </div>
+      )}
     </div>
   );
 }
