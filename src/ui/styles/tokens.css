@@ -39,6 +39,21 @@
   --panel-selected-bevel: #394a5a;
   --panel-selected-notch: #636b73;
 
+  /* HGSS menu buttons */
+  --menu-button-fill: #424242;
+  --menu-button-outline: #000000;
+
+  /* Synergy tiers, each with a highlight and a shade for a metallic look */
+  --synergy-bronze: #b08d57;
+  --synergy-bronze-light: #dab884;
+  --synergy-bronze-dark: #86673a;
+  --synergy-silver: #ddddee;
+  --synergy-silver-light: #ffffff;
+  --synergy-silver-dark: #a8a8bc;
+  --synergy-gold: #ffd700;
+  --synergy-gold-light: #fff4a3;
+  --synergy-gold-dark: #d0a200;
+
   /* Summary screen (Pokemon info) */
   --summary-bg: #3a3a41;
   --summary-bg-grid: #303037;

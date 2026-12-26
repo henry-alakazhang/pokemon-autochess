@@ -5,6 +5,7 @@ import { FightButton } from '../components/FightButton';
 import { MenuButton } from '../components/MenuButton';
 import { Panel } from '../components/Panel';
 import { Shop } from './Shop';
+import { SynergyList } from './SynergyList';
 import './game-hud.css';
 
 interface Props {
@@ -21,6 +22,8 @@ export const GameHud = observer(function GameHud({ state, onExit }: Props) {
         <div className="bw-text">Level: {viewedPlayer.level}</div>
         <div className="bw-text">Gold: {viewedPlayer.gold}</div>
       </Panel>
+
+      <SynergyList synergies={viewedPlayer.synergies} />
 
       <Panel className="game-hud__round">
         <span className="bw-text">

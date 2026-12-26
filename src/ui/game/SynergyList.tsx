@@ -1,0 +1,73 @@
+import { observer } from 'mobx-react-lite';
+import { useState } from 'react';
+import {
+  Category,
+  getNextThreshold,
+  synergyData,
+} from '../../core/data/game.model';
+import { pokemonPerSynergy } from '../../core/data/pokemon.model';
+import type { Player } from '../../core/player';
+import { Panel } from '../components/Panel';
+import './synergy-list.css';
+
+const MAX_SHOWN = 12;
+
+interface Props {
+  synergies: Player['synergies'];
+}
+
+function SynergyTooltip({ category }: { category: Category }) {
+  const { displayName, description } = synergyData[category];
+  return (
+    <Panel className="synergy-tooltip">
+      <div className="synergy-tooltip__title bw-text">{displayName}</div>
+      <div className="synergy-tooltip__description bw-text">{description}</div>
+      <div className="synergy-tooltip__pokemon">
+        {pokemonPerSynergy[category].map((name) => (
+          <span
+            key={name}
+            className="synergy-tooltip__mini"
+            style={{
+              backgroundImage: `url(assets/pokemon/mini/${name}.png)`,
+            }}
+          />
+        ))}
+      </div>
+    </Panel>
+  );
+}
+
+export const SynergyList = observer(function SynergyList({
+  synergies: all,
+}: Props) {
+  const [hovered, setHovered] = useState<Category>();
+  const synergies = all.slice(0, MAX_SHOWN);
+
+  if (synergies.length === 0) {
+    return null;
+  }
+
+  return (
+    <div className="synergy-list">
+      {synergies.map(({ category, count, tier }) => (
+        <div
+          key={category}
+          className={`synergy-tab synergy-tab--tier-${tier}`}
+          onMouseEnter={() => setHovered(category)}
+          onMouseLeave={() => setHovered(undefined)}
+        >
+          <span className="synergy-tab__frame" />
+          <span className="synergy-tab__count">
+            {count}/{getNextThreshold(synergyData[category], count)}
+          </span>
+          <img
+            className="synergy-tab__badge"
+            src={`assets/fx/types/${category}.png`}
+            alt={synergyData[category].displayName}
+          />
+          {hovered === category && <SynergyTooltip category={category} />}
+        </div>
+      ))}
+    </div>
+  );
+});

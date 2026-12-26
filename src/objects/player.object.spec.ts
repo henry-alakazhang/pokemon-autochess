@@ -81,11 +81,13 @@ test('the preparation board follows model changes until the scene shuts down', a
     model.movePokemon(id, board);
     expect(view.getPokemonAtLocation(bench)).toBeUndefined();
     expect(view.getPokemonAtLocation(board)).toBe(sprite);
-    expect(view.synergyMarkers.fire?.visible).toBe(true);
+    expect(model.synergies.map(({ category }) => category)).toContain('fire');
 
     model.sellPokemon(id);
     expect(view.getPokemonAtLocation(board)).toBeUndefined();
-    expect(view.synergyMarkers.fire?.visible).toBe(false);
+    expect(model.synergies.map(({ category }) => category)).not.toContain(
+      'fire'
+    );
 
     game.scene.stop(GameScene.KEY);
     model.addPokemon('abra');
