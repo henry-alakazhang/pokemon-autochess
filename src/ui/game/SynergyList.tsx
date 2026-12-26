@@ -1,9 +1,11 @@
 import { observer } from 'mobx-react-lite';
-import { useState } from 'react';
+import { CSSProperties, useState } from 'react';
 import {
   Category,
   getNextThreshold,
   synergyData,
+  Type,
+  types,
 } from '../../core/data/game.model';
 import { pokemonPerSynergy } from '../../core/data/pokemon.model';
 import type { Player } from '../../core/player';
@@ -16,19 +18,26 @@ interface Props {
   synergies: Player['synergies'];
 }
 
+function isType(category: Category): category is Type {
+  return (types as readonly Category[]).includes(category);
+}
+
 function SynergyTooltip({ category }: { category: Category }) {
   const { displayName, description } = synergyData[category];
   return (
     <Panel className="synergy-tooltip">
-      <div
-        className="synergy-tooltip__title bw-text"
-        // Roles have no colour token, so they fall back to brighter text
-        style={{
-          color: `var(--type-${category.replace(/ /g, '-')}, var(--text-bright))`,
-        }}
-      >
-        {displayName}
-      </div>
+      {isType(category) ? (
+        <div
+          className="synergy-tooltip__title synergy-tooltip__title--type bw-text"
+          style={
+            { '--type-colour': `var(--type-${category})` } as CSSProperties
+          }
+        >
+          {displayName}
+        </div>
+      ) : (
+        <div className="synergy-tooltip__title bw-text">{displayName}</div>
+      )}
       <div className="synergy-tooltip__description bw-text">{description}</div>
       <div className="synergy-tooltip__pokemon">
         {pokemonPerSynergy[category].map((name) => (

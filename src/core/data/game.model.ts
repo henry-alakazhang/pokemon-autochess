@@ -22,25 +22,27 @@ import { GameScene } from '../../scenes/game/game.scene';
 import type { Player } from '../player';
 import { NEGATIVE_STATUS, Status } from './status.model';
 
-export type Type =
-  | 'normal'
-  | 'fire'
-  | 'fighting'
-  | 'water'
-  | 'flying'
-  | 'grass'
-  | 'poison'
-  | 'electric'
-  | 'ground'
-  | 'psychic'
-  | 'rock'
-  | 'ice'
-  | 'bug'
-  | 'dragon'
-  | 'ghost'
-  | 'dark'
-  | 'steel'
-  | 'fairy';
+export const types = [
+  'normal',
+  'fire',
+  'fighting',
+  'water',
+  'flying',
+  'grass',
+  'poison',
+  'electric',
+  'ground',
+  'psychic',
+  'rock',
+  'ice',
+  'bug',
+  'dragon',
+  'ghost',
+  'dark',
+  'steel',
+  'fairy',
+] as const;
+export type Type = (typeof types)[number];
 
 export type Role =
   | 'sweeper'

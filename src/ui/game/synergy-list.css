@@ -130,6 +130,19 @@
   pointer-events: none;
 }
 
+.synergy-tooltip .synergy-tooltip__title {
+  color: var(--text-bright);
+}
+
+/* Normal text with the type colour as its shadow */
+.synergy-tooltip .synergy-tooltip__title--type {
+  color: var(--text-light);
+  text-shadow:
+    2px 0 var(--type-colour),
+    0 2px var(--type-colour),
+    2px 2px var(--type-colour);
+}
+
 .synergy-tooltip__description {
   font-family: var(--font-narrow);
   line-height: 24px;
