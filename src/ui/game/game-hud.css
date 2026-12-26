@@ -1,0 +1,63 @@
+/*
+ * Static overlay over the Phaser board.
+ */
+.game-hud {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 170fr) minmax(0, 560fr) minmax(0, 170fr);
+  grid-template-rows:
+    minmax(0, 90fr)
+    minmax(0, 240fr)
+    minmax(0, 180fr)
+    minmax(0, 10fr)
+    minmax(0, 70fr)
+    minmax(0, 10fr)
+    minmax(0, 100fr);
+  grid-template-areas:
+    'player  title  .'
+    'synergy board  players'
+    'synergy board  damage'
+    'synergy .      damage'
+    'synergy bench  damage'
+    'synergy .      damage'
+    'level   action shop';
+  pointer-events: none;
+}
+
+.game-hud__player {
+  grid-area: player;
+  justify-self: start;
+  align-self: start;
+  margin: 6px 0 0 36px;
+}
+
+.game-hud__round {
+  grid-area: title;
+  justify-self: center;
+  align-self: start;
+  margin-top: 6px;
+  white-space: nowrap;
+}
+
+.game-hud__action {
+  grid-area: action;
+  place-self: center;
+  width: 192px;
+  height: 52px;
+  pointer-events: auto;
+}
+
+.game-hud__action--exit {
+  width: 200px;
+  height: auto;
+}
+
+/* Flush with the canvas corner */
+.game-hud__shop {
+  grid-area: shop;
+  place-self: end;
+  width: 150px;
+  height: 72px;
+  pointer-events: auto;
+}

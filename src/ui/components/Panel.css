@@ -1,0 +1,18 @@
+/*
+ * Larger panel inspired by BW menu buttons.
+ * Dark + slightly translucent
+ */
+.panel {
+  border: 2px solid var(--panel-edge);
+  background: var(--panel-fill-translucent);
+  box-shadow:
+    inset 4px 0 0 var(--panel-edge-light),
+    inset -4px 0 0 var(--panel-edge-light),
+    inset 0 2px 0 var(--panel-edge-light),
+    inset 0 -2px 0 var(--panel-edge-light),
+    inset 6px 0 0 var(--panel-edge),
+    inset -6px 0 0 var(--panel-edge),
+    inset 0 4px 0 var(--panel-edge),
+    inset 0 -4px 0 var(--panel-edge);
+  padding: 6px 14px;
+}

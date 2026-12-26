@@ -2,5 +2,4 @@
 export const GameEvents = {
   LOAD_PROGRESS: 'loadProgress',
   LOAD_COMPLETE: 'loadComplete',
-  EXIT_TO_MENU: 'exitToMenu',
 } as const;

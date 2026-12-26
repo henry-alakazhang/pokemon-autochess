@@ -26,10 +26,31 @@
   --panel-fill: #181818;
   --panel-bevel: #292929;
   --panel-notch: #4a4a4a;
+  /* See-through dark panel (title menu "CONTINUE" box) */
+  --panel-fill-translucent: rgba(52, 56, 56, 0.78);
   /* Selected dark panel (title menu) */
   --panel-selected-edge: #089c94;
   --panel-selected-edge-light: #63ffd6;
   --panel-selected-fill: #394252;
   --panel-selected-bevel: #394a5a;
   --panel-selected-notch: #636b73;
+
+  /* "FIGHT!" button */
+  --fight-fill: #403030;
+  --fight-outline: #000000;
+  --fight-text: #c80038;
+  /* BAG / RUN / POKéMON octagons */
+  --octagon-fill: #383838;
+  --octagon-dot: #484848;
+  --octagon-text-outline: #202020;
+  --octagon-bag: #f8c860;
+  --octagon-bag-shade: #f8b028;
+  --octagon-pokemon: #70f850;
+  --octagon-pokemon-shade: #50c828;
+
+  /* 2 lines for the edge */
+  --octagon-bag-edge: #d8c498;
+  --octagon-bag-edge-dark: #322400;
+  --octagon-pokemon-edge: #98c080;
+  --octagon-pokemon-edge-dark: #082a00;
 }

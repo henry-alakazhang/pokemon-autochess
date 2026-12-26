@@ -52,3 +52,50 @@ test('placement counts the players still alive when you are knocked out', () => 
   expect(game.result).toBe('loss');
   expect(game.placement).toBe(2);
 });
+
+test('combat can only start from the prep phase and always shows your own board', () => {
+  const game = new GameState(getHyperRollGameMode());
+  const opponent = game.players[1];
+  game.watch(opponent);
+  expect(game.viewedPlayer).toBe(opponent);
+  expect(game.phase).toBe('prep');
+
+  game.beginCombat();
+  expect(game.phase).toBe('combat');
+  expect(game.viewedPlayer).toBe(game.humanPlayer);
+
+  game.advanceRound();
+  expect(game.phase).toBe('prep');
+});
+
+test('a finished game stays finished', () => {
+  const mode = getHyperRollGameMode();
+  const game = new GameState({
+    ...mode,
+    isPVE: true,
+    stages: [mode.stages[0]],
+  });
+  game.beginCombat();
+  game.advanceRound();
+  expect(game.phase).toBe('finished');
+
+  game.beginCombat();
+  expect(game.phase).toBe('finished');
+});
+
+test('the shop starts open, closes for combat and can only be toggled while preparing', () => {
+  const game = new GameState(getHyperRollGameMode());
+  expect(game.shopOpen).toBe(true);
+  game.toggleShop();
+  expect(game.shopOpen).toBe(false);
+  game.toggleShop();
+
+  game.beginCombat();
+  expect(game.shopOpen).toBe(false);
+  game.toggleShop();
+  expect(game.shopOpen).toBe(false);
+
+  game.advanceRound();
+  game.toggleShop();
+  expect(game.shopOpen).toBe(true);
+});
