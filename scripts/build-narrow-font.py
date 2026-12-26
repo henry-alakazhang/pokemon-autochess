@@ -13,9 +13,11 @@ from io import BytesIO
 
 from PIL import Image
 from fontTools.fontBuilder import FontBuilder
+from fontTools.misc.timeTools import epoch_diff
 from fontTools.pens.ttGlyphPen import TTGlyphPen
 
-PRET = 'https://raw.githubusercontent.com/pret/pokeemerald/master/'
+# Pinned so rebuilding always produces the same font
+PRET = 'https://raw.githubusercontent.com/pret/pokeemerald/d2e25d26edb99e4341377c8c42af1c41e452a635/'
 OUT = 'src/ui/fonts/gen3-narrow.woff2'
 
 
@@ -108,5 +110,9 @@ fb.setupHorizontalHeader(ascent=1200, descent=-400)
 fb.setupNameTable({'familyName': 'Gen3 Narrow', 'styleName': 'Regular'})
 fb.setupOS2(sTypoAscender=1200, sTypoDescender=-400, usWinAscent=1200, usWinDescent=400)
 fb.setupPost()
+# Fixed timestamps (1970-01-01) so rebuilding gives a byte-identical file
+fb.font['head'].created = -epoch_diff
+fb.font['head'].modified = -epoch_diff
+fb.font.recalcTimestamp = False
 fb.font.flavor = 'woff2'
 fb.save(OUT)
