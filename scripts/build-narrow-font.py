@@ -43,14 +43,19 @@ def sheet_pixels(code):
     w = widths[code]
     return {(x, y) for y in range(16) for x in range(w) if px[x0 + x, y0 + y] == 1}, w
 
+def shift_left(pixels):
+    return {(x - 1, y) for x, y in pixels}
+
+
 def rows(top, art):
     return {(x, top + y) for y, line in enumerate(art) for x, c in enumerate(line) if c == '#'}
 
 # Readability tweaks over the original sheet
 OVERRIDES = {
-    # 1px of space either side of the stem instead of 1 left / 2 right
-    'l': lambda pixels, w: (pixels, 3),
-    'i': lambda pixels, w: (pixels, 3),
+    # The sheet pads these with an extra column on the left
+    'l': lambda pixels, w: (shift_left(pixels), 2),
+    'i': lambda pixels, w: (shift_left(pixels), 2),
+    '1': lambda pixels, w: (shift_left(pixels), w - 1),
     # three stems with 1px gaps, so it no longer reads as 'n'
     'm': lambda pixels, w: (
         {(x, 6) for x in range(4)} | {(x, y) for x in (0, 2) for y in range(7, 12)} | {(4, y) for y in range(7, 12)},

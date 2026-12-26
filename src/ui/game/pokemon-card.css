@@ -221,7 +221,7 @@
 }
 
 .pokemon-card--narrow {
-  --card-left-col: 204px;
+  --card-left-col: 202px;
   --card-stats-col: 156px;
   --card-move-row: 78px;
 
