@@ -1,0 +1,143 @@
+import { observer } from 'mobx-react-lite';
+import {
+  CSSProperties,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from 'react';
+import {
+  Category,
+  getNextThreshold,
+  synergyData,
+  Type,
+  types,
+} from '../../core/data/game.model';
+import { pokemonData, pokemonPerSynergy } from '../../core/data/pokemon.model';
+import type { Player } from '../../core/player';
+import { Panel } from '../components/Panel';
+import './synergy-list.css';
+
+const MAX_SHOWN = 12;
+/** Gives the pointer time to cross from a tab to its tooltip */
+const CLOSE_DELAY_MS = 150;
+
+interface Props {
+  synergies: Player['synergies'];
+}
+
+function isType(category: Category): category is Type {
+  return (types as readonly Category[]).includes(category);
+}
+
+function SynergyTooltip({ category }: { category: Category }) {
+  const { displayName, description } = synergyData[category];
+  const ref = useRef<HTMLDivElement>(null);
+
+  // Move the tooltip up if it would run off the bottom of the board
+  useLayoutEffect(() => {
+    const tooltip = ref.current!;
+    const board = tooltip.closest('.game-board');
+    if (board) {
+      tooltip.style.top = '';
+      const overflow =
+        tooltip.getBoundingClientRect().bottom -
+        board.getBoundingClientRect().bottom;
+      tooltip.style.top = `${-Math.max(0, Math.ceil(overflow))}px`;
+    }
+  }, []);
+
+  return (
+    <div ref={ref} className="synergy-tooltip">
+      <Panel>
+        {isType(category) ? (
+          <div
+            className="synergy-tooltip__title synergy-tooltip__title--type bw-text"
+            style={
+              { '--type-colour': `var(--type-${category})` } as CSSProperties
+            }
+          >
+            {displayName}
+          </div>
+        ) : (
+          <div className="synergy-tooltip__title bw-text">{displayName}</div>
+        )}
+        <div className="synergy-tooltip__description bw-text">
+          {description}
+        </div>
+        <div className="synergy-tooltip__pokemon">
+          {pokemonPerSynergy[category].map((name) => (
+            <div key={name} className="synergy-pokemon">
+              <span
+                className="synergy-pokemon__mini"
+                style={{
+                  backgroundImage: `url(assets/pokemon/mini/${name}.png)`,
+                }}
+              />
+              <Panel className="synergy-pokemon__tooltip bw-text">
+                {pokemonData[name].displayName}
+                <span className="synergy-pokemon__cost">
+                  {pokemonData[name].tier}
+                  <img
+                    src={`assets/fx/pokeball-${pokemonData[name].tier}.png`}
+                    alt=""
+                  />
+                </span>
+              </Panel>
+            </div>
+          ))}
+        </div>
+      </Panel>
+    </div>
+  );
+}
+
+export const SynergyList = observer(function SynergyList({
+  synergies: all,
+}: Props) {
+  const closeTimer = useRef<number>(undefined);
+  const [hovered, setHovered] = useState<Category>();
+  const synergies = all.slice(0, MAX_SHOWN);
+
+  const open = (category: Category) => {
+    window.clearTimeout(closeTimer.current);
+    setHovered(category);
+  };
+  const close = () => {
+    closeTimer.current = window.setTimeout(
+      () => setHovered(undefined),
+      CLOSE_DELAY_MS
+    );
+  };
+  useEffect(() => () => window.clearTimeout(closeTimer.current), []);
+
+  if (synergies.length === 0) {
+    return null;
+  }
+
+  return (
+    <div className="synergy-list">
+      {synergies.map(({ category, count, tier }) => (
+        <div
+          key={category}
+          className="synergy-list__item"
+          onMouseEnter={() => open(category)}
+          onMouseLeave={close}
+        >
+          <div className={`synergy-tab synergy-tab--tier-${tier}`}>
+            <span className="synergy-tab__frame" />
+            <span className="synergy-tab__count">
+              {count}/{getNextThreshold(synergyData[category], count)}
+            </span>
+            <img
+              className="synergy-tab__badge"
+              src={`assets/fx/types/${category}.png`}
+              alt={synergyData[category].displayName}
+            />
+          </div>
+          {hovered === category && <SynergyTooltip category={category} />}
+        </div>
+      ))}
+    </div>
+  );
+});

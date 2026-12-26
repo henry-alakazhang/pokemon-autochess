@@ -1,5 +1,4 @@
 import { autorun, reaction } from 'mobx';
-import type { Category } from '../core/data/game.model';
 import type {
   Player,
   OwnedPokemon,
@@ -18,7 +17,6 @@ import {
 } from '../scenes/game/game.scene';
 import { AIStrategy, getRandomAI, takeEnemyTurn } from '../core/ai';
 import { PokemonObject } from './pokemon.object';
-import { SynergyMarker } from './synergy-marker.object';
 import { defaultStyle } from './text.helpers';
 
 // TODO: Revisit whether this needs to extend GameObject once the player UI moves to React.
@@ -50,8 +48,6 @@ export class PlayerObject extends Phaser.GameObjects.GameObject {
     return this.model.synergies;
   }
 
-  /** Map of synergy marker objects used to display current synergy tiers. */
-  synergyMarkers: { [k in Category]?: SynergyMarker } = {};
   /** Map of extra objects used to display extra out-of-combat state for synergies. */
   extraSynergyObjects: {
     steel?: {
@@ -295,30 +291,10 @@ export class PlayerObject extends Phaser.GameObjects.GameObject {
   }
 
   private renderSynergies() {
-    // hide all synergy markers
-    Object.values(this.synergyMarkers).forEach((marker) => {
-      marker.setVisible(false).setActive(false);
-    });
-
     if (!this.visible) {
       // if this is hidden, don't bother rendering synergies.
       return;
     }
-
-    // then show and reposition the active ones
-    this.synergies.slice(0, 12).forEach((synergy, index) => {
-      if (!this.synergyMarkers[synergy.category]) {
-        // if we haven't created the marker yet, create it now
-        this.synergyMarkers[synergy.category] = this.scene.add.existing(
-          new SynergyMarker(this.scene, 0, 0, synergy.category, synergy.count)
-        );
-      }
-      this.synergyMarkers[synergy.category]
-        ?.setActive(true)
-        .setVisible(true)
-        .setPosition(40, 150 + index * SynergyMarker.height)
-        .setCount(synergy.count);
-    });
 
     // Add any extra objects we need to render for the synergy
     // TODO: If we have a lot of these, it might be good to define these in the game.model.ts?

@@ -1,0 +1,208 @@
+.synergy-list {
+  grid-area: synergy;
+  align-self: start;
+  justify-self: start;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-left: 4px;
+  padding: 4px;
+  border: 2px solid var(--summary-outline);
+  background-color: var(--summary-bg);
+  background-image:
+    linear-gradient(to bottom, var(--summary-bg-grid) 0 2px, transparent 2px),
+    linear-gradient(to right, var(--summary-bg-grid) 0 2px, transparent 2px);
+  background-size: 16px 16px;
+  pointer-events: auto;
+}
+
+.synergy-list__item {
+  position: relative;
+}
+
+.synergy-tab {
+  --tab-width: 38px;
+  --tab-raise: 4px;
+  --fill: var(--menu-button-fill);
+  --fill-dark: var(--menu-button-fill);
+  --count: var(--text-light);
+  --count-outline: var(--menu-button-outline);
+
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 6px;
+}
+
+.synergy-tab--tier-1,
+.synergy-tab--tier-2,
+.synergy-tab--tier-3 {
+  --count: var(--summary-outline);
+  --count-outline: var(--fill-light);
+}
+
+.synergy-tab--tier-1 {
+  --fill: var(--synergy-bronze);
+  --fill-light: var(--synergy-bronze-light);
+  --fill-dark: var(--synergy-bronze-dark);
+}
+
+.synergy-tab--tier-2 {
+  --fill: var(--synergy-silver);
+  --fill-light: var(--synergy-silver-light);
+  --fill-dark: var(--synergy-silver-dark);
+}
+
+.synergy-tab--tier-3 {
+  --fill: var(--synergy-gold);
+  --fill-light: var(--synergy-gold-light);
+  --fill-dark: var(--synergy-gold-dark);
+}
+
+/* Based on the HGSS menu buttons: a raised tab on the left (above the count), stepping down to the rest */
+.synergy-tab__frame,
+.synergy-tab__frame::before {
+  position: absolute;
+  clip-path: polygon(
+    0 0,
+    var(--step) 0,
+    calc(var(--step) + var(--tab-raise)) var(--tab-raise),
+    100% var(--tab-raise),
+    100% 100%,
+    0 100%
+  );
+}
+
+.synergy-tab__frame {
+  --step: var(--tab-width);
+
+  inset: 0;
+  background-color: var(--menu-button-outline);
+}
+
+/* Metal: the base colour over a darker lower half */
+.synergy-tab__frame::before {
+  --step: calc(var(--tab-width) - 3px);
+
+  content: '';
+  inset: 2px;
+  background: linear-gradient(
+    to bottom,
+    var(--fill) 0 55%,
+    var(--fill-dark) 55%
+  );
+}
+
+/* Both sit below the raised tab so they line up */
+.synergy-tab__count,
+.synergy-tab__badge {
+  position: relative;
+  margin-top: var(--tab-raise);
+}
+
+.synergy-tab__count {
+  margin-right: auto;
+  color: var(--count);
+  text-shadow:
+    2px 0 var(--count-outline),
+    -2px 0 var(--count-outline),
+    0 2px var(--count-outline),
+    0 -2px var(--count-outline),
+    2px 2px var(--count-outline),
+    -2px -2px var(--count-outline),
+    2px -2px var(--count-outline),
+    -2px 2px var(--count-outline);
+  font-family: var(--font-narrow);
+  font-size: 20px;
+  line-height: 22px;
+  -webkit-font-smoothing: none;
+}
+
+.synergy-tab__badge {
+  width: 100px;
+  height: 22px;
+}
+
+.synergy-tooltip {
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  left: 100%;
+  width: max-content;
+  max-width: 440px;
+  /* Covers the gap to the tab, so the pointer can cross it */
+  padding-left: 6px;
+}
+
+.synergy-tooltip .synergy-tooltip__title {
+  color: var(--text-bright);
+}
+
+/* Normal text with the type colour as its shadow */
+.synergy-tooltip .synergy-tooltip__title--type {
+  color: var(--text-light);
+  text-shadow:
+    2px 0 var(--type-colour),
+    0 2px var(--type-colour),
+    2px 2px var(--type-colour);
+}
+
+.synergy-tooltip .synergy-tooltip__description {
+  font-family: var(--font-narrow);
+  line-height: 24px;
+  white-space: pre-line;
+}
+
+.synergy-tooltip__pokemon {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.synergy-pokemon {
+  position: relative;
+  width: 48px;
+  height: 44px;
+}
+
+/* First frame of the mini sprite sheet. The sprites have wide margins, so they overlap */
+.synergy-pokemon__mini {
+  position: absolute;
+  top: -12px;
+  left: -8px;
+  width: 64px;
+  height: 64px;
+  background-repeat: no-repeat;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+
+.panel.synergy-pokemon__tooltip {
+  position: absolute;
+  z-index: 1;
+  bottom: 100%;
+  left: 0;
+  display: none;
+  gap: 10px;
+  background: var(--panel-fill);
+  font-family: var(--font-narrow);
+  line-height: 24px;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.synergy-pokemon:hover .synergy-pokemon__tooltip {
+  display: flex;
+}
+
+.synergy-pokemon__cost {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.synergy-pokemon__cost img {
+  width: 15px;
+  height: 15px;
+  image-rendering: pixelated;
+}

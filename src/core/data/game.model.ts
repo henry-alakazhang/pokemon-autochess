@@ -22,25 +22,27 @@ import { GameScene } from '../../scenes/game/game.scene';
 import type { Player } from '../player';
 import { NEGATIVE_STATUS, Status } from './status.model';
 
-export type Type =
-  | 'normal'
-  | 'fire'
-  | 'fighting'
-  | 'water'
-  | 'flying'
-  | 'grass'
-  | 'poison'
-  | 'electric'
-  | 'ground'
-  | 'psychic'
-  | 'rock'
-  | 'ice'
-  | 'bug'
-  | 'dragon'
-  | 'ghost'
-  | 'dark'
-  | 'steel'
-  | 'fairy';
+export const types = [
+  'normal',
+  'fire',
+  'fighting',
+  'water',
+  'flying',
+  'grass',
+  'poison',
+  'electric',
+  'ground',
+  'psychic',
+  'rock',
+  'ice',
+  'bug',
+  'dragon',
+  'ghost',
+  'dark',
+  'steel',
+  'fairy',
+] as const;
+export type Type = (typeof types)[number];
 
 export type Role =
   | 'sweeper'
@@ -239,11 +241,10 @@ export const synergyData: { [k in Category]: Synergy } = {
   normal: {
     category: 'normal',
     displayName: 'Normal: Pick Up',
-    description: `Each Normal-type Pokemon has a 50% chance
-to Pick Up a Pokeball at end of round.
+    description: `Each Normal-type Pokemon has a 50% chance to Pick Up a Pokeball at end of round.
 
- (3) - After losing rounds.
- (6) - After all rounds.`,
+(3) - After losing rounds.
+(6) - After all rounds.`,
     thresholds: [3, 6],
     onRoundEnd({ scene, board, player, won, count }) {
       const tier = getSynergyTier(this, count);
@@ -273,12 +274,11 @@ to Pick Up a Pokeball at end of round.
   fire: {
     category: 'fire',
     displayName: 'Fire: Blaze',
-    description: `Fire-type Pokemon do 50% more damage
-when low on health.
+    description: `Fire-type Pokemon do 50% more damage when low on health.
 
- (2) - Activates below 33% health.
- (4) - Activates below 50% health.
- (6) - Activates below 66% health.`,
+(2) - Activates below 33% health.
+(4) - Activates below 50% health.
+(6) - Activates below 66% health.`,
     thresholds: [2, 4, 6],
     calculateDamage({ attacker, baseAmount, side, count }): number {
       const tier = getSynergyTier(this, count);
@@ -304,12 +304,10 @@ when low on health.
     displayName: 'Fighting: Rapid Strike Style',
     description: `Your team deals 5% more damage with attacks.
 
-After Fighting-type Pokemon use their move,
-their next two attacks are faster, deal
-more damage, and heal them on hit.
+After Fighting-type Pokemon use their move, their next two attacks are faster, deal more damage, and heal them on hit.
 
- (2) - 25% more damage, heal for 150 HP.
- (4) - 45% more damage, heal for 300 HP.`,
+(2) - 25% more damage, heal for 150 HP.
+(4) - 45% more damage, heal for 300 HP.`,
     thresholds: [2, 4],
     onMoveUse({ user, count }) {
       const tier = getSynergyTier(this, count);
@@ -376,19 +374,15 @@ more damage, and heal them on hit.
   water: {
     category: 'water',
     displayName: 'Water: Rain Dance',
-    description: `Rain falls every 12 seconds, granting
-effects to all your Water-type Pokemon
-based on the ones you have fielded.
+    description: `Rain falls every 12 seconds, granting effects to all your Water-type Pokemon based on the ones you have fielded.
 
-Rain falls faster for each additional
-Water-type you have.
+Rain falls faster for each additional Water-type you have.
 
-  Magikarp: +1 to Speed.
-  Mudkip: Restore 10% of HP.
-  Mareanie: +1 to Defense.
-  Rotom-Wash: Gain 2 PP.
-  Lapras: +1 to Special Defense.
-`,
+Magikarp: +1 to Speed.
+Mudkip: Restore 10% of HP.
+Mareanie: +1 to Defense.
+Rotom-Wash: Gain 2 PP.
+Lapras: +1 to Special Defense.`,
     thresholds: [1, 2, 3, 4, 5],
     onTimer({ board, side, count, time }) {
       const tier = getSynergyTier(this, count);
@@ -432,12 +426,11 @@ Water-type you have.
   flying: {
     category: 'flying',
     displayName: 'Flying: Sky Attack',
-    description: `Flying-type Pokemon take less damage from
-moves and attacks which hit an area.
+    description: `Flying-type Pokemon take less damage from moves and attacks which hit an area.
 
- (2) - 20% less damage
- (4) - 35% less damage
- (6) - 50% less damage`,
+(2) - 20% less damage
+(4) - 35% less damage
+(6) - 50% less damage`,
     thresholds: [2, 4, 6],
     calculateDamage({
       defender,
@@ -467,13 +460,11 @@ moves and attacks which hit an area.
   grass: {
     category: 'grass',
     displayName: 'Grass: Absorb',
-    description: `Grass types recover HP when dealing damage.
-Every 4 seconds, deal damage based on health
-recovered, split among all enemies.
+    description: `Grass types recover HP when dealing damage. Every 4 seconds, deal damage based on health recovered, split among all enemies.
 
- (2) - Heal 15% of damage
- (3) - Heal 25% of damage
- (4) - Heal 40% of damage`,
+(2) - Heal 15% of damage
+(3) - Heal 25% of damage
+(4) - Heal 40% of damage`,
     thresholds: [2, 3, 4],
     onHit({ scene, attacker, damage, count }) {
       // TODO add animation for healing?
@@ -524,14 +515,12 @@ recovered, split among all enemies.
   poison: {
     category: 'poison',
     displayName: 'Poison: Poison Point',
-    description: `Poison-type Pokemon apply stacks of Poison
-every time they hit or are hit with an attack.
+    description: `Poison-type Pokemon apply stacks of Poison every time they hit or are hit with an attack.
 
-Poison stacks deal 1% of the target's HP
-at the end of each of their turns.
+Poison stacks deal 1% of the target's HP at the end of each of their turns.
 
- (3) - 1 stack on hit, max 6 stacks
- (5) - 2 stacks on hit, max 12 stacks`,
+(3) - 1 stack on hit, max 6 stacks
+(5) - 2 stacks on hit, max 12 stacks`,
     thresholds: [3, 5],
     onHit({ attacker, defender, count }) {
       if (attacker.basePokemon.categories.includes('poison')) {
@@ -547,11 +536,10 @@ at the end of each of their turns.
   electric: {
     category: 'electric',
     displayName: 'Electric: Motor Drive',
-    description: `Whenever an Electric-type pokemon uses its move,
-it raises the Speed of other nearby allies.
+    description: `Whenever an Electric-type Pokemon uses its move, it raises the Speed of other nearby allies.
 
- (2) - within 1 tile
- (4) - within 2 tiles`,
+(2) - within 1 tile
+(4) - within 2 tiles`,
     thresholds: [2, 4],
     onMoveUse({ scene, board, user, count }) {
       const tier = getSynergyTier(this, count);
@@ -590,12 +578,11 @@ it raises the Speed of other nearby allies.
   ground: {
     category: 'ground',
     displayName: 'Ground: Magnitude',
-    description: `Ground-type Pokemon deal splash damage on hit.
-33% effective for area attacks.
+    description: `Ground-type Pokemon deal splash damage on hit. 33% effective for area attacks.
 
- (2) - 25% of hit
- (3) - 35% of hit
- (4) - 45% of hit`,
+(2) - 25% of hit
+(3) - 35% of hit
+(4) - 45% of hit`,
     thresholds: [2, 3, 4],
     onHit({
       scene,
@@ -650,12 +637,11 @@ it raises the Speed of other nearby allies.
   psychic: {
     category: 'psychic',
     displayName: 'Psychic: Magic Room',
-    description: `Psychic-type Pokemon gain extra stats
-when starting combat isolated.
+    description: `Psychic-type Pokemon gain extra stats when starting combat isolated.
 
- (2) - +1 to Atk/SpAtk
- (3) - And +1 to Def/SpDef
- (4) - And +1 to Speed`,
+(2) - +1 to Atk/SpAtk
+(3) - And +1 to Def/SpDef
+(4) - And +1 to Speed`,
     thresholds: [2, 3, 4],
     onRoundStart({ scene, board, side, count }) {
       const tier = getSynergyTier(this, count);
@@ -703,12 +689,11 @@ when starting combat isolated.
   rock: {
     category: 'rock',
     displayName: 'Rock: Hard Rock',
-    description: `All Rock-type Pokemon deal more damage
-and take less damage from each hit.
+    description: `All Rock-type Pokemon deal more damage and take less damage from each hit.
 
- (2) - +15 / -15 damage
- (4) - +30 / -30 damage
- (6) - +50 / -50 damage`,
+(2) - +15 / -15 damage
+(4) - +30 / -30 damage
+(6) - +50 / -50 damage`,
     thresholds: [2, 4, 6],
     calculateDamage({ attacker, defender, baseAmount, side, count }): number {
       const tier = getSynergyTier(this, count);
@@ -737,11 +722,10 @@ and take less damage from each hit.
   ice: {
     category: 'ice',
     displayName: 'Ice: Snow Warning',
-    description: `At the start of the round, all enemy Pokemon
-take damage.
+    description: `At the start of the round, all enemy Pokemon take damage.
 
- (2) - 10% max HP
- (3) - and become slowed for 4 seconds`,
+(2) - 10% max HP
+(3) - and become slowed for 4 seconds`,
     thresholds: [2, 3],
     onRoundStart({ board, side, count }) {
       const tier = getSynergyTier(this, count);
@@ -767,10 +751,9 @@ take damage.
   bug: {
     category: 'bug',
     displayName: 'Bug: Swarm',
-    description: `Makes a copy of the least-evolved Bug-type
-Pokemon at the start of the round.
+    description: `Makes a copy of the least-evolved Bug-type Pokemon at the start of the round.
 
- (3) - One copy`,
+(3) - One copy`,
     thresholds: [3],
     onRoundStart({ scene, board, side, count }) {
       const tier = getSynergyTier(this, count);
@@ -811,7 +794,7 @@ Pokemon at the start of the round.
     displayName: 'Dragon: Sheer Force',
     description: `Boosts the power of Dragon-type moves.
 
- (3) - 50% more damage.`,
+(3) - 50% more damage.`,
     thresholds: [3],
     calculateDamage({ attacker, baseAmount, side, count, flags }): number {
       const tier = getSynergyTier(this, count);
@@ -833,15 +816,13 @@ Pokemon at the start of the round.
   ghost: {
     category: 'ghost',
     displayName: 'Ghost: Cursed Body',
-    description: `Whenever a Ghost-type deals damage,
-it applies Curse to the target.
+    description: `Whenever a Ghost-type deals damage, it applies Curse to the target.
 
-At 4 stacks of Curse, consume them to deal
-damage and Blind the target for 1 second.
+At 4 stacks of Curse, consume them to deal damage and Blind the target for 1 second.
 
- (2) - 44 + 4% max HP special damage
- (3) - 144 + 14% max HP special damage
- (4) - 244 + 24% max HP special damage`,
+(2) - 44 + 4% max HP special damage
+(3) - 144 + 14% max HP special damage
+(4) - 244 + 24% max HP special damage`,
     thresholds: [2, 3, 4],
     onHit({ scene, attacker, defender, count }) {
       const tier = getSynergyTier(this, count);
@@ -880,15 +861,13 @@ damage and Blind the target for 1 second.
   dark: {
     category: 'dark',
     displayName: 'Dark: Nasty Plot',
-    description: `Innate: ALL Dark-type Pokemon teleport to the opposite
-side of the battlefield at the start of each round.
+    description: `Innate: ALL Dark-type Pokemon teleport to the opposite side of the battlefield at the start of each round.
 
-Synergy: Dark-type Pokemon gain a critical hit ratio
-to both their attacks and their moves.
+Synergy: Dark-type Pokemon gain a critical hit ratio to both their attacks and their moves.
 
- (2) - 15% chance to deal 200% damage.
- (4) - 30% chance to deal 250% damage.
- (6) - 45% chance to deal 300% damage.`,
+(2) - 15% chance to deal 200% damage.
+(4) - 30% chance to deal 250% damage.
+(6) - 45% chance to deal 300% damage.`,
     thresholds: [2, 4, 6],
     onRoundStart({ scene, board, side, count }) {
       const tier = getSynergyTier(this, count);
@@ -931,20 +910,14 @@ to both their attacks and their moves.
   steel: {
     category: 'steel',
     displayName: 'Steel: Good As Gold',
-    description: `You get a Gimmighoul outside of your board
-which collects Gimmighoul Coins when any
-Pokemon is KO'd (ally or enemy).
+    description: `You get a Gimmighoul outside of your board which collects Gimmighoul Coins when any Pokemon is KO'd (ally or enemy).
 
-Each round, an enemy Gimmighoul appears which
-gives extra Gimmighoul Coins when KO'd.
+Each round, an enemy Gimmighoul appears which gives extra Gimmighoul Coins when KO'd.
 
-After 10 seconds in combat, your Gimmighoul
-will use its move. Its effects upgrade with
-the number of Gimmighoul Coins it has.
+After 10 seconds in combat, your Gimmighoul will use its move. Its effects upgrade with the number of Gimmighoul Coins it has.
 
- (3) - +5 per KO, +25 on Gimmighoul.
- (5) - Get double coins and a chance
-       to get money from Gimmighouls!`,
+(3) - +5 per KO, +25 on Gimmighoul.
+(5) - Get double coins and a chance to get money from Gimmighouls!`,
     thresholds: [3, 5],
     onRoundStart({ scene, board, count, side }) {
       const tier = getSynergyTier(this, count);
@@ -1197,11 +1170,10 @@ the number of Gimmighoul Coins it has.
   fairy: {
     category: 'fairy',
     displayName: 'Fairy: Crafty Shield',
-    description: `All Pokemon have a maximum amount of
-damage they can take from one hit.
+    description: `All Pokemon have a maximum amount of damage they can take from one hit.
 
- (2) - 1/4 of their max HP
- (3) - 1/6 of their max HP`,
+(2) - 1/4 of their max HP
+(3) - 1/6 of their max HP`,
     thresholds: [2, 3],
     calculateDamage({ defender, baseAmount, side, count }): number {
       const tier = getSynergyTier(this, count);
@@ -1219,12 +1191,11 @@ damage they can take from one hit.
   sweeper: {
     category: 'sweeper',
     displayName: 'Sweeper: Speed Boost',
-    description: `Sweepers raise their Speed every other
-time they hit an opponent.
+    description: `Sweepers raise their Speed every other time they hit an opponent.
 
- (2) - up to 2 times
- (4) - up to 3 times
- (6) - up to 4 times`,
+(2) - up to 2 times
+(4) - up to 3 times
+(6) - up to 4 times`,
     thresholds: [2, 4, 6],
     onHit({ attacker, count }) {
       const tier = getSynergyTier(this, count);
@@ -1250,11 +1221,10 @@ time they hit an opponent.
   'revenge killer': {
     category: 'revenge killer',
     displayName: 'Revenge Killer: Retaliate',
-    description: `Whenever an ally Pokemon faints, all Revenge Kilers
-boost their Attack, Special Attack and Speed.
+    description: `Whenever an ally Pokemon faints, all Revenge Killers boost their Attack, Special Attack and Speed.
 
- (2) - Stacks once
- (4) - Stacks up to three times`,
+(2) - Stacks once
+(4) - Stacks up to three times`,
     thresholds: [2, 4],
     onDeath({ scene, board, pokemon, side, count }) {
       const tier = getSynergyTier(this, count);
@@ -1305,11 +1275,10 @@ boost their Attack, Special Attack and Speed.
   wallbreaker: {
     category: 'wallbreaker',
     displayName: 'Wallbreaker: Infiltrator',
-    description: `Wallbreakers ignore some Defenses
-when they deal damage.
+    description: `Wallbreakers ignore some Defenses when they deal damage.
 
- (2) - Ignore 40% of Defenses
- (4) - Ignore 80% of Defenses`,
+(2) - Ignore 40% of Defenses
+(4) - Ignore 80% of Defenses`,
     thresholds: [2, 4],
     calculateDamage({
       attacker,
@@ -1360,13 +1329,9 @@ when they deal damage.
   'hazard setter': {
     category: 'hazard setter',
     displayName: 'Hazard Setter: Trap Setup',
-    description: `Each Hazard Setter has a special
-entry hazard:
+    description: `Each Hazard Setter has a special entry hazard:
 
- (1) OR (4) - Each Hazard Setter applies
-their hazards at the start of the fight.
-If you have all 4, the effects are
-enhanced significantly.`,
+(1) OR (4) - Each Hazard Setter applies their hazards at the start of the fight. If you have all 4, the effects are enhanced significantly.`,
     thresholds: [1, 4],
     isExactThreshold: true,
     onMoveUse({ user, count }) {
@@ -1449,9 +1414,9 @@ enhanced significantly.`,
     displayName: 'Bulky Attacker: Thick Fat',
     description: `Bulky Attackers have more HP.
 
- (2) - 400 bonus HP
- (4) - 800 bonus HP
- (6) - 1500 bonus HP`,
+(2) - 400 bonus HP
+(4) - 800 bonus HP
+(6) - 1500 bonus HP`,
     thresholds: [2, 4, 6],
     onRoundStart({ board, side, count }) {
       const tier = getSynergyTier(this, count);
@@ -1475,13 +1440,11 @@ enhanced significantly.`,
   wall: {
     category: 'wall',
     displayName: 'Wall: Wide Guard',
-    description: `Walls have more of their better Defense.
-Half the bonus is shared with adjacent allies
-at round start.
+    description: `Walls have more of their better Defense. Half the bonus is shared with adjacent allies at round start.
 
- (2) - 20 to self, half to allies
- (4) - 50 to self
- (6) - 80 to self`,
+(2) - 20 to self, half to allies
+(4) - 50 to self
+(6) - 80 to self`,
     thresholds: [2, 4, 6],
     onRoundStart({ board, side, count }) {
       const tier = getSynergyTier(this, count);
@@ -1523,12 +1486,11 @@ at round start.
   disruptor: {
     category: 'disruptor',
     displayName: 'Disruptor: Prankster',
-    description: `Disruptors gain more PP after attacking
-opponents with reduced stats or status effects.
-  (2) - 1 extra PP
-  (3) - 2 extra PP
-  (4) - 3 extra PP
-`,
+    description: `Disruptors gain more PP after attacking opponents with reduced stats or status effects.
+
+(2) - 1 extra PP
+(3) - 2 extra PP
+(4) - 3 extra PP`,
     thresholds: [2, 3, 4],
     onHit({ attacker, defender, flags: { isAttack }, count }) {
       const tier = getSynergyTier(this, count);
@@ -1560,12 +1522,11 @@ opponents with reduced stats or status effects.
     displayName: 'Support: Hospitality',
     // TODO: would be best if this affected the targets.
     // Needs support for returning affected targets from a move onComplete
-    description: `Whenever a Support uses its move,
-it and adjacent allies gain a shield.
+    description: `Whenever a Support uses its move, it and adjacent allies gain a shield.
 
- (2) - 10% of max HP.
- (3) - 15% of max HP.
- (4) - 25% of max HP.`,
+(2) - 10% of max HP.
+(3) - 15% of max HP.
+(4) - 25% of max HP.`,
     thresholds: [2, 3, 4],
     onMoveUse({ scene, board, user, count }) {
       const tier = getSynergyTier(this, count);
@@ -1600,12 +1561,9 @@ it and adjacent allies gain a shield.
   pivot: {
     category: 'pivot',
     displayName: 'Pivot: U-Turn',
-    description: ` (3) - At the start of combat, all Pivots
-switch out to the Regigigas Mech.
-They switch back in when it faints.
+    description: `(3) - At the start of combat, all Pivots switch out to the Regigigas Mech. They switch back in when it faints.
 
-The Mech gains stats from the Pivots and
-has all of their types combined together.`,
+The Mech gains stats from the Pivots and has all of their types combined together.`,
     // TODO Its attacks hit multiple targets.`
     thresholds: [3],
     onRoundStart({ scene, board, side, count }) {
@@ -1713,12 +1671,11 @@ has all of their types combined together.`,
   utility: {
     category: 'utility',
     displayName: 'Utility - Stockpile',
-    description: `Utility Pokemon regenerate HP or PP,
-whichever one is lower.
+    description: `Utility Pokemon regenerate HP or PP, whichever one is lower.
 
- (2) - 5% of HP/PP per turn
- (3) - 7% of HP/PP
- (4) - 9% of HP/PP`,
+(2) - 5% of HP/PP per turn
+(3) - 7% of HP/PP
+(4) - 9% of HP/PP`,
     thresholds: [2, 3, 4],
     onTurnStart({ pokemon, count }) {
       const tier = getSynergyTier(this, count);
