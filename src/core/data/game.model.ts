@@ -224,6 +224,17 @@ const awardSteelCoins = action(
   }
 );
 
+function applyPoisonStacks(target: PokemonObject, tier: number) {
+  if (tier === 0) {
+    return;
+  }
+  // Duration is endless, but that's not fixable ATM
+  // FIXME: can't track stacks separately
+  target.addStatus('poison', 99999, (prev) =>
+    Math.min((prev ?? 0) + tier, tier * 6)
+  );
+}
+
 export const synergyData: { [k in Category]: Synergy } = {
   normal: {
     category: 'normal',
@@ -239,7 +250,7 @@ to Pick Up a Pokeball at end of round.
       if (tier === 0) {
         return;
       }
-      if (tier === 1 && won) {
+      if (tier === 1 && !won) {
         return;
       }
 
@@ -385,7 +396,7 @@ Water-type you have.
         return;
       }
 
-      const interval = 12 - tier;
+      const interval = 13 - tier;
       if (time % interval !== 0) {
         return;
       }
@@ -467,7 +478,7 @@ recovered, split among all enemies.
     onHit({ scene, attacker, damage, count }) {
       // TODO add animation for healing?
       const tier = getSynergyTier(this, count);
-      if (tier === 0) {
+      if (tier === 0 || !attacker.basePokemon.categories.includes('grass')) {
         return;
       }
       let healAmount = 0;
@@ -523,26 +534,13 @@ at the end of each of their turns.
  (5) - 2 stacks on hit, max 12 stacks`,
     thresholds: [3, 5],
     onHit({ attacker, defender, count }) {
-      const tier = getSynergyTier(this, count);
-      if (tier === 0) {
-        return;
-      }
-
       if (attacker.basePokemon.categories.includes('poison')) {
-        const stacksApplied = tier;
-        const maxStacks = tier * 6;
-
-        // Duration is endless, but that's not fixable ATM
-        // FIXME: can't track stacks separately
-        defender.addStatus('poison', 99999, (prev) =>
-          Math.min(
-            // Add one stack to the previous amount,
-            // initialising to 0 if unset
-            (prev ?? 0) + stacksApplied,
-            // But not over max
-            maxStacks
-          )
-        );
+        applyPoisonStacks(defender, getSynergyTier(this, count));
+      }
+    },
+    onBeingHit({ attacker, defender, count, flags: { isAttack } }) {
+      if (isAttack && defender.basePokemon.categories.includes('poison')) {
+        applyPoisonStacks(attacker, getSynergyTier(this, count));
       }
     },
   },
@@ -1491,7 +1489,7 @@ at round start.
         return;
       }
 
-      const boost = tier === 1 ? 20 : tier === 2 ? 30 : 50;
+      const boost = tier === 1 ? 20 : tier === 2 ? 50 : 80;
       board.forEach((col, x) =>
         col.forEach((pokemon, y) => {
           if (
@@ -1514,7 +1512,7 @@ at round start.
                 inBounds(board, { x: ax, y: ay }) &&
                 board[ax][ay]?.side === side
               ) {
-                board[ax][ay]?.addStats({ [betterStat]: boost });
+                board[ax][ay]?.addStats({ [betterStat]: boost / 2 });
               }
             });
           }

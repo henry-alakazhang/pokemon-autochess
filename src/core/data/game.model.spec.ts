@@ -1,4 +1,11 @@
-import { afterAll, beforeAll, describe, expect, test } from '@jest/globals';
+import {
+  afterAll,
+  beforeAll,
+  describe,
+  expect,
+  jest,
+  test,
+} from '@jest/globals';
 import { mapPokemonCoords } from '../../scenes/game/combat/combat.helpers';
 import { CombatScene } from '../../scenes/game/combat/combat.scene';
 import { getDebugGameMode } from '../game-mode';
@@ -11,7 +18,14 @@ import {
   startTestingCombatScene,
   tick,
 } from '../../testing/helpers';
-import { getNextThreshold, getSynergyTier, Synergy } from './game.model';
+import {
+  getNextThreshold,
+  getSynergyTier,
+  Synergy,
+  synergyData,
+} from './game.model';
+import type { PlayerObject } from '../../objects/player.object';
+import { pokemonData } from './pokemon.model';
 
 // Create a mock synergy with given threshold/exactness
 const createSynergy = (
@@ -133,7 +147,36 @@ describe('individual synergy effects', () => {
     game.destroy(true);
   });
 
-  describe.skip('normal', () => {});
+  describe('normal', () => {
+    test.each([
+      { count: 3, won: true, gold: 1 },
+      { count: 3, won: false, gold: 0 },
+      { count: 6, won: true, gold: 1 },
+      { count: 6, won: false, gold: 1 },
+    ])(
+      'with $count normal types and won: $won, should give $gold gold',
+      ({ count, won, gold }) => {
+        const { mainboard } = createPlayer({
+          scene: gameScene,
+          board: [{ name: 'blissey', location: { x: 0, y: 3 } }],
+        });
+        let gained = 0;
+        // only the Pick Up roll; Phaser needs real random values for its IDs
+        const random = jest.spyOn(Math, 'random').mockReturnValueOnce(0.1);
+        synergyData.normal.onRoundEnd?.({
+          scene: gameScene,
+          board: mainboard,
+          player: {
+            model: { gainGold: (amount: number) => (gained += amount) },
+          } as unknown as PlayerObject,
+          won,
+          count,
+        });
+        random.mockRestore();
+        expect(gained).toBe(gold);
+      }
+    );
+  });
 
   // TODO: implement calculateDamage tests
   describe.skip('fire', () => {});
@@ -171,7 +214,7 @@ describe('individual synergy effects', () => {
         mon.currentPP = 0;
       });
 
-      tick(scene, 11000);
+      tick(scene, 12000);
 
       waterTypes.forEach((mon) => {
         expect(mon.statChanges.speed).toBe(1);
@@ -183,7 +226,7 @@ describe('individual synergy effects', () => {
         expect(mon.statChanges.specDefense).toBe(1);
       });
 
-      tick(scene, 11000);
+      tick(scene, 12000);
 
       // should apply again
       waterTypes.forEach((mon) => {
@@ -206,7 +249,7 @@ describe('individual synergy effects', () => {
       gyarados.currentHP = 1;
       gyarados.currentPP = 0;
 
-      tick(scene, 11000);
+      tick(scene, 12000);
 
       expect(gyarados.statChanges.speed).toBe(1);
       expect(gyarados.currentHP).toBe(1);
@@ -214,7 +257,7 @@ describe('individual synergy effects', () => {
       expect(gyarados.currentPP).toBe(0);
       expect(gyarados.statChanges.specDefense).toBe(0);
 
-      tick(scene, 11000);
+      tick(scene, 12000);
     });
 
     test('should apply effects faster at higher tiers', async () => {
@@ -230,7 +273,7 @@ describe('individual synergy effects', () => {
       magikarp.currentHP = 1;
       magikarp.currentPP = 0;
 
-      tick(scene, 7000);
+      tick(scene, 8000);
 
       expect(magikarp.statChanges.speed).toBe(1);
     });
@@ -343,7 +386,48 @@ describe('individual synergy effects', () => {
     });
   });
 
-  describe.skip('poison', () => {});
+  test("grass shouldn't heal other types", () => {
+    scene = startTestingCombatScene(game, gameScene, {
+      player: createPlayer({
+        scene: gameScene,
+        board: [{ name: 'gyarados', location: { x: 0, y: 3 } }],
+        synergies: [['grass', 2]],
+      }),
+    });
+    const gyarados = getPokemonInScene(scene, 'gyarados');
+    const enemy = getPokemonInScene(scene, ({ side }) => side === 'enemy');
+    gyarados.currentHP = 1;
+    scene.causeDamage(gyarados, enemy, { trueDamage: 100 });
+    expect(gyarados.currentHP).toBe(1);
+  });
+
+  describe('poison', () => {
+    test('should poison targets on hit and basic attackers when hit', () => {
+      scene = startTestingCombatScene(game, gameScene, {
+        player: createPlayer({
+          scene: gameScene,
+          board: [{ name: 'beedrill', location: { x: 0, y: 3 } }],
+          synergies: [['poison', 3]],
+        }),
+      });
+      const beedrill = getPokemonInScene(scene, 'beedrill');
+      const enemy = getPokemonInScene(scene, ({ side }) => side === 'enemy');
+
+      scene.causeDamage(beedrill, enemy, { trueDamage: 1 });
+      expect(enemy.status.poison?.value).toBe(1);
+      scene.causeDamage(enemy, beedrill, { trueDamage: 1 }, { isAttack: true });
+      expect(enemy.status.poison?.value).toBe(2);
+      // moves don't trigger it
+      scene.causeDamage(
+        enemy,
+        beedrill,
+        { trueDamage: 1 },
+        { isAttack: false }
+      );
+      expect(enemy.status.poison?.value).toBe(2);
+      expect(beedrill.status.poison).toBeUndefined();
+    });
+  });
 
   describe.skip('electric', () => {});
 
@@ -671,7 +755,32 @@ describe('individual synergy effects', () => {
 
   describe.skip('bulky attacker', () => {});
 
-  describe.skip('wall', () => {});
+  describe('wall', () => {
+    test.each([
+      [2, 20],
+      [4, 50],
+      [6, 80],
+    ])(
+      'at %i, should give %i to walls and half to adjacent allies',
+      (count, boost) => {
+        scene = startTestingCombatScene(game, gameScene, {
+          player: createPlayer({
+            scene: gameScene,
+            board: [
+              { name: 'blissey', location: { x: 0, y: 3 } },
+              { name: 'gyarados', location: { x: 1, y: 3 } },
+            ],
+            synergies: [['wall', count]],
+          }),
+        });
+        const added = (name: 'blissey' | 'gyarados') =>
+          getPokemonInScene(scene, name).basePokemon.specDefense -
+          pokemonData[name].specDefense;
+        expect(added('blissey')).toBe(boost);
+        expect(added('gyarados')).toBe(boost / 2);
+      }
+    );
+  });
 
   describe.skip('disruptor', () => {});
 
