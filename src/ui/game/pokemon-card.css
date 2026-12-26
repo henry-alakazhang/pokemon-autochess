@@ -1,14 +1,7 @@
-/* Colours sampled from the BW summary screen */
 .pokemon-card {
-  --card-dark: #3a3a41;
-  --card-grid-line: #303037;
-  --card-light: #e6e6e6;
-  --card-light-grid-line: #e0e0e0;
-  --card-light-edge: #8d8d95;
-  --card-stripe: #d4d4d4;
-  --card-tab: #9c9c9c;
-  --card-text-dark: #525252;
-  --card-text-dark-shadow: 2px 0 #a5a5a5, 0 2px #a5a5a5, 2px 2px #a5a5a5;
+  --card-panel-text-shadow:
+    2px 0 var(--summary-text-shadow), 0 2px var(--summary-text-shadow),
+    2px 2px var(--summary-text-shadow);
   --card-tab-clip: polygon(0 0, 100% 0, calc(100% - 12px) 100%, 0 100%);
 
   display: grid;
@@ -18,11 +11,11 @@
     'move move move' 92px
     / 232px 2px 180px;
   width: 418px;
-  border: 2px solid #181a17;
-  background-color: var(--card-dark);
+  border: 2px solid var(--summary-outline);
+  background-color: var(--summary-bg);
   background-image:
-    linear-gradient(to bottom, var(--card-grid-line) 0 2px, transparent 2px),
-    linear-gradient(to right, var(--card-grid-line) 0 2px, transparent 2px);
+    linear-gradient(to bottom, var(--summary-bg-grid) 0 2px, transparent 2px),
+    linear-gradient(to right, var(--summary-bg-grid) 0 2px, transparent 2px);
   background-size: 32px 32px;
   color: var(--text-light);
   text-shadow:
@@ -58,9 +51,9 @@
   justify-self: start;
   margin-left: -5px;
   padding: 0 20px 0 6px;
-  background-color: var(--card-light);
-  color: var(--card-text-dark);
-  text-shadow: var(--card-text-dark-shadow);
+  background-color: var(--summary-panel);
+  color: var(--summary-text);
+  text-shadow: var(--card-panel-text-shadow);
   clip-path: var(--card-tab-clip);
 }
 
@@ -90,7 +83,6 @@
   width: 100px;
 }
 
-/* One ball per evolution stage: single, one behind the other, triforce */
 .pokemon-card__tier {
   position: relative;
   display: inline-block;
@@ -101,50 +93,6 @@
 
 .pokemon-card__tier img {
   position: absolute;
-  width: 15px;
-  height: 15px;
-}
-
-.pokemon-card__tier--stage-1 {
-  width: 15px;
-}
-
-.pokemon-card__tier--stage-1 img {
-  top: 6px;
-  left: 0;
-}
-
-.pokemon-card__tier--stage-2 {
-  width: 21px;
-}
-
-.pokemon-card__tier--stage-2 img:nth-child(1) {
-  top: 4px;
-  left: 6px;
-}
-
-.pokemon-card__tier--stage-2 img:nth-child(2) {
-  top: 8px;
-  left: 0;
-}
-
-.pokemon-card__tier--stage-3 {
-  width: 26px;
-}
-
-.pokemon-card__tier--stage-3 img:nth-child(1) {
-  top: 4px;
-  left: 5px;
-}
-
-.pokemon-card__tier--stage-3 img:nth-child(2) {
-  top: 11px;
-  left: 0;
-}
-
-.pokemon-card__tier--stage-3 img:nth-child(3) {
-  top: 11px;
-  left: 11px;
 }
 
 .pokemon-card__icon {
@@ -162,24 +110,23 @@
 .pokemon-card__stats table {
   width: 100%;
   border-collapse: collapse;
-  border: 2px solid var(--card-light-edge);
-  background-color: var(--card-light);
-  color: var(--card-text-dark);
-  text-shadow: var(--card-text-dark-shadow);
+  border: 2px solid var(--summary-panel-edge);
+  background-color: var(--summary-panel);
+  color: var(--summary-text);
+  text-shadow: var(--card-panel-text-shadow);
 }
 
 .pokemon-card__stats tr:nth-child(even) {
-  background-color: var(--card-stripe);
+  background-color: var(--summary-panel-stripe);
 }
 
 .pokemon-card__stat-label {
   padding: 0 4px 0 6px;
 }
 
-/* FIXME: placeholder colour. The pixel font has no bold and synthetic bold smears it */
 .pokemon-card__stat-label--emphasis,
 .pokemon-card__move-details strong {
-  color: #c80038;
+  color: var(--text-highlight);
 }
 
 .pokemon-card__stat-value {
@@ -191,7 +138,7 @@
   grid-area: moveTitle;
   justify-self: start;
   padding: 0 20px 0 6px;
-  background-color: var(--card-tab);
+  background-color: var(--summary-tab);
   white-space: nowrap;
   clip-path: var(--card-tab-clip);
 }
@@ -199,25 +146,21 @@
 .pokemon-card__move-details {
   grid-area: move;
   padding: 4px 6px;
-  border-top: 2px solid var(--card-light-edge);
-  background-color: var(--card-light);
+  border-top: 2px solid var(--summary-panel-edge);
+  background-color: var(--summary-panel);
   background-image:
     linear-gradient(
       to bottom,
-      var(--card-light-grid-line) 0 2px,
+      var(--summary-panel-grid) 0 2px,
       transparent 2px
     ),
-    linear-gradient(
-      to right,
-      var(--card-light-grid-line) 0 2px,
-      transparent 2px
-    );
+    linear-gradient(to right, var(--summary-panel-grid) 0 2px, transparent 2px);
   background-size: 32px 32px;
   /* lines up with the card's grid: this box starts 186px down */
   background-position: 0 -186px;
-  color: var(--card-text-dark);
-  text-shadow: var(--card-text-dark-shadow);
+  color: var(--summary-text);
+  text-shadow: var(--card-panel-text-shadow);
   overflow-y: scroll;
   scrollbar-width: thin;
-  scrollbar-color: var(--card-tab) var(--card-light);
+  scrollbar-color: var(--summary-tab) var(--summary-panel);
 }

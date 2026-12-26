@@ -19,6 +19,21 @@ function getMoveType(move?: Move): 'physical' | 'special' | 'other' {
   return 'other';
 }
 
+const BALL_SIZE = 15;
+/** Ball positions in the name row, back to front: single, one behind the other, triforce */
+const STAGE_BALLS = {
+  1: [[0, 6]],
+  2: [
+    [6, 4],
+    [0, 8],
+  ],
+  3: [
+    [5, 4],
+    [0, 11],
+    [11, 11],
+  ],
+} as const;
+
 interface Props {
   pokemon: Pokemon;
 }
@@ -66,10 +81,19 @@ export function PokemonCard({ pokemon }: Props) {
         <div className="pokemon-card__name">
           {pokemon.displayName}
           <span
-            className={`pokemon-card__tier pokemon-card__tier--stage-${pokemon.stage}`}
+            className="pokemon-card__tier"
+            style={{
+              width:
+                Math.max(...STAGE_BALLS[pokemon.stage].map(([left]) => left)) +
+                BALL_SIZE,
+            }}
           >
-            {Array.from({ length: pokemon.stage }, (_, i) => (
-              <img key={i} src={`assets/fx/pokeball-${pokemon.tier}.png`} />
+            {STAGE_BALLS[pokemon.stage].map(([left, top]) => (
+              <img
+                key={`${left},${top}`}
+                src={`assets/fx/pokeball-${pokemon.tier}.png`}
+                style={{ left, top }}
+              />
             ))}
           </span>
         </div>
