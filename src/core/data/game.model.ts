@@ -1340,7 +1340,7 @@ when they deal damage.
       if (isAttack) {
         targettedStat =
           attacker.basePokemon.basicAttack.defenseStat ??
-          (attacker.basePokemon.basicAttack.defenseStat === 'attack'
+          (attacker.basePokemon.basicAttack.stat === 'attack'
             ? 'defense'
             : 'specDefense');
       } else {
@@ -1536,7 +1536,7 @@ opponents with reduced stats or status effects.
         return;
       }
 
-      if (!attacker.basePokemon.categories.includes('disruptor') || isAttack) {
+      if (!attacker.basePokemon.categories.includes('disruptor') || !isAttack) {
         return;
       }
 

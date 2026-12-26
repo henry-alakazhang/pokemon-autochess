@@ -749,7 +749,53 @@ describe('individual synergy effects', () => {
 
   describe.skip('revenge killer', () => {});
 
-  describe.skip('wallbreaker', () => {});
+  describe('wallbreaker', () => {
+    test.each([
+      ['attack', 'defense'],
+      ['specAttack', 'specDefense'],
+    ] as const)(
+      'basic attacks using %s should ignore %s',
+      (stat, defenseStat) => {
+        scene = startTestingCombatScene(game, gameScene, {
+          player: createPlayer({
+            scene: gameScene,
+            board: [{ name: 'porygon', location: { x: 0, y: 3 } }],
+          }),
+        });
+        const attacker = getPokemonInScene(scene, 'porygon');
+        const defender = getPokemonInScene(
+          scene,
+          ({ side }) => side === 'enemy'
+        );
+        attacker.basePokemon = {
+          ...attacker.basePokemon,
+          categories: ['wallbreaker'],
+          basicAttack: { range: 1, stat },
+        };
+        const damageAgainst = (defenses: {
+          defense: number;
+          specDefense: number;
+        }) => {
+          defender.basePokemon = { ...defender.basePokemon, ...defenses };
+          return synergyData.wallbreaker.calculateDamage?.({
+            player: gameScene.humanPlayer,
+            attacker,
+            defender,
+            baseAmount: 100,
+            flags: { isAttack: true, isAOE: false },
+            side: 'player',
+            count: 2,
+          });
+        };
+        const defenses = { defense: 0, specDefense: 0 };
+        expect(
+          damageAgainst({ ...defenses, [defenseStat]: 200 })
+        ).toBeGreaterThan(100);
+        const other = defenseStat === 'defense' ? 'specDefense' : 'defense';
+        expect(damageAgainst({ ...defenses, [other]: 200 })).toBe(100);
+      }
+    );
+  });
 
   describe.skip('hazard setter', () => {});
 
@@ -782,7 +828,33 @@ describe('individual synergy effects', () => {
     );
   });
 
-  describe.skip('disruptor', () => {});
+  describe('disruptor', () => {
+    test.each([
+      { isAttack: true, debuffed: true, bonus: 2 },
+      { isAttack: true, debuffed: false, bonus: 0 },
+      { isAttack: false, debuffed: true, bonus: 0 },
+    ])(
+      'with attack: $isAttack and debuffed target: $debuffed, should give $bonus extra PP',
+      ({ isAttack, debuffed, bonus }) => {
+        scene = startTestingCombatScene(game, gameScene, {
+          player: createPlayer({
+            scene: gameScene,
+            board: [{ name: 'gengar', location: { x: 0, y: 3 } }],
+            synergies: [['disruptor', 3]],
+          }),
+        });
+        const gengar = getPokemonInScene(scene, 'gengar');
+        const enemy = getPokemonInScene(scene, ({ side }) => side === 'enemy');
+        gengar.currentPP = 0;
+        if (debuffed) {
+          enemy.changeStats({ speed: -1 });
+        }
+        // too little damage to give any PP by itself
+        scene.causeDamage(gengar, enemy, { trueDamage: 0 }, { isAttack });
+        expect(gengar.currentPP).toBe(bonus);
+      }
+    );
+  });
 
   describe.skip('support', () => {});
 
