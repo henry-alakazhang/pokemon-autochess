@@ -4,9 +4,9 @@
   justify-self: start;
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 2px;
   margin-left: 4px;
-  padding: 6px;
+  padding: 4px;
   border: 2px solid var(--summary-outline);
   background-color: var(--summary-bg);
   background-image:
@@ -16,8 +16,12 @@
   pointer-events: auto;
 }
 
+.synergy-list__item {
+  position: relative;
+}
+
 .synergy-tab {
-  --tab-width: 44px;
+  --tab-width: 38px;
   --tab-raise: 4px;
   --fill: var(--menu-button-fill);
   --fill-dark: var(--menu-button-fill);
@@ -27,8 +31,8 @@
   position: relative;
   display: flex;
   align-items: center;
-  gap: 6px;
-  padding: 6px 10px 6px 8px;
+  gap: 4px;
+  padding: 4px 6px;
 }
 
 .synergy-tab--tier-1,
@@ -111,7 +115,7 @@
     -2px 2px var(--count-outline);
   font-family: var(--font-narrow);
   font-size: 20px;
-  line-height: 24px;
+  line-height: 22px;
   -webkit-font-smoothing: none;
 }
 
@@ -124,10 +128,11 @@
   position: absolute;
   z-index: 2;
   top: 0;
-  left: calc(100% + 8px);
+  left: 100%;
   width: max-content;
-  max-width: 520px;
-  pointer-events: none;
+  max-width: 440px;
+  /* Covers the gap to the tab, so the pointer can cross it */
+  padding-left: 6px;
 }
 
 .synergy-tooltip .synergy-tooltip__title {
@@ -152,14 +157,52 @@
 .synergy-tooltip__pokemon {
   display: flex;
   flex-wrap: wrap;
-  margin: 0 -8px -2px;
 }
 
-/* First frame of the mini sprite sheet */
-.synergy-tooltip__mini {
+.synergy-pokemon {
+  position: relative;
+  width: 48px;
+  height: 44px;
+}
+
+/* First frame of the mini sprite sheet. The sprites have wide margins, so they overlap */
+.synergy-pokemon__mini {
+  position: absolute;
+  top: -12px;
+  left: -8px;
   width: 64px;
   height: 64px;
-  margin: -12px -8px -8px;
   background-repeat: no-repeat;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+
+.panel.synergy-pokemon__tooltip {
+  position: absolute;
+  z-index: 1;
+  bottom: 100%;
+  left: 0;
+  display: none;
+  gap: 10px;
+  background: var(--panel-fill);
+  font-family: var(--font-narrow);
+  line-height: 24px;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.synergy-pokemon:hover .synergy-pokemon__tooltip {
+  display: flex;
+}
+
+.synergy-pokemon__cost {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.synergy-pokemon__cost img {
+  width: 15px;
+  height: 15px;
   image-rendering: pixelated;
 }

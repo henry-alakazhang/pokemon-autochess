@@ -1,5 +1,11 @@
 import { observer } from 'mobx-react-lite';
-import { CSSProperties, useLayoutEffect, useRef, useState } from 'react';
+import {
+  CSSProperties,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from 'react';
 import {
   Category,
   getNextThreshold,
@@ -7,12 +13,14 @@ import {
   Type,
   types,
 } from '../../core/data/game.model';
-import { pokemonPerSynergy } from '../../core/data/pokemon.model';
+import { pokemonData, pokemonPerSynergy } from '../../core/data/pokemon.model';
 import type { Player } from '../../core/player';
 import { Panel } from '../components/Panel';
 import './synergy-list.css';
 
 const MAX_SHOWN = 12;
+/** Gives the pointer time to cross from a tab to its tooltip */
+const CLOSE_DELAY_MS = 150;
 
 interface Props {
   synergies: Player['synergies'];
@@ -59,13 +67,24 @@ function SynergyTooltip({ category }: { category: Category }) {
         </div>
         <div className="synergy-tooltip__pokemon">
           {pokemonPerSynergy[category].map((name) => (
-            <span
-              key={name}
-              className="synergy-tooltip__mini"
-              style={{
-                backgroundImage: `url(assets/pokemon/mini/${name}.png)`,
-              }}
-            />
+            <div key={name} className="synergy-pokemon">
+              <span
+                className="synergy-pokemon__mini"
+                style={{
+                  backgroundImage: `url(assets/pokemon/mini/${name}.png)`,
+                }}
+              />
+              <Panel className="synergy-pokemon__tooltip bw-text">
+                {pokemonData[name].displayName}
+                <span className="synergy-pokemon__cost">
+                  {pokemonData[name].tier}
+                  <img
+                    src={`assets/fx/pokeball-${pokemonData[name].tier}.png`}
+                    alt=""
+                  />
+                </span>
+              </Panel>
+            </div>
           ))}
         </div>
       </Panel>
@@ -76,8 +95,21 @@ function SynergyTooltip({ category }: { category: Category }) {
 export const SynergyList = observer(function SynergyList({
   synergies: all,
 }: Props) {
+  const closeTimer = useRef<number>(undefined);
   const [hovered, setHovered] = useState<Category>();
   const synergies = all.slice(0, MAX_SHOWN);
+
+  const open = (category: Category) => {
+    window.clearTimeout(closeTimer.current);
+    setHovered(category);
+  };
+  const close = () => {
+    closeTimer.current = window.setTimeout(
+      () => setHovered(undefined),
+      CLOSE_DELAY_MS
+    );
+  };
+  useEffect(() => () => window.clearTimeout(closeTimer.current), []);
 
   if (synergies.length === 0) {
     return null;
@@ -88,19 +120,21 @@ export const SynergyList = observer(function SynergyList({
       {synergies.map(({ category, count, tier }) => (
         <div
           key={category}
-          className={`synergy-tab synergy-tab--tier-${tier}`}
-          onMouseEnter={() => setHovered(category)}
-          onMouseLeave={() => setHovered(undefined)}
+          className="synergy-list__item"
+          onMouseEnter={() => open(category)}
+          onMouseLeave={close}
         >
-          <span className="synergy-tab__frame" />
-          <span className="synergy-tab__count">
-            {count}/{getNextThreshold(synergyData[category], count)}
-          </span>
-          <img
-            className="synergy-tab__badge"
-            src={`assets/fx/types/${category}.png`}
-            alt={synergyData[category].displayName}
-          />
+          <div className={`synergy-tab synergy-tab--tier-${tier}`}>
+            <span className="synergy-tab__frame" />
+            <span className="synergy-tab__count">
+              {count}/{getNextThreshold(synergyData[category], count)}
+            </span>
+            <img
+              className="synergy-tab__badge"
+              src={`assets/fx/types/${category}.png`}
+              alt={synergyData[category].displayName}
+            />
+          </div>
           {hovered === category && <SynergyTooltip category={category} />}
         </div>
       ))}
