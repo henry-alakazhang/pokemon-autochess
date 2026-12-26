@@ -2,6 +2,7 @@ import { autorun, reaction } from 'mobx';
 import { Player, PokemonLocation, BENCH_SIZE } from '../../core/player';
 import { synergyData } from '../../core/data/game.model';
 import type { GameState } from '../../core/game-state';
+import { GameEvents } from '../../game.events';
 import type { NeutralRound } from '../../core/game-mode';
 import { flatten, getRandomInArray, isDefined, shuffle } from '../../helpers';
 import { DamageChart } from '../../objects/damage-chart.object';
@@ -348,6 +349,7 @@ export class GameScene extends Phaser.Scene {
     // slightly hacky: trigger a click event far away
     // this deselects Pokemon, closes any info cards and so on.
     this.events.emit(Phaser.Input.Events.POINTER_DOWN, { x: 0, y: 0 });
+    this.game.events.emit(GameEvents.HIDE_POKEMON_CARD);
     // hide all the prep-only stuff
     this.currentVisiblePlayer.mainboard.forEach((col) =>
       col.forEach((pokemon) => pokemon?.setVisible(false))

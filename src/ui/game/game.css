@@ -15,3 +15,8 @@
 .game-canvas canvas {
   display: block;
 }
+
+/* Opens above and to the right of the anchor, flipped by GameBoard when it would leave the canvas */
+.game-board__card {
+  position: absolute;
+}
