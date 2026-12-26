@@ -65,12 +65,14 @@ export function PokemonCard({ pokemon }: Props) {
       <div className="pokemon-card__details">
         <div className="pokemon-card__name">
           {pokemon.displayName}
-          <img
-            className="pokemon-card__tier"
-            src={`assets/fx/pokeball-${pokemon.tier}.png`}
-          />
+          <span
+            className={`pokemon-card__tier pokemon-card__tier--stage-${pokemon.stage}`}
+          >
+            {Array.from({ length: pokemon.stage }, (_, i) => (
+              <img key={i} src={`assets/fx/pokeball-${pokemon.tier}.png`} />
+            ))}
+          </span>
         </div>
-        <div className="pokemon-card__stage">{pokemon.stage}*</div>
         <img
           className="pokemon-card__sprite"
           src={`assets/pokemon/front/${getBaseTexture(pokemon.name)}.png`}
