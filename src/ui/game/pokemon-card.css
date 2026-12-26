@@ -16,8 +16,8 @@
     'pokemon . stats' 156px
     'moveTitle . stats' 28px
     'move move move' 92px
-    / 200px 2px 184px;
-  width: 390px;
+    / 206px 2px 184px;
+  width: 396px;
   border: 2px solid #181a17;
   background-color: var(--card-dark);
   background-image:
@@ -36,7 +36,9 @@
   -webkit-font-smoothing: none;
 }
 
-.pokemon-card img {
+/* Sprites and balls are pixel art. Badges and damage icons are smooth art, so they keep the default smoothing */
+.pokemon-card__sprite,
+.pokemon-card__tier {
   image-rendering: pixelated;
 }
 
@@ -47,7 +49,7 @@
     'name name stage' 28px
     'attack sprite sprite' 24px
     'types sprite sprite' 94px
-    / 76px 12fr 4fr;
+    / 100px 12fr 4fr;
   padding: 5px;
 }
 
@@ -92,11 +94,17 @@
 }
 
 .pokemon-card__types img {
-  width: 76px;
+  width: 100px;
+}
+
+.pokemon-card__tier {
+  width: 15px;
+  height: 15px;
+  margin: 0 2px;
 }
 
 .pokemon-card__icon {
-  height: 16px;
+  height: 20px;
   margin: 0 2px;
   vertical-align: -1px;
 }
@@ -124,9 +132,10 @@
   padding: 0 4px 0 6px;
 }
 
-/* FIXME: placeholder, synthetic bold smears the pixel font */
-.pokemon-card__stat-label--emphasis {
-  text-decoration: underline;
+/* FIXME: placeholder colour. The pixel font has no bold and synthetic bold smears it */
+.pokemon-card__stat-label--emphasis,
+.pokemon-card__move-details strong {
+  color: #c80038;
 }
 
 .pokemon-card__stat-value {

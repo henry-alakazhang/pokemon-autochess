@@ -66,7 +66,7 @@ export function PokemonCard({ pokemon }: Props) {
         <div className="pokemon-card__name">
           {pokemon.displayName}
           <img
-            className="pokemon-card__icon"
+            className="pokemon-card__tier"
             src={`assets/fx/pokeball-${pokemon.tier}.png`}
           />
         </div>
