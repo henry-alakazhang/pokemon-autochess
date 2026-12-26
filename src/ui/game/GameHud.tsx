@@ -4,6 +4,7 @@ import { CornerButton } from '../components/CornerButton';
 import { FightButton } from '../components/FightButton';
 import { MenuButton } from '../components/MenuButton';
 import { Panel } from '../components/Panel';
+import { Shop } from './Shop';
 import './game-hud.css';
 
 interface Props {
@@ -26,6 +27,8 @@ export const GameHud = observer(function GameHud({ state, onExit }: Props) {
           Stage {stageIndex + 1}: [{round}] / {stage.rounds}
         </span>
       </Panel>
+
+      {phase === 'prep' && state.shopOpen && <Shop state={state} />}
 
       {phase === 'prep' && (
         <>

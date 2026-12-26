@@ -51,6 +51,17 @@
   --summary-text: #525252;
   --summary-text-shadow: #a5a5a5;
 
+  /* Party screen (Pokemon list) */
+  --party-bg: #101818;
+  --party-bg-grid: #303038;
+  --party-slot-outline: #0b3d57;
+  --party-slot-edge: #98f8f8;
+  --party-slot-edge-inner: #1b6c8a;
+  --party-slot-fill: #0b5174;
+  --party-slot-sheen: #3a7aa0;
+  /* The highlighted slot */
+  --party-slot-fill-selected: #467aa6;
+
   /* "FIGHT!" button */
   --fight-fill: #403030;
   --fight-outline: #000000;

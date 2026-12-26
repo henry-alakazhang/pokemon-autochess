@@ -1,0 +1,140 @@
+/* Opens over the top of the board */
+.panel.shop {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  justify-self: center;
+  align-self: start;
+  display: grid;
+  gap: 8px;
+  margin-top: 14px;
+  padding: 10px;
+  background-color: var(--party-bg);
+  background-image:
+    linear-gradient(to bottom, var(--party-bg-grid) 0 2px, transparent 2px),
+    linear-gradient(to right, var(--party-bg-grid) 0 2px, transparent 2px);
+  background-size: 32px 32px;
+  pointer-events: auto;
+}
+
+.shop__ball {
+  width: 15px;
+  height: 15px;
+  image-rendering: pixelated;
+}
+
+.shop__offers {
+  display: flex;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.shop__footer {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 16px;
+}
+
+.shop__odds {
+  justify-self: start;
+  display: flex;
+  gap: 10px;
+  font-family: var(--font-narrow);
+  font-size: 20px;
+  line-height: 22px;
+  color: var(--text-light);
+  text-shadow:
+    2px 0 var(--text-light-shadow),
+    0 2px var(--text-light-shadow),
+    2px 2px var(--text-light-shadow);
+  -webkit-font-smoothing: none;
+}
+
+.shop__odd {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.shop__reroll {
+  width: 180px;
+}
+
+.shop__gold {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.shop-card {
+  display: grid;
+  height: 100%;
+  /* The sprite doesn't size its row or column, so it can spill over the badges, name and cost */
+  grid-template:
+    'types sprite' minmax(0, 1fr)
+    'bottom bottom' auto
+    / 76px minmax(0, 1fr);
+  padding: 4px 4px 2px 6px;
+}
+
+/* Labels sit above the sprite, which is allowed to overlap them */
+.shop-card__name,
+.shop-card__types,
+.shop-card__cost {
+  position: relative;
+  z-index: 1;
+}
+
+.shop-card__name,
+.shop-card__cost {
+  font-family: var(--font-narrow);
+  font-size: 20px;
+  line-height: 22px;
+  color: var(--text-light);
+  text-align: left;
+  white-space: nowrap;
+  text-shadow:
+    2px 0 var(--text-light-shadow),
+    0 2px var(--text-light-shadow),
+    2px 2px var(--text-light-shadow);
+  -webkit-font-smoothing: none;
+}
+
+.shop-card__name {
+  grid-area: bottom;
+  justify-self: start;
+}
+
+/* Always three badges tall, so cards with fewer badges line up with the rest */
+.shop-card__types {
+  grid-area: types;
+  align-self: center;
+  display: flex;
+  flex-direction: column;
+  height: 50px;
+}
+
+.shop-card__types img {
+  width: 76px;
+}
+
+.shop-card__cost {
+  grid-area: bottom;
+  justify-self: end;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* Starts just after the badges and runs off the right edge of the card */
+.shop-card__sprite {
+  grid-area: sprite;
+  align-self: center;
+  justify-self: start;
+  width: 96px;
+  height: 96px;
+  image-rendering: pixelated;
+}
