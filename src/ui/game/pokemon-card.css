@@ -221,7 +221,7 @@
 }
 
 .pokemon-card--narrow {
-  --card-left-col: 202px;
+  --card-left-col: 198px;
   --card-stats-col: 156px;
   --card-move-row: 78px;
 
@@ -230,19 +230,4 @@
 
 .pokemon-card--narrow .pokemon-card__move-details {
   line-height: 24px;
-}
-
-/* Narrow font, with Truth and Ideals for the Pokemon and move names */
-.pokemon-card--mixed {
-  --card-top-row: 142px;
-  --card-left-col: 226px;
-  --card-stats-col: 154px;
-}
-
-.pokemon-card--mixed .pokemon-card__stats {
-  line-height: 22px;
-}
-
-.pokemon-card--mixed :is(.pokemon-card__name, .pokemon-card__move-title) {
-  font-family: var(--font-primary);
 }

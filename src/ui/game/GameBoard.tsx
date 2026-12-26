@@ -15,8 +15,7 @@ const cardVariant =
 const [CARD_WIDTH, CARD_HEIGHT] = {
   default: [418, 280],
   text: [418, 254],
-  narrow: [364, 266],
-  mixed: [386, 252],
+  narrow: [360, 266],
 }[cardVariant ?? 'default'];
 
 interface Props {
