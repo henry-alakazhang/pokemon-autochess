@@ -242,7 +242,7 @@ export const synergyData: { [k in Category]: Synergy } = {
     description: `Each Normal-type Pokemon has a 50% chance
 to Pick Up a Pokeball at end of round.
 
- (3) - After winning rounds.
+ (3) - After losing rounds.
  (6) - After all rounds.`,
     thresholds: [3, 6],
     onRoundEnd({ scene, board, player, won, count }) {
@@ -250,7 +250,7 @@ to Pick Up a Pokeball at end of round.
       if (tier === 0) {
         return;
       }
-      if (tier === 1 && !won) {
+      if (tier === 1 && won) {
         return;
       }
 

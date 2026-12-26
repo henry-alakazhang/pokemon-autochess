@@ -149,8 +149,8 @@ describe('individual synergy effects', () => {
 
   describe('normal', () => {
     test.each([
-      { count: 3, won: true, gold: 1 },
-      { count: 3, won: false, gold: 0 },
+      { count: 3, won: true, gold: 0 },
+      { count: 3, won: false, gold: 1 },
       { count: 6, won: true, gold: 1 },
       { count: 6, won: false, gold: 1 },
     ])(
