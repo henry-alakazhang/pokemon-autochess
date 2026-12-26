@@ -5,6 +5,8 @@
 :root {
   /* Typography */
   --font-primary: 'Truth and Ideals', monospace;
+  /* Condensed partner to the primary font, for dense text */
+  --font-narrow: 'Gen3 Narrow', monospace;
 
   /* Text colours */
   --text-light: #efefef;

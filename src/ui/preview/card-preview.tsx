@@ -17,25 +17,9 @@ const names = (
 ).filter((name): name is PokemonName => name in pokemonData);
 
 createRoot(document.getElementById('root')!).render(
-  <div style={{ display: 'grid', gap: 24 }}>
-    {([undefined, 'narrow', 'text'] as const).map((variant) => (
-      <div
-        key={variant ?? 'default'}
-        style={{
-          display: 'flex',
-          gap: 24,
-          flexWrap: 'wrap',
-          alignItems: 'start',
-        }}
-      >
-        {names.map((name) => (
-          <PokemonCard
-            key={name}
-            pokemon={pokemonData[name]}
-            variant={variant}
-          />
-        ))}
-      </div>
+  <div style={{ display: 'flex', gap: 24, flexWrap: 'wrap' }}>
+    {names.map((name) => (
+      <PokemonCard key={name} pokemon={pokemonData[name]} />
     ))}
   </div>
 );

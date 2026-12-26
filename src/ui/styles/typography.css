@@ -4,6 +4,13 @@
   font-display: block;
 }
 
+/* Built by scripts/build-narrow-font.py */
+@font-face {
+  font-family: 'Gen3 Narrow';
+  src: url('../fonts/gen3-narrow.woff2') format('woff2');
+  font-display: block;
+}
+
 .bw-text {
   font-family: var(--font-primary);
   font-size: 20px;

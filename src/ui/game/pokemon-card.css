@@ -3,29 +3,27 @@
     2px 0 var(--summary-text-shadow), 0 2px var(--summary-text-shadow),
     2px 2px var(--summary-text-shadow);
   --card-tab-clip: polygon(0 0, 100% 0, calc(100% - 12px) 100%, 0 100%);
-  --card-top-row: 156px;
-  --card-move-row: 92px;
-  --card-left-col: 232px;
-  --card-stats-col: 180px;
 
   display: grid;
   grid-template:
-    'pokemon . stats' var(--card-top-row)
+    'pokemon . stats' 156px
     'moveTitle . stats' 28px
-    'move move move' var(--card-move-row)
-    / var(--card-left-col) 2px var(--card-stats-col);
+    'move move move' 78px
+    / 198px 2px 156px;
   border: 2px solid var(--summary-outline);
   background-color: var(--summary-bg);
   background-image:
     linear-gradient(to bottom, var(--summary-bg-grid) 0 2px, transparent 2px),
     linear-gradient(to right, var(--summary-bg-grid) 0 2px, transparent 2px);
   background-size: 32px 32px;
+  /* keeps grid lines off the outline and out of the gaps around the stats */
+  background-position: 20px 12px;
   color: var(--text-light);
   text-shadow:
     2px 0 var(--text-light-shadow),
     0 2px var(--text-light-shadow),
     2px 2px var(--text-light-shadow);
-  font-family: var(--font-primary);
+  font-family: var(--font-narrow);
   font-size: 20px;
   line-height: 28px;
   font-synthesis: none;
@@ -44,7 +42,7 @@
   grid-template:
     'name name' 28px
     'attack sprite' 24px
-    'types sprite' calc(var(--card-top-row) - 62px)
+    'types sprite' 94px
     / 100px 1fr;
   padding: 5px;
 }
@@ -137,7 +135,7 @@
 
 .pokemon-card__stats {
   grid-area: stats;
-  padding: 6px 6px 6px 4px;
+  padding: 6px;
   line-height: 24px;
 }
 
@@ -190,44 +188,12 @@
     ),
     linear-gradient(to right, var(--summary-panel-grid) 0 2px, transparent 2px);
   background-size: 32px 32px;
-  /* lines up with the card's grid. This box's background starts below the top rows and its border */
-  background-position: 0 calc(-30px - var(--card-top-row));
+  /* continues the card's grid. This box's background starts 186px down */
+  background-position: 20px calc(12px - 186px);
   color: var(--summary-text);
   text-shadow: var(--card-panel-text-shadow);
+  line-height: 24px;
   overflow-y: scroll;
   scrollbar-width: thin;
   scrollbar-color: var(--summary-tab) var(--summary-panel);
-}
-
-/* FIXME: test variants, pick one and remove */
-.pokemon-card--small-text {
-  --card-move-row: 66px;
-}
-
-.pokemon-card--small-text .pokemon-card__move-details {
-  font-size: 10px;
-  line-height: 14px;
-  text-shadow:
-    1px 0 var(--summary-text-shadow),
-    0 1px var(--summary-text-shadow),
-    1px 1px var(--summary-text-shadow);
-}
-
-/* Built by scripts/build-narrow-font.py */
-@font-face {
-  font-family: 'Gen3 Narrow';
-  src: url('../fonts/gen3-narrow.woff2') format('woff2');
-  font-display: block;
-}
-
-.pokemon-card--narrow {
-  --card-left-col: 198px;
-  --card-stats-col: 156px;
-  --card-move-row: 78px;
-
-  font-family: 'Gen3 Narrow', monospace;
-}
-
-.pokemon-card--narrow .pokemon-card__move-details {
-  line-height: 24px;
 }

@@ -4,19 +4,11 @@ import { GameEvents, PokemonCardRequest } from '../../game.events';
 import type { GameState } from '../../core/game-state';
 import { GameScene } from '../../scenes/game/game.scene';
 import { GameHud } from './GameHud';
-import { PokemonCard, PokemonCardVariant } from './PokemonCard';
-
-// FIXME: test switch for the card variants, e.g. ?card=both
-const cardVariant =
-  (new URLSearchParams(location.search).get('card') as PokemonCardVariant) ??
-  undefined;
+import { PokemonCard } from './PokemonCard';
 
 /** Size of the card in canvas pixels, to keep it on the canvas */
-const [CARD_WIDTH, CARD_HEIGHT] = {
-  default: [418, 280],
-  text: [418, 254],
-  narrow: [360, 266],
-}[cardVariant ?? 'default'];
+const CARD_WIDTH = 360;
+const CARD_HEIGHT = 266;
 
 interface Props {
   state?: GameState;
@@ -101,7 +93,7 @@ export function GameBoard({ state, onProgress, onExit }: Props) {
           }}
           onContextMenu={(event) => event.preventDefault()}
         >
-          <PokemonCard pokemon={card.pokemon} variant={cardVariant} />
+          <PokemonCard pokemon={card.pokemon} />
         </div>
       )}
     </div>
