@@ -54,6 +54,9 @@ function getRandomNames(amount: number): string[] {
 
 export type GamePhase = 'prep' | 'combat' | 'finished';
 
+// TODO: move the per-fight state (CombatStatus, the damage totals and their actions below)
+// into a CombatState that the combat owns, once combat logic comes out of CombatScene.
+// Then Phaser reads the timer and damage from it instead of pushing them in here.
 export interface DamageEntry {
   /** The combat unit's id */
   readonly id: string;

@@ -1,15 +1,10 @@
 .damage-chart {
-  grid-area: damage;
-  align-self: start;
   display: flex;
   flex-direction: column;
   gap: 6px;
-  max-height: 100%;
-  margin: 10px 0 0;
-  padding: 4px;
-  background: var(--dex-row);
+  margin: 0;
+  padding: 0 4px;
   list-style: none;
-  overflow: hidden;
 }
 
 .damage-chart__entry {

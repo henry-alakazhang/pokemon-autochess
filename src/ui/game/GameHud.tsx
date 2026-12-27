@@ -37,11 +37,11 @@ export const GameHud = observer(function GameHud({ state, onExit }: Props) {
         <CombatStatus state={state} />
       </Panel>
 
-      <div className="game-hud__players">
+      <aside className="game-hud__sidebar">
         <PlayerList state={state} />
         {state.mode.isPVE && <NextCombat round={state.neutralRound} />}
-      </div>
-      <DamageChart state={state} />
+        <DamageChart state={state} />
+      </aside>
       <Banner state={state} />
 
       {phase === 'prep' && state.shopOpen && <Shop state={state} />}

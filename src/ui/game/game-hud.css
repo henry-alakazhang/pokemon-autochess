@@ -16,11 +16,11 @@
     minmax(0, 100fr);
   grid-template-areas:
     'player  title  .'
-    'synergy board  players'
-    'synergy board  damage'
-    'synergy .      damage'
-    'synergy bench  damage'
-    'synergy .      damage'
+    'synergy board  .'
+    'synergy board  .'
+    'synergy .      .'
+    'synergy bench  .'
+    'synergy .      .'
     'level   action shop';
   pointer-events: none;
 }
@@ -41,12 +41,24 @@
   white-space: nowrap;
 }
 
-.game-hud__players {
-  grid-area: players;
+/* Runs down the right side, level with the synergy list. Kept clear of the bench's last slot. */
+.game-hud__sidebar {
+  grid-column: 3;
+  grid-row: 2 / 7;
+  justify-self: end;
   display: flex;
   flex-direction: column;
-  gap: 20px;
-  margin-top: 10px;
+  gap: 8px;
+  width: 164px;
+  margin-right: 2px;
+  padding: 2px;
+  border: 2px solid var(--summary-outline);
+  background-color: var(--summary-bg);
+  background-image:
+    linear-gradient(to bottom, var(--summary-bg-grid) 0 2px, transparent 2px),
+    linear-gradient(to right, var(--summary-bg-grid) 0 2px, transparent 2px);
+  background-size: 16px 16px;
+  overflow: hidden;
 }
 
 .game-hud__action {

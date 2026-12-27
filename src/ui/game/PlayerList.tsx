@@ -18,6 +18,14 @@ export const PlayerList = observer(function PlayerList({ state }: Props) {
         const dead = player.hp <= 0;
         const out = dead && player !== state.humanPlayer;
         const viewed = player === state.viewedPlayer;
+        let icon = '';
+        if (dead) {
+          icon = '❌';
+        } else if (player.takingTurn) {
+          icon = '🗘';
+        } else if (viewed) {
+          icon = '👁️';
+        }
         return (
           <li key={player.playerName}>
             <button
@@ -33,13 +41,9 @@ export const PlayerList = observer(function PlayerList({ state }: Props) {
               disabled={state.mode.isPVE || out || state.phase === 'combat'}
               onClick={() => state.watch(player)}
             >
-              <span className="player-list__icon">
-                {player.takingTurn ? '🗘' : viewed && '👁️'}
-              </span>
-              <span className="player-list__name">
-                {player.playerName} - {player.hp}
-              </span>
-              {dead && <span className="player-list__icon">❌</span>}
+              <span className="player-list__icon">{icon}</span>
+              <span className="player-list__name">{player.playerName}</span>
+              <span className="player-list__hp">{player.hp}</span>
             </button>
           </li>
         );
