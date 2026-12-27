@@ -23,7 +23,10 @@ export const GameHud = observer(function GameHud({ state, onExit }: Props) {
         <div className="bw-text">Gold: {viewedPlayer.gold}</div>
       </Panel>
 
-      <SynergyList synergies={viewedPlayer.synergies} />
+      <SynergyList
+        key={viewedPlayer.playerName}
+        synergies={viewedPlayer.synergies}
+      />
 
       <Panel className="game-hud__round">
         <span className="bw-text">
