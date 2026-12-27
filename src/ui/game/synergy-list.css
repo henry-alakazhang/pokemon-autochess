@@ -16,6 +16,11 @@
   pointer-events: auto;
 }
 
+/* As tall as a full page, so the pager stays put on shorter ones */
+.synergy-list--paged {
+  min-height: 468px;
+}
+
 .synergy-list__item {
   position: relative;
 }
@@ -122,6 +127,38 @@
 .synergy-tab__badge {
   width: 100px;
   height: 22px;
+}
+
+.synergy-pager {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2px;
+  margin-top: auto;
+}
+
+.synergy-pager button {
+  padding: 0;
+  border: 0;
+  background-color: var(--menu-button-fill);
+  color: var(--text-light);
+  font-family: var(--font-narrow);
+  font-size: 20px;
+  line-height: 24px;
+  text-shadow:
+    2px 0 var(--text-light-shadow),
+    0 2px var(--text-light-shadow),
+    2px 2px var(--text-light-shadow);
+  -webkit-font-smoothing: none;
+  cursor: pointer;
+}
+
+.synergy-pager button:enabled:hover {
+  background-color: var(--panel-selected-fill);
+}
+
+.synergy-pager button:disabled {
+  cursor: default;
+  opacity: 0.5;
 }
 
 .synergy-tooltip {

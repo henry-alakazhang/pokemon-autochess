@@ -18,7 +18,7 @@ import type { Player } from '../../core/player';
 import { Panel } from '../components/Panel';
 import './synergy-list.css';
 
-const MAX_SHOWN = 12;
+const PAGE_SIZE = 12;
 /** Gives the pointer time to cross from a tab to its tooltip */
 const CLOSE_DELAY_MS = 150;
 
@@ -97,7 +97,11 @@ export const SynergyList = observer(function SynergyList({
 }: Props) {
   const closeTimer = useRef<number>(undefined);
   const [hovered, setHovered] = useState<Category>();
-  const synergies = all.slice(0, MAX_SHOWN);
+  const [selectedPage, setPage] = useState(0);
+  const pages = Math.ceil(all.length / PAGE_SIZE);
+  // The selected page can disappear when synergies are lost
+  const page = Math.max(0, Math.min(selectedPage, pages - 1));
+  const synergies = all.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE);
 
   const open = (category: Category) => {
     window.clearTimeout(closeTimer.current);
@@ -116,7 +120,11 @@ export const SynergyList = observer(function SynergyList({
   }
 
   return (
-    <div className="synergy-list">
+    <div
+      className={
+        pages > 1 ? 'synergy-list synergy-list--paged' : 'synergy-list'
+      }
+    >
       {synergies.map(({ category, count, tier }) => (
         <div
           key={category}
@@ -138,6 +146,26 @@ export const SynergyList = observer(function SynergyList({
           {hovered === category && <SynergyTooltip category={category} />}
         </div>
       ))}
+      {pages > 1 && (
+        <div className="synergy-pager">
+          <button
+            type="button"
+            aria-label="Previous page"
+            disabled={page === 0}
+            onClick={() => setPage(page - 1)}
+          >
+            &lt;
+          </button>
+          <button
+            type="button"
+            aria-label="Next page"
+            disabled={page === pages - 1}
+            onClick={() => setPage(page + 1)}
+          >
+            &gt;
+          </button>
+        </div>
+      )}
     </div>
   );
 });
