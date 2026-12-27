@@ -1,14 +1,27 @@
-.game-screen {
-  width: min(100%, 900px);
-}
-
+/* The HUD is laid out around the canvas. Sizes match the grid in game-hud.css. */
 .game-board {
   position: relative;
+  width: calc(170px + var(--canvas-width) + 170px);
+  height: calc(90px + var(--canvas-height) + 110px);
+}
+
+/* Where the Phaser canvas sits: the middle cell of the HUD grid */
+.game-board__stage {
+  position: absolute;
+  left: 170px;
+  top: 90px;
+  width: var(--canvas-width);
+  height: var(--canvas-height);
+}
+
+/* For things anchored to canvas positions but drawn above the HUD */
+.game-board__stage--overlay {
+  pointer-events: none;
 }
 
 .game-canvas {
-  position: relative;
-  aspect-ratio: 900 / 700;
+  position: absolute;
+  inset: 0;
   color: #000;
 }
 
@@ -19,4 +32,5 @@
 /* Opens above and to the right of the anchor, flipped by GameBoard when it would leave the canvas */
 .game-board__card {
   position: absolute;
+  pointer-events: auto;
 }

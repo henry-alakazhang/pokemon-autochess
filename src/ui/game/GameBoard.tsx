@@ -1,10 +1,25 @@
-import { useEffect, useRef, useState } from 'react';
+import { CSSProperties, useEffect, useRef, useState } from 'react';
 import { createGame } from '../../game';
 import { GameEvents, PokemonCardRequest } from '../../game.events';
 import type { GameState } from '../../core/game-state';
+import {
+  CANVAS_HEIGHT,
+  CANVAS_WIDTH,
+  GRID_X,
+  GRID_Y,
+} from '../../scenes/game/game.helpers';
 import { GameScene } from '../../scenes/game/game.scene';
+import { BoardBackdrop } from './BoardBackdrop';
 import { GameHud } from './GameHud';
 import { PokemonCard } from './PokemonCard';
+
+const CANVAS_SIZE = {
+  '--canvas-width': `${CANVAS_WIDTH}px`,
+  '--canvas-height': `${CANVAS_HEIGHT}px`,
+  // Where the mainboard's centre is, from the centre of the canvas
+  '--board-offset-x': `${GRID_X - CANVAS_WIDTH / 2}px`,
+  '--board-offset-y': `${GRID_Y - CANVAS_HEIGHT / 2}px`,
+} as CSSProperties;
 
 /** Size of the card in canvas pixels, to keep it on the canvas */
 const CARD_WIDTH = 360;
@@ -74,26 +89,31 @@ export function GameBoard({ state, onProgress, onExit }: Props) {
   }, [readyGame]);
 
   return (
-    <div className="game-board">
-      <div
-        ref={container}
-        className="game-canvas"
-        onContextMenu={(event) => event.preventDefault()}
-        // Capture so this runs before Phaser, which may open a new card for the same click
-        onPointerDownCapture={() => setCard(undefined)}
-      />
+    <div className="game-board" style={CANVAS_SIZE}>
+      <div className="game-board__stage">
+        <BoardBackdrop />
+        <div
+          ref={container}
+          className="game-canvas"
+          onContextMenu={(event) => event.preventDefault()}
+          // Capture so this runs before Phaser, which may open a new card for the same click
+          onPointerDownCapture={() => setCard(undefined)}
+        />
+      </div>
       {state && <GameHud state={state} onExit={onExit} />}
       {state && card && readyGame && (
-        <div
-          className="game-board__card"
-          style={{
-            left: `${(card.x / readyGame.scale.width) * 100}%`,
-            top: `${(card.y / readyGame.scale.height) * 100}%`,
-            transform: `translate(${card.x + CARD_WIDTH > readyGame.scale.width ? '-100%' : '0'}, ${card.y < CARD_HEIGHT ? '0' : '-100%'})`,
-          }}
-          onContextMenu={(event) => event.preventDefault()}
-        >
-          <PokemonCard pokemon={card.pokemon} />
+        <div className="game-board__stage game-board__stage--overlay">
+          <div
+            className="game-board__card"
+            style={{
+              left: `${(card.x / readyGame.scale.width) * 100}%`,
+              top: `${(card.y / readyGame.scale.height) * 100}%`,
+              transform: `translate(${card.x + CARD_WIDTH > readyGame.scale.width ? '-100%' : '0'}, ${card.y < CARD_HEIGHT ? '0' : '-100%'})`,
+            }}
+            onContextMenu={(event) => event.preventDefault()}
+          >
+            <PokemonCard pokemon={card.pokemon} />
+          </div>
         </div>
       )}
     </div>

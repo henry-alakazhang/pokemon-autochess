@@ -6,10 +6,9 @@ import type {
   Purchase,
 } from '../core/player';
 import {
-  CELL_WIDTH,
   getCoordinatesForMainboard,
-  GRID_X,
   GRID_Y,
+  LEFT_COLUMN,
 } from '../scenes/game/game.helpers';
 import {
   GameScene,
@@ -144,19 +143,22 @@ export class PlayerObject extends Phaser.GameObjects.GameObject {
       location.location === 'mainboard'
         ? getCoordinatesForMainboard(location.coords)
         : getCoordinatesForSideboardIndex(location.index);
+    const benched = location.location === 'sideboard';
     const existing = this.sprites.get(unit.id);
     if (existing) {
       if (existing.x !== position.x || existing.y !== position.y) {
         existing.setPosition(position.x, position.y);
       }
-      return existing;
+      return existing.setBenched(benched);
     }
     const sprite = new PokemonObject({
       scene: this.scene,
       ...position,
       name: unit.name,
       side: this.isHumanPlayer ? 'player' : 'enemy',
-    }).setVisible(this.visible);
+    })
+      .setBenched(benched)
+      .setVisible(this.visible);
     this.scene.add.existing(sprite);
     this.sprites.set(unit.id, sprite);
     return sprite;
@@ -287,7 +289,7 @@ export class PlayerObject extends Phaser.GameObjects.GameObject {
     const sprite = this.scene.add.existing(
       new PokemonObject({
         scene: this.scene,
-        x: GRID_X - CELL_WIDTH * 3 - 32,
+        x: LEFT_COLUMN.left + LEFT_COLUMN.width / 2,
         y: GRID_Y,
         name: 'gimmighoul',
         side: 'player',
@@ -296,7 +298,7 @@ export class PlayerObject extends Phaser.GameObjects.GameObject {
     const text = this.scene.add.existing(
       new Phaser.GameObjects.Text(
         this.scene,
-        GRID_X - CELL_WIDTH * 3 - 32,
+        LEFT_COLUMN.left + LEFT_COLUMN.width / 2,
         GRID_Y + 40,
         this.model.synergyState.steel.toString(),
         defaultStyle

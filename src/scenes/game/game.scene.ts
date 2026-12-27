@@ -15,18 +15,19 @@ import {
   CombatSceneData,
 } from './combat/combat.scene';
 import {
+  BENCH_CELL_HEIGHT,
+  BENCH_CELL_WIDTH,
   BOARD_WIDTH,
   calculateBoardStrength,
   CELL_WIDTH,
   GRID_X,
   GRID_Y,
+  LEFT_COLUMN,
+  SIDEBOARD_X,
+  SIDEBOARD_Y,
+  SPRITE_OFFSET_Y,
 } from './game.helpers';
 
-// FIXME: scale this off the canvas width
-/** X-coordinate of the center of the sideboard */
-const SIDEBOARD_X = 450;
-/** Y-coordinate of the center of the sideboard */
-const SIDEBOARD_Y = 555;
 const CELL_COUNT = BENCH_SIZE;
 
 /**
@@ -34,8 +35,8 @@ const CELL_COUNT = BENCH_SIZE;
  */
 export function getCoordinatesForSideboardIndex(i: number): Coords {
   return {
-    x: SIDEBOARD_X + CELL_WIDTH * (i - (CELL_COUNT - 1) / 2),
-    y: SIDEBOARD_Y,
+    x: SIDEBOARD_X + BENCH_CELL_WIDTH * (i - (CELL_COUNT - 1) / 2),
+    y: SIDEBOARD_Y + SPRITE_OFFSET_Y,
   };
 }
 
@@ -81,13 +82,16 @@ export function getSideboardLocationForCoordinates({
   y,
 }: Coords): PokemonLocation | undefined {
   // the distance to the top of the sideboard
-  if (y < SIDEBOARD_Y - CELL_WIDTH / 2 || y > SIDEBOARD_Y + CELL_WIDTH / 2) {
+  if (
+    y < SIDEBOARD_Y - BENCH_CELL_HEIGHT / 2 ||
+    y > SIDEBOARD_Y + BENCH_CELL_HEIGHT / 2
+  ) {
     return undefined;
   }
 
   // the distance to the left edge of the sideboard
-  const sideboardStartX = SIDEBOARD_X - (CELL_WIDTH * CELL_COUNT) / 2;
-  const index = (x - sideboardStartX) / CELL_WIDTH;
+  const sideboardStartX = SIDEBOARD_X - (BENCH_CELL_WIDTH * CELL_COUNT) / 2;
+  const index = (x - sideboardStartX) / BENCH_CELL_WIDTH;
   if (index < 0 || index >= CELL_COUNT) {
     return undefined;
   }
@@ -118,8 +122,6 @@ export class GameScene extends Phaser.Scene {
   /** A reference to the currently selected Pokemon */
   selectedPokemon?: PokemonObject;
 
-  /** The grid used to display team composition during the downtime phase */
-  prepGrid: Phaser.GameObjects.Grid;
   /** A background for highlighting the valid regions to put Pokemon in */
   prepGridHighlight: Phaser.GameObjects.Shape;
 
@@ -131,32 +133,6 @@ export class GameScene extends Phaser.Scene {
 
   create(state: GameState) {
     this.state = state;
-    this.prepGrid = this.add.grid(
-      GRID_X, // center x
-      GRID_Y, // center y
-      CELL_WIDTH * BOARD_WIDTH, // total width
-      CELL_WIDTH * BOARD_WIDTH, // total height
-      CELL_WIDTH, // cell width
-      CELL_WIDTH, // cell height
-      0, // fill: none
-      0, // fill alpha: transparent
-      0xffaa00, // lines: yellow
-      1 // line alpha: solid
-    );
-
-    this.add.grid(
-      SIDEBOARD_X, // center x
-      SIDEBOARD_Y, // center y
-      CELL_WIDTH * CELL_COUNT, // total width
-      CELL_WIDTH, // total height
-      CELL_WIDTH, // cell width
-      CELL_WIDTH, // cell height
-      0, // fill: none
-      0, // fill alpha: transparent
-      0xffaa00, // lines: yellow
-      1 // line alpha: solid
-    );
-
     this.prepGridHighlight = this.add
       .rectangle(
         GRID_X,
@@ -187,7 +163,7 @@ export class GameScene extends Phaser.Scene {
     });
     this.humanPlayer = this.playerViews.get(state.humanPlayer)!;
     this.boardLimitText = this.add
-      .text(GRID_X, GRID_Y + 70, '', {
+      .text(GRID_X, GRID_Y + CELL_WIDTH, '', {
         ...titleStyle,
         fontSize: '72px',
         // dark dark grey
@@ -236,11 +212,12 @@ export class GameScene extends Phaser.Scene {
     this.input.on(Phaser.Input.Events.POINTER_DOWN, this.movePokemonListener);
 
     this.sellArea = this.add
+      // TODO: placeholder spot. It covers the left column until that has real contents.
       .rectangle(
-        760, // centre x
-        450, // centre y
-        150, // width
-        250, // height
+        LEFT_COLUMN.left + LEFT_COLUMN.width / 2,
+        LEFT_COLUMN.top + LEFT_COLUMN.height / 2,
+        LEFT_COLUMN.width,
+        LEFT_COLUMN.height,
         0xff0000, // color: red
         0.2 // alpha: mostly transparent
       )
@@ -301,7 +278,6 @@ export class GameScene extends Phaser.Scene {
       col.forEach((pokemon) => pokemon?.setVisible(false))
     );
     this.boardLimitText.setVisible(false);
-    this.prepGrid.setVisible(false);
     // TODO: allow interacting with sideboard/shop during combat
     this.input.enabled = false;
 
@@ -433,7 +409,6 @@ export class GameScene extends Phaser.Scene {
     this.currentVisiblePlayer.mainboard.forEach((col) =>
       col.forEach((pokemon) => pokemon?.setVisible(true))
     );
-    this.prepGrid.setVisible(true);
     this.boardLimitText.setVisible(
       this.currentVisiblePlayer === this.humanPlayer
     );

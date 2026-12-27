@@ -4,7 +4,10 @@ import {
   optimiseAOE,
 } from '../../../scenes/game/combat/combat.helpers';
 import { CombatScene } from '../../../scenes/game/combat/combat.scene';
-import { getCoordinatesForMainboard } from '../../../scenes/game/game.helpers';
+import {
+  CELL_WIDTH,
+  getCoordinatesForMainboard,
+} from '../../../scenes/game/game.helpers';
 import { Move, MoveConfig } from '../move.model';
 import * as Tweens from '../../tweens';
 
@@ -83,7 +86,11 @@ export const razorWind = {
     });
     // animation: small spinny whirlwind effect below the poekmon
     const base = scene.add
-      .sprite(gfxTarget.x + 35, gfxTarget.y + 35, 'razor-wind-base')
+      .sprite(
+        gfxTarget.x + CELL_WIDTH / 2,
+        gfxTarget.y + CELL_WIDTH / 2,
+        'razor-wind-base'
+      )
       .setDepth(-1)
       .play('razor-wind-base');
     // turn is over after casting
@@ -94,7 +101,11 @@ export const razorWind = {
       callback: () => {
         base.destroy();
         const wind = scene.add
-          .sprite(gfxTarget.x + 35, gfxTarget.y + 35, 'razor-wind-wind')
+          .sprite(
+            gfxTarget.x + CELL_WIDTH / 2,
+            gfxTarget.y + CELL_WIDTH / 2,
+            'razor-wind-wind'
+          )
           .setScale(0.5, 0.5)
           .play('razor-wind-wind');
         scene.add.tween({

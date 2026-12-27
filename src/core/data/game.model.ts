@@ -16,6 +16,7 @@ import {
 import { CombatScene } from '../../scenes/game/combat/combat.scene';
 import {
   BOARD_WIDTH,
+  CELL_WIDTH,
   getCoordinatesForMainboard,
 } from '../../scenes/game/game.helpers';
 import { GameScene } from '../../scenes/game/game.scene';
@@ -560,7 +561,7 @@ Poison stacks deal 1% of the target's HP at the end of each of their turns.
         .filter(
           (pokemon) =>
             pokemon !== user &&
-            Math.round(getGridDistance(pokemon, user) / 70) <= range
+            Math.round(getGridDistance(pokemon, user) / CELL_WIDTH) <= range
         )
         .forEach((pokemon) => {
           const cog = scene.add

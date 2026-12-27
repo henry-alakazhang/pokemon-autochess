@@ -16,9 +16,11 @@
   background: #884400;
 }
 
+/* Centred on the mainboard, which isn't in the middle of the canvas */
 .game-banner {
-  grid-area: board;
+  grid-area: canvas;
   place-self: center;
+  transform: translate(var(--board-offset-x), var(--board-offset-y));
   background: #000000;
   white-space: nowrap;
 }
