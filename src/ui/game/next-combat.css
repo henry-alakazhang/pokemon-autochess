@@ -1,0 +1,32 @@
+.next-combat {
+  padding-left: 4px;
+}
+
+.next-combat__name {
+  font-family: var(--font-narrow);
+  font-size: 20px;
+  line-height: 28px;
+  color: var(--text-light);
+  text-shadow:
+    2px 0 var(--text-light-shadow),
+    0 2px var(--text-light-shadow),
+    2px 2px var(--text-light-shadow);
+  -webkit-font-smoothing: none;
+}
+
+.next-combat__team {
+  display: grid;
+  grid-template-columns: repeat(3, 48px);
+  gap: 2px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* The sheet has two 64px frames side by side. Show the middle of the first one. */
+.next-combat__mini {
+  width: 48px;
+  height: 48px;
+  background-position: -8px -8px;
+  image-rendering: pixelated;
+}

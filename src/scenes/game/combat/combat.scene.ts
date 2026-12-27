@@ -1,8 +1,8 @@
 import { Scene } from 'phaser';
 import { synergyData } from '../../../core/data/game.model';
 import { PokemonName } from '../../../core/data/pokemon.model';
+import type { GameState } from '../../../core/game-state';
 import { flatten, generateId, isDefined } from '../../../helpers';
-import { DamageChart } from '../../../objects/damage-chart.object';
 import { FloatingText } from '../../../objects/floating-text.object';
 import { PlayerObject } from '../../../objects/player.object';
 import {
@@ -13,7 +13,6 @@ import {
   Projectile,
   ProjectileConfig,
 } from '../../../objects/projectile.object';
-import { defaultStyle, titleStyle } from '../../../objects/text.helpers';
 import {
   BOARD_WIDTH,
   CELL_WIDTH,
@@ -47,6 +46,8 @@ export type CombatBoard = Array<Array<PokemonObject | undefined>>;
 export interface CombatSceneData {
   readonly player: PlayerObject;
   readonly enemy: PlayerObject;
+  /** Receives the fight's timer, result and damage numbers for the HUD */
+  readonly state?: GameState;
   /**
    * Whether to automatically start Pokemon turns.
    * Only really used to disable this in tests.
@@ -69,15 +70,14 @@ export class CombatScene extends Scene {
 
   board: CombatBoard;
   private grid: Phaser.GameObjects.Grid;
-  private title: Phaser.GameObjects.Text;
-  private timerText: Phaser.GameObjects.Text;
+  private state?: GameState;
+  private secondsLeft: number;
   private projectiles: { [k: string]: Projectile } = {};
 
   private damageGraph: {
     player: { dealt: { [k: string]: number }; taken: { [k: string]: number } };
     enemy: { dealt: { [k: string]: number }; taken: { [k: string]: number } };
   };
-  private damageChart: DamageChart;
 
   private timer: number;
 
@@ -98,12 +98,9 @@ export class CombatScene extends Scene {
     this.anims.globalTimeScale = 1;
     this.physics.world.timeScale = 1;
     this.timer = 60_000;
-    this.timerText = this.add
-      .text(550, 35, '60', titleStyle)
-      .setOrigin(0, 0)
-      .setFontSize(30)
-      .setPadding(4)
-      .setBackgroundColor('slategrey');
+    this.secondsLeft = 60;
+    this.state = data.state;
+    this.state?.startFight(data.enemy.model.playerName);
 
     this.board = Array(BOARD_WIDTH)
       .fill(undefined)
@@ -124,16 +121,6 @@ export class CombatScene extends Scene {
       1 // line alpha: solid
     );
 
-    this.title = this.add
-      .text(
-        this.game.canvas.width / 2,
-        50,
-        `VS ${data.enemy.model.playerName}`,
-        defaultStyle
-      )
-      .setFontSize(17)
-      .setOrigin(0.5, 0);
-
     this.players = {
       player: data.player,
       enemy: data.enemy,
@@ -143,9 +130,6 @@ export class CombatScene extends Scene {
       player: { dealt: {}, taken: {} },
       enemy: { dealt: {}, taken: {} },
     };
-    this.damageChart = this.add.existing(
-      new DamageChart(this, 690, 340, this.damageGraph.player.dealt)
-    );
 
     this.players.player.mainboard.forEach((col, x) =>
       col.forEach(
@@ -248,10 +232,14 @@ export class CombatScene extends Scene {
     Object.values(this.projectiles).forEach((x) => x?.update(time, delta));
 
     this.timer -= delta;
-    this.timerText.setText(`${Math.round(this.timer / 1000)}`);
+    const secondsLeft = Math.round(this.timer / 1000);
+    if (secondsLeft !== this.secondsLeft) {
+      this.secondsLeft = secondsLeft;
+      this.state?.setFightTime(secondsLeft);
+    }
 
     if (this.timer <= 10_000 && this.time.timeScale === 1) {
-      this.timerText.setBackgroundColor('#840');
+      this.state?.speedUpFight();
       this.time.timeScale = 2;
       this.tweens.timeScale = 2;
       this.anims.globalTimeScale = 2;
@@ -260,14 +248,7 @@ export class CombatScene extends Scene {
     }
 
     if (this.timer <= 0) {
-      this.add
-        .text(GRID_X, GRID_Y, `ROUND OVER: DRAW!`, {
-          ...defaultStyle,
-          backgroundColor: '#000',
-          fontSize: '40px',
-        })
-        .setDepth(200)
-        .setOrigin(0.5, 0.5);
+      this.state?.endFight('draw');
       this.scene.pause();
       this.events.emit(CombatScene.Events.COMBAT_END, {
         winner: undefined,
@@ -312,14 +293,7 @@ export class CombatScene extends Scene {
     console.log(logDamage(this.damageGraph.enemy.taken));
 
     const winner = playerAlive ? 'player' : 'enemy';
-    this.add
-      .text(GRID_X, GRID_Y, `ROUND OVER: ${winner.toUpperCase()} WINS!`, {
-        ...defaultStyle,
-        backgroundColor: '#000',
-        fontSize: '40px',
-      })
-      .setDepth(200)
-      .setOrigin(0.5, 0.5);
+    this.state?.endFight(winner);
     this.scene.pause();
     this.events.emit(CombatScene.Events.COMBAT_END, {
       winner,
@@ -891,7 +865,13 @@ export class CombatScene extends Scene {
     this.damageGraph[defender.side].taken[
       `${defender.basePokemon.name}-${defender.id}`
     ] += totalDamage;
-    this.damageChart.render();
+    if (realAttacker.side === 'player') {
+      this.state?.recordDamage(
+        realAttacker.id,
+        realAttacker.basePokemon.name,
+        totalDamage
+      );
+    }
   }
 
   /**

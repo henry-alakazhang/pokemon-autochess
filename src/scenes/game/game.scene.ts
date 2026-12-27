@@ -5,11 +5,9 @@ import type { GameState } from '../../core/game-state';
 import { GameEvents } from '../../game.events';
 import type { NeutralRound } from '../../core/game-mode';
 import { flatten, getRandomInArray, isDefined, shuffle } from '../../helpers';
-import { DamageChart } from '../../objects/damage-chart.object';
-import { NextCombatSidebar } from '../../objects/next-combat-sidebar.object';
 import { PlayerObject } from '../../objects/player.object';
 import { PokemonObject } from '../../objects/pokemon.object';
-import { defaultStyle, titleStyle } from '../../objects/text.helpers';
+import { titleStyle } from '../../objects/text.helpers';
 import { Coords } from './combat/combat.helpers';
 import {
   CombatEndEvent,
@@ -114,7 +112,6 @@ export class GameScene extends Phaser.Scene {
 
   humanPlayer: PlayerObject;
   sellArea: Phaser.GameObjects.Shape;
-  sellText: Phaser.GameObjects.Text;
   boardLimitText: Phaser.GameObjects.Text;
   movePokemonListener: (event: Phaser.Input.Pointer) => void;
 
@@ -125,11 +122,6 @@ export class GameScene extends Phaser.Scene {
   prepGrid: Phaser.GameObjects.Grid;
   /** A background for highlighting the valid regions to put Pokemon in */
   prepGridHighlight: Phaser.GameObjects.Shape;
-
-  /** The damage chart of the last combat to take place */
-  lastDamageChart: DamageChart;
-
-  private nextCombatSidebar?: NextCombatSidebar;
 
   constructor() {
     super({
@@ -187,20 +179,11 @@ export class GameScene extends Phaser.Scene {
       .setVisible(false);
 
     this.playerViews.clear();
-    state.players.forEach((player, index) => {
+    state.players.forEach((player) => {
       const view = this.add.existing(
-        new PlayerObject(
-          this,
-          player,
-          720,
-          100 + 30 * index,
-          player === state.humanPlayer
-        )
+        new PlayerObject(this, player, player === state.humanPlayer)
       );
       this.playerViews.set(player, view);
-      if (!state.mode.isPVE) {
-        view.on(PlayerObject.Events.SELECT, () => this.watchPlayer(view));
-      }
     });
     this.humanPlayer = this.playerViews.get(state.humanPlayer)!;
     this.boardLimitText = this.add
@@ -241,14 +224,6 @@ export class GameScene extends Phaser.Scene {
       stopPhase();
     });
 
-    // Create a detailed "next fight" sidebar for PVE game modes
-    // This takes the space of the sidebar with all the players in it.
-    this.nextCombatSidebar = undefined;
-    if (state.mode.isPVE) {
-      this.nextCombatSidebar = new NextCombatSidebar(this, 720, 150);
-      this.nextCombatSidebar.setNextRound(state.neutralRound);
-    }
-
     this.movePokemonListener = (event: Phaser.Input.Pointer) => {
       if (event.leftButtonDown()) {
         if (!this.selectedPokemon) {
@@ -282,12 +257,7 @@ export class GameScene extends Phaser.Scene {
   }
 
   update() {
-    this.players
-      .sort((a, b) => b.model.hp - a.model.hp)
-      .forEach((player, index) => {
-        player.update();
-        player.updatePosition(720, 100 + 30 * index);
-      });
+    this.players.forEach((player) => player.update());
 
     // show the "valid range" highlight if a Pokemon is selected
     this.prepGridHighlight.setVisible(!!this.selectedPokemon);
@@ -301,7 +271,7 @@ export class GameScene extends Phaser.Scene {
       this.players
         .filter((player) => player !== this.humanPlayer)
         .map((player) => {
-          player.setTakingTurn(true);
+          player.model.setTakingTurn(true);
           return new Promise<void>((resolve) => {
             if (window.requestIdleCallback) {
               // use idleCallback so we can render frames between
@@ -309,13 +279,13 @@ export class GameScene extends Phaser.Scene {
               // and the `takingTurn` state won't load properly
               window.requestIdleCallback(() => {
                 player.takeEnemyTurn();
-                player.setTakingTurn(false);
+                player.model.setTakingTurn(false);
                 resolve();
               });
             } else {
               // for browsers that don't support it (Safari...)
               player.takeEnemyTurn();
-              player.setTakingTurn(false);
+              player.model.setTakingTurn(false);
               resolve();
             }
           });
@@ -332,7 +302,6 @@ export class GameScene extends Phaser.Scene {
     );
     this.boardLimitText.setVisible(false);
     this.prepGrid.setVisible(false);
-    this.lastDamageChart?.destroy();
     // TODO: allow interacting with sideboard/shop during combat
     this.input.enabled = false;
 
@@ -343,16 +312,14 @@ export class GameScene extends Phaser.Scene {
       this.scene.launch(CombatScene.KEY, {
         player: this.humanPlayer,
         enemy: opponent,
+        state: this.state,
       });
       this.scene
         .get(CombatScene.KEY)
         .events.once(
           CombatScene.Events.COMBAT_END,
-          ({ winner, damageGraph }: CombatEndEvent) => {
+          ({ winner }: CombatEndEvent) => {
             this.handleCombatResult(this.humanPlayer, winner === 'player');
-            this.lastDamageChart = this.add.existing(
-              new DamageChart(this, 690, 340, damageGraph.player.dealt)
-            );
             // Non-human players win 100% during neutral rounds
             this.players.forEach(
               (player) =>
@@ -408,15 +375,13 @@ export class GameScene extends Phaser.Scene {
         this.scene.launch(CombatScene.KEY, {
           player: pair1.player,
           enemy: pair2.player,
+          state: this.state,
         } as CombatSceneData);
         this.scene
           .get(CombatScene.KEY)
           .events.once(
             CombatScene.Events.COMBAT_END,
-            ({ winner, damageGraph }: CombatEndEvent) => {
-              this.lastDamageChart = this.add.existing(
-                new DamageChart(this, 690, 340, damageGraph.player.dealt)
-              );
+            ({ winner }: CombatEndEvent) => {
               this.handleCombatResult(pair1.player, winner === 'player');
               // apply state to player 2 if they're a real player
               if (pair2.isReal) {
@@ -460,9 +425,6 @@ export class GameScene extends Phaser.Scene {
       });
     });
     player.model.battleResult(won, this.state.stage);
-    if (!player.model.hp && player !== this.humanPlayer) {
-      player.nameInList.setColor('#aaaaaa').disableInteractive();
-    }
   }
 
   startDowntime() {
@@ -478,34 +440,9 @@ export class GameScene extends Phaser.Scene {
     this.input.enabled = true;
 
     if (!this.state.result) {
-      this.nextCombatSidebar?.setNextRound(this.state.neutralRound);
       return;
     }
 
-    if (this.state.result === 'loss') {
-      const lossText = this.state.mode.isPVE
-        ? 'GAME OVER'
-        : `YOU PLACED #${this.state.placement}`;
-      this.add
-        .text(GRID_X, GRID_Y, lossText, {
-          ...defaultStyle,
-          backgroundColor: '#000',
-          fontSize: '40px',
-        })
-        .setDepth(200)
-        .setOrigin(0.5, 0.5);
-      this.endGame();
-      return;
-    }
-
-    this.add
-      .text(GRID_X, GRID_Y, 'YOU WIN!!', {
-        ...defaultStyle,
-        backgroundColor: '#242',
-        fontSize: '40px',
-      })
-      .setDepth(200)
-      .setOrigin(0.5, 0.5);
     this.endGame();
   }
 
@@ -513,10 +450,6 @@ export class GameScene extends Phaser.Scene {
     // disable moving Pokemon on/off the board
     this.input.off(Phaser.Input.Events.POINTER_DOWN, this.movePokemonListener);
     // can still examine board, look at enemy boards, take screenshots etc.
-  }
-
-  watchPlayer(player: PlayerObject) {
-    this.state.watch(player.model);
   }
 
   /**
@@ -582,6 +515,6 @@ export class GameScene extends Phaser.Scene {
 
   generateNeutralPlayer(round: NeutralRound): PlayerObject {
     const player = this.state.generateNeutralPlayer(round);
-    return new PlayerObject(this, player, -100, -100);
+    return new PlayerObject(this, player);
   }
 }

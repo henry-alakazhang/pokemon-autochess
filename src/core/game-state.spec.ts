@@ -1,6 +1,7 @@
 import { expect, test } from '@jest/globals';
 import { getHyperRollGameMode } from './game-mode';
 import { GameState } from './game-state';
+import type { Player } from './player';
 
 test('a match shares one shop pool and levels surviving players between stages', () => {
   const game = new GameState(getHyperRollGameMode());
@@ -51,6 +52,24 @@ test('placement counts the players still alive when you are knocked out', () => 
   expect(survivor.hp).toBeGreaterThan(0);
   expect(game.result).toBe('loss');
   expect(game.placement).toBe(2);
+});
+
+test('knocked-out players leave the match but stay listed, last one out first', () => {
+  const game = new GameState(getHyperRollGameMode());
+  const [, first, second, third] = game.players;
+  const knockOut = (player: Player) =>
+    player.battleResult(false, { ...game.stage, damage: () => 100 });
+
+  knockOut(first);
+  game.advanceRound();
+  expect(game.eliminated).toEqual([first]);
+  expect(game.players).not.toContain(first);
+
+  knockOut(second);
+  knockOut(third);
+  game.advanceRound();
+  expect(game.eliminated).toEqual([second, third, first]);
+  expect(game.players).toHaveLength(5);
 });
 
 test('combat can only start from the prep phase and always shows your own board', () => {
@@ -110,4 +129,53 @@ test('rerolling the shop costs gold and only works while preparing', () => {
   game.beginCombat();
   game.rerollShop();
   expect(game.humanPlayer.gold).toBe(gold - 2);
+});
+
+test('damage is totalled per Pokemon, biggest first, and kept until the next fight', () => {
+  const game = new GameState(getHyperRollGameMode());
+  expect(game.damageChart).toEqual([]);
+
+  game.beginCombat();
+  game.recordDamage('a', 'litwick', 10);
+  game.recordDamage('b', 'litwick', 25);
+  game.recordDamage('c', 'scizor-1', 0);
+  game.recordDamage('a', 'litwick', 30);
+  expect(game.damageChart).toEqual([
+    { id: 'a', name: 'litwick', amount: 40 },
+    { id: 'b', name: 'litwick', amount: 25 },
+  ]);
+
+  game.advanceRound();
+  expect(game.damageChart).toHaveLength(2);
+
+  game.beginCombat();
+  expect(game.damageChart).toEqual([]);
+});
+
+test('a fight tracks the opponent, the time left and the result until the next round', () => {
+  const game = new GameState(getHyperRollGameMode());
+  expect(game.combat).toBeUndefined();
+  game.setFightTime(30);
+  game.speedUpFight();
+  game.endFight('draw');
+  expect(game.combat).toBeUndefined();
+
+  game.beginCombat();
+  game.startFight('Blue');
+  expect(game.combat).toEqual({
+    opponentName: 'Blue',
+    secondsLeft: 60,
+    spedUp: false,
+  });
+
+  game.setFightTime(10);
+  game.speedUpFight();
+  expect(game.combat).toMatchObject({ secondsLeft: 10, spedUp: true });
+  expect(game.combat?.result).toBeUndefined();
+
+  game.endFight('enemy');
+  expect(game.combat?.result).toBe('enemy');
+
+  game.advanceRound();
+  expect(game.combat).toBeUndefined();
 });
