@@ -3,7 +3,7 @@ import type { GameState } from '../../core/game-state';
 import { Panel } from '../components/Panel';
 import './combat-hud.css';
 
-function getBannerText(state: GameState) {
+function getResultText(state: GameState) {
   if (state.result === 'win') {
     return 'YOU WIN!!';
   }
@@ -20,12 +20,12 @@ function getBannerText(state: GameState) {
   return undefined;
 }
 
-export const Banner = observer(function Banner({
+export const ResultBanner = observer(function ResultBanner({
   state,
 }: {
   state: GameState;
 }) {
-  const text = getBannerText(state);
+  const text = getResultText(state);
   if (!text) {
     return null;
   }

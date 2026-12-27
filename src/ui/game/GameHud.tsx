@@ -6,8 +6,8 @@ import { MenuButton } from '../components/MenuButton';
 import { Panel } from '../components/Panel';
 import { NextCombat } from './NextCombat';
 import { PlayerList } from './PlayerList';
+import { ResultBanner } from './ResultBanner';
 import { DamageChart } from './DamageChart';
-import { Banner } from './Banner';
 import { CombatStatus } from './CombatStatus';
 import { Shop } from './Shop';
 import { SynergyList } from './SynergyList';
@@ -45,7 +45,7 @@ export const GameHud = observer(function GameHud({ state, onExit }: Props) {
         {state.mode.isPVE && <NextCombat round={state.neutralRound} />}
         <DamageChart state={state} />
       </aside>
-      <Banner state={state} />
+      <ResultBanner state={state} />
 
       {phase === 'prep' && state.shopOpen && <Shop state={state} />}
 
