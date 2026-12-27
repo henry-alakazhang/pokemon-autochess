@@ -1,6 +1,6 @@
 import { Game } from 'phaser';
 import { CombatScene } from './scenes/game/combat/combat.scene';
-import { CANVAS_HEIGHT, CANVAS_WIDTH } from './scenes/game/game.helpers';
+import { CANVAS_HEIGHT, CANVAS_WIDTH } from './scenes/game/board-layout';
 import { GameScene } from './scenes/game/game.scene';
 import { LoadingScene } from './scenes/loading.scene';
 

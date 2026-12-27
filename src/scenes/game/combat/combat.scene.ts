@@ -13,7 +13,8 @@ import {
   Projectile,
   ProjectileConfig,
 } from '../../../objects/projectile.object';
-import { BOARD_WIDTH, getCoordinatesForMainboard } from '../game.helpers';
+import { BOARD_WIDTH } from '../../../core/board-size';
+import { getCoordinatesForMainboard } from '../board-layout';
 import {
   calculateDamage,
   Coords,

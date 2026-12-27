@@ -2,7 +2,7 @@ import {
   getOppositeSide,
   inBounds,
 } from '../../../scenes/game/combat/combat.helpers';
-import { getCoordinatesForMainboard } from '../../../scenes/game/game.helpers';
+import { getCoordinatesForMainboard } from '../../../scenes/game/board-layout';
 import { Move, MoveConfig } from '../move.model';
 
 const defenseStat = 'specDefense' as const;

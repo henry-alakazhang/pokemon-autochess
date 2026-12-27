@@ -9,7 +9,7 @@ import {
   getCoordinatesForMainboard,
   GRID_Y,
   LEFT_COLUMN,
-} from '../scenes/game/game.helpers';
+} from '../scenes/game/board-layout';
 import {
   GameScene,
   getCoordinatesForSideboardIndex,

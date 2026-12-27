@@ -1,5 +1,5 @@
 import type { CSSProperties } from 'react';
-import { BENCH_SIZE, BOARD_WIDTH } from '../../core/player';
+import { BENCH_SIZE, BOARD_WIDTH } from '../../core/board-size';
 import {
   BENCH_CELL_HEIGHT,
   BENCH_CELL_WIDTH,
@@ -9,11 +9,9 @@ import {
   LEFT_COLUMN,
   SIDEBOARD_X,
   SIDEBOARD_Y,
-} from '../../scenes/game/game.helpers';
+} from '../../scenes/game/board-layout';
 import './board-backdrop.css';
 
-// TODO: pick one frame and delete the other from the CSS
-const FRAME: 'bw' | 'hgss' = 'hgss';
 // The Poke Center box wallpaper, made square and dimmed, with the opponent's half turned red
 const ARENA_WALLPAPER = 'arena';
 const BENCH_WALLPAPER = 'forest';
@@ -42,7 +40,7 @@ function box(
 /** Everything drawn behind the Phaser canvas: the boxes the Pokemon stand in */
 export function BoardBackdrop() {
   return (
-    <div className={`board-backdrop board-backdrop--${FRAME}`}>
+    <div className="board-backdrop">
       {/* TODO: augments, items and bonus slots go here */}
       <div className="board-backdrop__left" style={LEFT_COLUMN}>
         <div className="board-backdrop__placeholder" />

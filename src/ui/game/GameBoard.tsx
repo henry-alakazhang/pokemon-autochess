@@ -7,7 +7,7 @@ import {
   CANVAS_WIDTH,
   GRID_X,
   GRID_Y,
-} from '../../scenes/game/game.helpers';
+} from '../../scenes/game/board-layout';
 import { GameScene } from '../../scenes/game/game.scene';
 import { BoardBackdrop } from './BoardBackdrop';
 import { GameHud } from './GameHud';

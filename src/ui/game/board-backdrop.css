@@ -3,9 +3,20 @@
   inset: 0;
 }
 
-/* A PC box. The wallpaper fills the cells and the frame sits outside them. */
+/*
+ * An HGSS PC box: a cream frame between two grey outlines, lit from the top left.
+ * The wallpaper fills the cells and the frame sits outside them.
+ */
 .board-box {
   position: absolute;
+  border-radius: 6px;
+  box-shadow:
+    inset 6px 6px 0 var(--box-edge-light),
+    inset -6px -6px 0 var(--box-edge-shade),
+    0 0 0 2px var(--box-outline),
+    0 0 0 6px var(--box-frame),
+    2px 2px 0 6px var(--box-frame-shade),
+    0 0 0 8px var(--box-outline-dark);
   image-rendering: pixelated;
 }
 
@@ -14,34 +25,12 @@
   content: '';
   position: absolute;
   inset: 0;
+  border-radius: 6px;
   background-image:
     linear-gradient(to right, var(--box-cell-line) 0 2px, transparent 2px),
     linear-gradient(to bottom, var(--box-cell-line) 0 2px, transparent 2px);
   background-size: var(--cell-width) var(--cell-height);
   background-position: -1px -1px;
-}
-
-/* BW: a thin dark outline, with the wallpaper shaded along its edge */
-.board-backdrop--bw .board-box {
-  box-shadow:
-    inset 0 0 0 2px var(--box-edge-shade),
-    0 0 0 2px var(--box-bw-outline);
-}
-
-/* HGSS: a cream frame between two grey outlines, lit from the top left */
-.board-backdrop--hgss .board-box {
-  border-radius: 6px;
-  box-shadow:
-    inset 6px 6px 0 var(--box-edge-light),
-    inset -6px -6px 0 var(--box-edge-shade),
-    0 0 0 2px var(--box-hgss-outline),
-    0 0 0 6px var(--box-hgss-frame),
-    2px 2px 0 6px var(--box-hgss-frame-shade),
-    0 0 0 8px var(--box-hgss-outline-dark);
-}
-
-.board-backdrop--hgss .board-box::after {
-  border-radius: 6px;
 }
 
 .board-backdrop__left {
@@ -53,5 +42,5 @@
 
 .board-backdrop__placeholder {
   flex: 1;
-  border: 2px dashed var(--box-hgss-outline);
+  border: 2px dashed var(--box-outline);
 }

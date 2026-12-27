@@ -15,10 +15,10 @@ import {
 } from '../../scenes/game/combat/combat.helpers';
 import { CombatScene } from '../../scenes/game/combat/combat.scene';
 import {
-  BOARD_WIDTH,
   CELL_WIDTH,
   getCoordinatesForMainboard,
-} from '../../scenes/game/game.helpers';
+} from '../../scenes/game/board-layout';
+import { BOARD_WIDTH } from '../board-size';
 import { GameScene } from '../../scenes/game/game.scene';
 import type { Player } from '../player';
 import { NEGATIVE_STATUS, Status } from './status.model';

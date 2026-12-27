@@ -31,7 +31,7 @@
   white-space: nowrap;
 }
 
-/* Runs down the right side, level with the synergy list. Kept clear of the bench's last slot. */
+/* Runs down the right side, level with the synergy list */
 .game-hud__sidebar {
   grid-column: 3;
   grid-row: 2;

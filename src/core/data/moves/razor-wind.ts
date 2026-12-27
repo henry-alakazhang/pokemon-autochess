@@ -7,7 +7,7 @@ import { CombatScene } from '../../../scenes/game/combat/combat.scene';
 import {
   CELL_WIDTH,
   getCoordinatesForMainboard,
-} from '../../../scenes/game/game.helpers';
+} from '../../../scenes/game/board-layout';
 import { Move, MoveConfig } from '../move.model';
 import * as Tweens from '../../tweens';
 

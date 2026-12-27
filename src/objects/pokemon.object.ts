@@ -1,4 +1,4 @@
-import { CELL_WIDTH } from '../scenes/game/game.helpers';
+import { CELL_WIDTH } from '../scenes/game/board-layout';
 import { Effect } from '../core/data/game.model';
 import { Pokemon, pokemonData, PokemonName } from '../core/data/pokemon.model';
 import {

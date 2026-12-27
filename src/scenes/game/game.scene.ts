@@ -1,5 +1,6 @@
 import { autorun, reaction } from 'mobx';
-import { Player, PokemonLocation, BENCH_SIZE } from '../../core/player';
+import { BENCH_SIZE, BOARD_WIDTH } from '../../core/board-size';
+import { Player, PokemonLocation } from '../../core/player';
 import { synergyData } from '../../core/data/game.model';
 import type { GameState } from '../../core/game-state';
 import { GameEvents } from '../../game.events';
@@ -17,8 +18,6 @@ import {
 import {
   BENCH_CELL_HEIGHT,
   BENCH_CELL_WIDTH,
-  BOARD_WIDTH,
-  calculateBoardStrength,
   CELL_WIDTH,
   GRID_X,
   GRID_Y,
@@ -26,7 +25,8 @@ import {
   SIDEBOARD_X,
   SIDEBOARD_Y,
   SPRITE_OFFSET_Y,
-} from './game.helpers';
+} from './board-layout';
+import { calculateBoardStrength } from './game.helpers';
 
 const CELL_COUNT = BENCH_SIZE;
 
@@ -115,7 +115,7 @@ export class GameScene extends Phaser.Scene {
   }
 
   humanPlayer: PlayerObject;
-  sellArea: Phaser.GameObjects.Shape;
+  sellArea: Phaser.GameObjects.Rectangle;
   boardLimitText: Phaser.GameObjects.Text;
   movePokemonListener: (event: Phaser.Input.Pointer) => void;
 
@@ -222,15 +222,6 @@ export class GameScene extends Phaser.Scene {
         0.2 // alpha: mostly transparent
       )
       .setVisible(false);
-
-    this.sellArea
-      .setInteractive()
-      .on(Phaser.Input.Events.POINTER_DOWN, (event: Phaser.Input.Pointer) => {
-        if (event.leftButtonDown() && this.selectedPokemon) {
-          this.humanPlayer.sellPokemon(this.selectedPokemon);
-          this.selectedPokemon = undefined;
-        }
-      });
   }
 
   update() {
@@ -444,7 +435,8 @@ export class GameScene extends Phaser.Scene {
   }
 
   /**
-   * Moves the currently selected Pokemon to the location determined by the `Pointer` event.
+   * Moves the currently selected Pokemon to the location determined by the `Pointer` event,
+   * or sells it if that's in the sell area.
    * If no valid location is specified, the Pokemon is deselected.
    */
   movePokemon(clickCoords: Coords) {
@@ -456,6 +448,12 @@ export class GameScene extends Phaser.Scene {
     // deselect Pokemon even if we don't move it
     selectedPokemon.toggleOutline();
     this.selectedPokemon = undefined;
+
+    // Checked by position, as other objects can be drawn on top of the sell area
+    if (this.sellArea.getBounds().contains(clickCoords.x, clickCoords.y)) {
+      this.humanPlayer.sellPokemon(selectedPokemon);
+      return;
+    }
 
     const newLocation =
       getMainboardLocationForCoordinates(clickCoords) ||

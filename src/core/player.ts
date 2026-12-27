@@ -263,5 +263,3 @@ export class Player {
     this.gold += stage.gold(this, won, Math.abs(this.streak));
   }
 }
-
-export { BENCH_SIZE, BOARD_WIDTH };
