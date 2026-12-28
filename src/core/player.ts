@@ -1,4 +1,4 @@
-import { BENCH_SIZE, BOARD_WIDTH } from './board-size';
+import { BENCH_SIZE, BOARD_WIDTH, MAX_BONUS_SLOTS } from './board-size';
 import { computed, makeAutoObservable } from 'mobx';
 import type { GameMode, Stage } from './game-mode';
 import type { ShopPool } from './shop-pool';
@@ -39,6 +39,8 @@ export class Player {
     Array<OwnedPokemon | undefined>(BOARD_WIDTH).fill(undefined)
   );
   sideboard = Array<OwnedPokemon | undefined>(BENCH_SIZE).fill(undefined);
+  /** How many bonus slots are unlocked. TODO: nothing unlocks them yet, and they can't hold Pokemon. */
+  bonusSlots = 0;
   currentShop = Array<PokemonName | undefined>(5).fill(undefined);
   /** Set while the AI is working out this player's turn */
   takingTurn = false;
@@ -66,6 +68,10 @@ export class Player {
 
   setLevel(level: number) {
     this.level = Math.max(0, Math.min(level, this.mode.levels.length - 1));
+  }
+
+  unlockBonusSlot() {
+    this.bonusSlots = Math.min(this.bonusSlots + 1, MAX_BONUS_SLOTS);
   }
 
   setTakingTurn(takingTurn: boolean) {

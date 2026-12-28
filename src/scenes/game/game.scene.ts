@@ -16,12 +16,10 @@ import {
   CombatSceneData,
 } from './combat/combat.scene';
 import {
-  BENCH_CELL_HEIGHT,
-  BENCH_CELL_WIDTH,
   CELL_WIDTH,
   GRID_X,
   GRID_Y,
-  LEFT_COLUMN,
+  LEFT_GAP,
   SIDEBOARD_X,
   SIDEBOARD_Y,
   SPRITE_OFFSET_Y,
@@ -35,7 +33,7 @@ const CELL_COUNT = BENCH_SIZE;
  */
 export function getCoordinatesForSideboardIndex(i: number): Coords {
   return {
-    x: SIDEBOARD_X + BENCH_CELL_WIDTH * (i - (CELL_COUNT - 1) / 2),
+    x: SIDEBOARD_X + CELL_WIDTH * (i - (CELL_COUNT - 1) / 2),
     y: SIDEBOARD_Y + SPRITE_OFFSET_Y,
   };
 }
@@ -82,16 +80,13 @@ export function getSideboardLocationForCoordinates({
   y,
 }: Coords): PokemonLocation | undefined {
   // the distance to the top of the sideboard
-  if (
-    y < SIDEBOARD_Y - BENCH_CELL_HEIGHT / 2 ||
-    y > SIDEBOARD_Y + BENCH_CELL_HEIGHT / 2
-  ) {
+  if (y < SIDEBOARD_Y - CELL_WIDTH / 2 || y > SIDEBOARD_Y + CELL_WIDTH / 2) {
     return undefined;
   }
 
   // the distance to the left edge of the sideboard
-  const sideboardStartX = SIDEBOARD_X - (BENCH_CELL_WIDTH * CELL_COUNT) / 2;
-  const index = (x - sideboardStartX) / BENCH_CELL_WIDTH;
+  const sideboardStartX = SIDEBOARD_X - (CELL_WIDTH * CELL_COUNT) / 2;
+  const index = (x - sideboardStartX) / CELL_WIDTH;
   if (index < 0 || index >= CELL_COUNT) {
     return undefined;
   }
@@ -212,12 +207,12 @@ export class GameScene extends Phaser.Scene {
     this.input.on(Phaser.Input.Events.POINTER_DOWN, this.movePokemonListener);
 
     this.sellArea = this.add
-      // TODO: placeholder spot. It covers the left column until that has real contents.
+      // TODO: move selling to the shop. This covers the bonus slots.
       .rectangle(
-        LEFT_COLUMN.left + LEFT_COLUMN.width / 2,
-        LEFT_COLUMN.top + LEFT_COLUMN.height / 2,
-        LEFT_COLUMN.width,
-        LEFT_COLUMN.height,
+        LEFT_GAP.left + LEFT_GAP.width / 2,
+        LEFT_GAP.top + LEFT_GAP.height / 2,
+        LEFT_GAP.width,
+        LEFT_GAP.height,
         0xff0000, // color: red
         0.2 // alpha: mostly transparent
       )

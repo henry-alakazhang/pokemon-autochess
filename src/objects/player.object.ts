@@ -8,7 +8,7 @@ import type {
 import {
   getCoordinatesForMainboard,
   GRID_Y,
-  LEFT_COLUMN,
+  LEFT_GAP,
 } from '../scenes/game/board-layout';
 import {
   GameScene,
@@ -143,22 +143,19 @@ export class PlayerObject extends Phaser.GameObjects.GameObject {
       location.location === 'mainboard'
         ? getCoordinatesForMainboard(location.coords)
         : getCoordinatesForSideboardIndex(location.index);
-    const benched = location.location === 'sideboard';
     const existing = this.sprites.get(unit.id);
     if (existing) {
       if (existing.x !== position.x || existing.y !== position.y) {
         existing.setPosition(position.x, position.y);
       }
-      return existing.setBenched(benched);
+      return existing;
     }
     const sprite = new PokemonObject({
       scene: this.scene,
       ...position,
       name: unit.name,
       side: this.isHumanPlayer ? 'player' : 'enemy',
-    })
-      .setBenched(benched)
-      .setVisible(this.visible);
+    }).setVisible(this.visible);
     this.scene.add.existing(sprite);
     this.sprites.set(unit.id, sprite);
     return sprite;
@@ -285,12 +282,12 @@ export class PlayerObject extends Phaser.GameObjects.GameObject {
       return;
     }
 
-    // Render a Gimmighoul just to the left of the grid.
+    // Render a Gimmighoul to the left of the grid, above the bonus slots.
     const sprite = this.scene.add.existing(
       new PokemonObject({
         scene: this.scene,
-        x: LEFT_COLUMN.left + LEFT_COLUMN.width / 2,
-        y: GRID_Y,
+        x: LEFT_GAP.left + LEFT_GAP.width / 2,
+        y: GRID_Y - 12,
         name: 'gimmighoul',
         side: 'player',
       })
@@ -298,8 +295,8 @@ export class PlayerObject extends Phaser.GameObjects.GameObject {
     const text = this.scene.add.existing(
       new Phaser.GameObjects.Text(
         this.scene,
-        LEFT_COLUMN.left + LEFT_COLUMN.width / 2,
-        GRID_Y + 40,
+        LEFT_GAP.left + LEFT_GAP.width / 2,
+        GRID_Y + 26,
         this.model.synergyState.steel.toString(),
         defaultStyle
       ).setOrigin(0.5, 0.5)

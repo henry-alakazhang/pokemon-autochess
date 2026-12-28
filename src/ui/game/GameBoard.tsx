@@ -91,7 +91,7 @@ export function GameBoard({ state, onProgress, onExit }: Props) {
   return (
     <div className="game-board" style={CANVAS_SIZE}>
       <div className="game-board__stage">
-        <BoardBackdrop />
+        <BoardBackdrop state={state} />
         <div
           ref={container}
           className="game-canvas"

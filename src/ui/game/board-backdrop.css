@@ -29,18 +29,24 @@
   background-image:
     linear-gradient(to right, var(--box-cell-line) 0 2px, transparent 2px),
     linear-gradient(to bottom, var(--box-cell-line) 0 2px, transparent 2px);
-  background-size: var(--cell-width) var(--cell-height);
+  background-size: var(--cell-width) var(--cell-width);
   background-position: -1px -1px;
 }
 
-.board-backdrop__left {
-  position: absolute;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
+.board-box--bonus {
+  transition: transform 0.4s ease-out;
+}
+
+.board-box--bonus::after {
+  content: none;
+}
+
+/* Slid in behind the mainboard, with just the frame's edge showing */
+.board-box--closed {
+  transform: translateX(56px);
 }
 
 .board-backdrop__placeholder {
-  flex: 1;
+  position: absolute;
   border: 2px dashed var(--box-outline);
 }

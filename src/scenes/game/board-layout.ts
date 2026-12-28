@@ -1,46 +1,65 @@
-import { BENCH_SIZE, BOARD_WIDTH } from '../../core/board-size';
+import {
+  BENCH_SIZE,
+  BOARD_WIDTH,
+  MAX_BONUS_SLOTS,
+} from '../../core/board-size';
 import type { Coords } from './combat/combat.helpers';
 
 /*
  * Canvas layout, in canvas pixels:
  *
- *   left column | mainboard
- *   left column | sideboard
+ *   gap | mainboard | gap
+ *   sideboard (full width)
  *
- * The left column is kept free for augments, items and bonus slots.
- * The sideboard's 8 slots are as wide as the mainboard's 6 columns.
+ * The gaps beside the mainboard are one cell wide: bonus slots on the left, items on the right.
  */
 export const CELL_WIDTH = 64;
-export const BENCH_CELL_WIDTH = (CELL_WIDTH * BOARD_WIDTH) / BENCH_SIZE;
-export const BENCH_CELL_HEIGHT = CELL_WIDTH - 8;
 
+/** Thickness of a box's frame, which is drawn outside its cells */
+const FRAME = 8;
 const MARGIN = 14;
 /** Extra room above the mainboard, for sprites and bars that stick out of the top row */
 const TOP_MARGIN = 20;
 const BOX_GAP = 26;
 const GRID_SIZE = CELL_WIDTH * BOARD_WIDTH;
-export const LEFT_COLUMN = {
-  left: MARGIN,
-  top: TOP_MARGIN,
-  width: 120,
-  height: GRID_SIZE + BOX_GAP + BENCH_CELL_HEIGHT,
-};
-const GRID_LEFT = LEFT_COLUMN.left + LEFT_COLUMN.width + 16;
+const SIDEBOARD_WIDTH = CELL_WIDTH * BENCH_SIZE;
+const GRID_LEFT = MARGIN + (SIDEBOARD_WIDTH - GRID_SIZE) / 2;
 /** X-coordinate of the center of the grid */
 export const GRID_X = GRID_LEFT + GRID_SIZE / 2;
 /** Y-coordinate of the center of the grid */
 export const GRID_Y = TOP_MARGIN + GRID_SIZE / 2;
 /** X-coordinate of the center of the sideboard */
-export const SIDEBOARD_X = GRID_X;
+export const SIDEBOARD_X = MARGIN + SIDEBOARD_WIDTH / 2;
 /** Y-coordinate of the center of the sideboard */
-export const SIDEBOARD_Y =
-  TOP_MARGIN + GRID_SIZE + BOX_GAP + BENCH_CELL_HEIGHT / 2;
-export const CANVAS_WIDTH = GRID_LEFT + GRID_SIZE + MARGIN;
-export const CANVAS_HEIGHT = SIDEBOARD_Y + BENCH_CELL_HEIGHT / 2 + MARGIN;
+export const SIDEBOARD_Y = TOP_MARGIN + GRID_SIZE + BOX_GAP + CELL_WIDTH / 2;
+export const CANVAS_WIDTH = MARGIN + SIDEBOARD_WIDTH + MARGIN;
+export const CANVAS_HEIGHT = SIDEBOARD_Y + CELL_WIDTH / 2 + MARGIN;
+
+/** What shows of the left gap, as the mainboard's frame covers its inner edge */
+export const LEFT_GAP = {
+  left: MARGIN,
+  top: TOP_MARGIN,
+  width: GRID_LEFT - FRAME - MARGIN,
+  height: GRID_SIZE,
+};
+
+/** Bonus slots, from the bottom up. Neighbours share the frame between them. */
+export const BONUS_SLOTS = Array.from({ length: MAX_BONUS_SLOTS }, (_, i) => ({
+  x: MARGIN + CELL_WIDTH / 2,
+  y: TOP_MARGIN + GRID_SIZE - CELL_WIDTH / 2 - i * (CELL_WIDTH + FRAME),
+}));
+
+const ITEM_TRAY_HEIGHT = 168;
+export const ITEM_TRAY = {
+  left: GRID_LEFT + GRID_SIZE + FRAME,
+  top: TOP_MARGIN + GRID_SIZE - ITEM_TRAY_HEIGHT,
+  width: LEFT_GAP.width,
+  height: ITEM_TRAY_HEIGHT,
+};
 
 /**
  * Pokemon stand near the bottom of their sprite frame, so sprites are drawn a little above
- * the middle of their cell. On the sideboard this also puts the frame's bottom on the slot's.
+ * the middle of their cell.
  */
 export const SPRITE_OFFSET_Y = -4;
 

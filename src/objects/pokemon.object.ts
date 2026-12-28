@@ -103,7 +103,6 @@ export class PokemonObject extends Phaser.Physics.Arcade.Sprite {
 
   /** HP and PP bars above the Pokemon */
   bars: Phaser.GameObjects.Graphics;
-  private benched = false;
   colorMatrix: Phaser.Display.ColorMatrix;
   blindIcon: Phaser.GameObjects.Image;
   sleepIcon: Phaser.GameObjects.Sprite;
@@ -308,18 +307,8 @@ export class PokemonObject extends Phaser.Physics.Arcade.Sprite {
     return this;
   }
 
-  /** On the sideboard there are no bars, as the slots are narrower than them */
-  setBenched(benched: boolean) {
-    if (benched === this.benched) {
-      return this;
-    }
-    this.benched = benched;
-    this.bars.setVisible(!benched && this.visible);
-    return this;
-  }
-
   setVisible(visible: boolean) {
-    this.bars.setVisible(visible && !this.benched);
+    this.bars.setVisible(visible);
     this.outlineSprite.setVisible(visible && this.isOutlined);
     return super.setVisible(visible);
   }
