@@ -50,6 +50,13 @@
   --edge-dark: var(--octagon-bag-edge-dark);
 }
 
+.corner-button--run {
+  --tone: var(--octagon-run);
+  --tone-shade: var(--octagon-run-shade);
+  --edge: var(--octagon-run-edge);
+  --edge-dark: var(--octagon-run-edge-dark);
+}
+
 /* Multiple layers with different colours slightly inset from each other */
 .corner-button::before,
 .corner-button::after {

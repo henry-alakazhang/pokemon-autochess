@@ -140,10 +140,14 @@
   --octagon-bag-shade: #f8b028;
   --octagon-pokemon: #70f850;
   --octagon-pokemon-shade: #50c828;
+  --octagon-run: #a0d8f8;
+  --octagon-run-shade: #28b8f0;
 
   /* 2 lines for the edge */
   --octagon-bag-edge: #d8c498;
   --octagon-bag-edge-dark: #322400;
   --octagon-pokemon-edge: #98c080;
   --octagon-pokemon-edge-dark: #082a00;
+  --octagon-run-edge: #80b4d8;
+  --octagon-run-edge-dark: #002038;
 }

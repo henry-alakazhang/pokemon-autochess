@@ -70,6 +70,7 @@ export const GameHud = observer(function GameHud({ state, onExit }: Props) {
         </CornerButton>
         <Shop state={state} />
         <CornerButton
+          tone="run"
           aria-label="Reroll"
           disabled={phase !== 'prep'}
           onClick={() => state.rerollShop()}

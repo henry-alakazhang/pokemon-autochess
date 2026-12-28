@@ -4,7 +4,7 @@ import './CornerButton.css';
 interface Props
   extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'className'> {
   /** Text colours, matching the BW button in that spot */
-  tone?: 'bag' | 'pokemon';
+  tone?: 'bag' | 'pokemon' | 'run';
   /** Which corner of its container the button sits in. The cut edge faces inwards. */
   corner?: 'bottom-left' | 'bottom-right';
 }
