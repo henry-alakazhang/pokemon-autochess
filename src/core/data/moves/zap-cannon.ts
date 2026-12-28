@@ -6,7 +6,7 @@ import {
   optimiseAOE,
 } from '../../../scenes/game/combat/combat.helpers';
 import { CombatBoard } from '../../../scenes/game/combat/combat.scene';
-import { getCoordinatesForMainboard } from '../../../scenes/game/game.helpers';
+import { getCoordinatesForMainboard } from '../../../scenes/game/board-layout';
 import { animations } from '../../animations';
 import { Move, MoveConfig } from '../move.model';
 

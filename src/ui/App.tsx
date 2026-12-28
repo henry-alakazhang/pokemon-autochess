@@ -18,7 +18,7 @@ export function App() {
           onStart={(mode) => setGame(new GameState(mode))}
         />
       )}
-      <main hidden={!game} className="game-screen">
+      <main hidden={!game}>
         <GameBoard state={game} onProgress={setProgress} onExit={exit} />
       </main>
       <footer className="description">

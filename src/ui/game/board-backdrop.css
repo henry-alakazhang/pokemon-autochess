@@ -1,0 +1,51 @@
+.board-backdrop {
+  position: absolute;
+  inset: 0;
+}
+
+/**
+ * Box border/shadow inpired by HGSS PC boxes
+ */
+.board-box {
+  position: absolute;
+  border-radius: 6px;
+  box-shadow:
+    inset 6px 6px 0 var(--box-edge-light),
+    inset -6px -6px 0 var(--box-edge-shade),
+    0 0 0 2px var(--box-outline),
+    -1px -1px 0 5px var(--box-frame),
+    0 0 0 6px var(--box-frame-shade),
+    0 0 0 8px var(--box-outline-dark);
+  image-rendering: pixelated;
+}
+
+/* TODO: placeholder cell lines. Decide how slots are marked. */
+.board-box::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 6px;
+  background-image:
+    linear-gradient(to right, var(--box-cell-line) 0 2px, transparent 2px),
+    linear-gradient(to bottom, var(--box-cell-line) 0 2px, transparent 2px);
+  background-size: var(--cell-width) var(--cell-width);
+  background-position: -1px -1px;
+}
+
+.board-box--bonus {
+  transition: transform 0.4s ease-out;
+}
+
+.board-box--bonus::after {
+  content: none;
+}
+
+/* Hidden behind mainboard */
+.board-box--closed {
+  transform: translateX(56px);
+}
+
+.board-backdrop__placeholder {
+  position: absolute;
+  border: 2px dashed var(--box-outline);
+}

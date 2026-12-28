@@ -6,11 +6,10 @@ import type {
   Purchase,
 } from '../core/player';
 import {
-  CELL_WIDTH,
   getCoordinatesForMainboard,
-  GRID_X,
   GRID_Y,
-} from '../scenes/game/game.helpers';
+  LEFT_GAP,
+} from '../scenes/game/board-layout';
 import {
   GameScene,
   getCoordinatesForSideboardIndex,
@@ -283,12 +282,12 @@ export class PlayerObject extends Phaser.GameObjects.GameObject {
       return;
     }
 
-    // Render a Gimmighoul just to the left of the grid.
+    // Render a Gimmighoul to the left of the grid, above the bonus slots.
     const sprite = this.scene.add.existing(
       new PokemonObject({
         scene: this.scene,
-        x: GRID_X - CELL_WIDTH * 3 - 32,
-        y: GRID_Y,
+        x: LEFT_GAP.left + LEFT_GAP.width / 2,
+        y: GRID_Y - 12,
         name: 'gimmighoul',
         side: 'player',
       })
@@ -296,8 +295,8 @@ export class PlayerObject extends Phaser.GameObjects.GameObject {
     const text = this.scene.add.existing(
       new Phaser.GameObjects.Text(
         this.scene,
-        GRID_X - CELL_WIDTH * 3 - 32,
-        GRID_Y + 40,
+        LEFT_GAP.left + LEFT_GAP.width / 2,
+        GRID_Y + 26,
         this.model.synergyState.steel.toString(),
         defaultStyle
       ).setOrigin(0.5, 0.5)

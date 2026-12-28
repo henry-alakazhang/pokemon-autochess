@@ -2,7 +2,8 @@ import { Category, getSynergyTier, synergyData } from './data/game.model';
 import { getPokemonStrength } from './data/pokemon.helpers';
 import { Pokemon, pokemonData, PokemonName } from './data/pokemon.model';
 import { flatten, getRandomInArray, isDefined } from '../helpers';
-import { Player, OwnedPokemon, BOARD_WIDTH } from './player';
+import { BOARD_WIDTH } from './board-size';
+import { Player, OwnedPokemon } from './player';
 import { runInAction } from 'mobx';
 
 export interface AIStrategy {

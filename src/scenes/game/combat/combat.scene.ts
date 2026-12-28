@@ -13,13 +13,8 @@ import {
   Projectile,
   ProjectileConfig,
 } from '../../../objects/projectile.object';
-import {
-  BOARD_WIDTH,
-  CELL_WIDTH,
-  getCoordinatesForMainboard,
-  GRID_X,
-  GRID_Y,
-} from '../game.helpers';
+import { BOARD_WIDTH } from '../../../core/board-size';
+import { getCoordinatesForMainboard } from '../board-layout';
 import {
   calculateDamage,
   Coords,
@@ -69,7 +64,6 @@ export class CombatScene extends Scene {
   };
 
   board: CombatBoard;
-  private grid: Phaser.GameObjects.Grid;
   private state?: GameState;
   private secondsLeft: number;
   private projectiles: { [k: string]: Projectile } = {};
@@ -107,19 +101,6 @@ export class CombatScene extends Scene {
       // fill + map rather than `fill` an array because
       // `fill` will only initialise one array and fill with shallow copies
       .map(() => Array(BOARD_WIDTH).fill(undefined));
-
-    this.grid = this.add.grid(
-      GRID_X, // center x
-      GRID_Y, // center y
-      CELL_WIDTH * BOARD_WIDTH, // total width
-      CELL_WIDTH * BOARD_WIDTH, // total height
-      CELL_WIDTH, // cell width
-      CELL_WIDTH, // cell height
-      0, // fill: none
-      0, // fill alpha: transparent
-      0xffaa00, // lines: yellow
-      1 // line alpha: solid
-    );
 
     this.players = {
       player: data.player,

@@ -1,3 +1,4 @@
+import { CELL_WIDTH } from '../scenes/game/board-layout';
 import { Effect } from '../core/data/game.model';
 import { Pokemon, pokemonData, PokemonName } from '../core/data/pokemon.model';
 import {
@@ -357,7 +358,9 @@ export class PokemonObject extends Phaser.Physics.Arcade.Sprite {
   redrawBars() {
     this.bars.clear();
 
-    const left = -this.width / 2;
+    // Narrower than a cell, so neighbours' bars don't touch
+    const barWidth = Math.min(this.width, CELL_WIDTH - 8);
+    const left = -barWidth / 2;
     const top = -this.height / 2;
 
     // The stat bars section is 10px tall
@@ -369,7 +372,7 @@ export class PokemonObject extends Phaser.Physics.Arcade.Sprite {
 
     // Bar background: black
     this.bars.fillStyle(0x000000, 1);
-    this.bars.fillRect(left, top, this.width, 10);
+    this.bars.fillRect(left, top, barWidth, 10);
 
     // hp bar, inset by 1 pixel
     const hpBarColor =
@@ -380,23 +383,23 @@ export class PokemonObject extends Phaser.Physics.Arcade.Sprite {
     this.bars.fillRect(
       left + 1,
       top + 1,
-      (this.width - 2) * (this.currentHP / this.maxHP),
+      (barWidth - 2) * (this.currentHP / this.maxHP),
       5
     );
     // and on top, a slightly transparent shield bar
     if (this.shieldHP > 0) {
-      const shieldBarWidth = (this.width - 2) * (this.shieldHP / this.maxHP);
+      const shieldBarWidth = (barWidth - 2) * (this.shieldHP / this.maxHP);
       this.bars.fillStyle(0xffffff, 0.75);
       this.bars.fillRect(left + 1, top + 1, shieldBarWidth, 5);
     }
 
     // add little pips in the HP bar every 250 HP
     this.bars.lineStyle(1, 0x000000, 1);
-    const width = Math.round((250 / this.maxHP) * (this.width - 2));
+    const width = Math.round((250 / this.maxHP) * (barWidth - 2));
     // if we accidentally end up with a negative HP or a 0 width for each bar,
     // this loop to add increment bars will crash. just skip in that case.
     if (width > 0) {
-      for (let x = width; x < this.width - 2; x += width) {
+      for (let x = width; x < barWidth - 2; x += width) {
         // full height bars for 1000 increments
         const y = (x / width) % 4 === 0 ? 6 : 4;
         this.bars.strokeLineShape(
@@ -414,7 +417,7 @@ export class PokemonObject extends Phaser.Physics.Arcade.Sprite {
       left + 1,
       top + 7, // offset by 6 to put below the HP bar
       this.maxPP
-        ? Math.max(0, this.width * (this.currentPP / this.maxPP) - 2) // use current PP if available
+        ? Math.max(0, barWidth * (this.currentPP / this.maxPP) - 2) // use current PP if available
         : 0, // empty if no PP
       2
     );

@@ -1,5 +1,6 @@
 import { autorun, reaction } from 'mobx';
-import { Player, PokemonLocation, BENCH_SIZE } from '../../core/player';
+import { BENCH_SIZE, BOARD_WIDTH } from '../../core/board-size';
+import { Player, PokemonLocation } from '../../core/player';
 import { synergyData } from '../../core/data/game.model';
 import type { GameState } from '../../core/game-state';
 import { GameEvents } from '../../game.events';
@@ -15,18 +16,16 @@ import {
   CombatSceneData,
 } from './combat/combat.scene';
 import {
-  BOARD_WIDTH,
-  calculateBoardStrength,
   CELL_WIDTH,
   GRID_X,
   GRID_Y,
-} from './game.helpers';
+  LEFT_GAP,
+  SIDEBOARD_X,
+  SIDEBOARD_Y,
+  SPRITE_OFFSET_Y,
+} from './board-layout';
+import { calculateBoardStrength } from './game.helpers';
 
-// FIXME: scale this off the canvas width
-/** X-coordinate of the center of the sideboard */
-const SIDEBOARD_X = 450;
-/** Y-coordinate of the center of the sideboard */
-const SIDEBOARD_Y = 555;
 const CELL_COUNT = BENCH_SIZE;
 
 /**
@@ -35,7 +34,7 @@ const CELL_COUNT = BENCH_SIZE;
 export function getCoordinatesForSideboardIndex(i: number): Coords {
   return {
     x: SIDEBOARD_X + CELL_WIDTH * (i - (CELL_COUNT - 1) / 2),
-    y: SIDEBOARD_Y,
+    y: SIDEBOARD_Y + SPRITE_OFFSET_Y,
   };
 }
 
@@ -111,15 +110,13 @@ export class GameScene extends Phaser.Scene {
   }
 
   humanPlayer: PlayerObject;
-  sellArea: Phaser.GameObjects.Shape;
+  sellArea: Phaser.GameObjects.Rectangle;
   boardLimitText: Phaser.GameObjects.Text;
   movePokemonListener: (event: Phaser.Input.Pointer) => void;
 
   /** A reference to the currently selected Pokemon */
   selectedPokemon?: PokemonObject;
 
-  /** The grid used to display team composition during the downtime phase */
-  prepGrid: Phaser.GameObjects.Grid;
   /** A background for highlighting the valid regions to put Pokemon in */
   prepGridHighlight: Phaser.GameObjects.Shape;
 
@@ -131,32 +128,6 @@ export class GameScene extends Phaser.Scene {
 
   create(state: GameState) {
     this.state = state;
-    this.prepGrid = this.add.grid(
-      GRID_X, // center x
-      GRID_Y, // center y
-      CELL_WIDTH * BOARD_WIDTH, // total width
-      CELL_WIDTH * BOARD_WIDTH, // total height
-      CELL_WIDTH, // cell width
-      CELL_WIDTH, // cell height
-      0, // fill: none
-      0, // fill alpha: transparent
-      0xffaa00, // lines: yellow
-      1 // line alpha: solid
-    );
-
-    this.add.grid(
-      SIDEBOARD_X, // center x
-      SIDEBOARD_Y, // center y
-      CELL_WIDTH * CELL_COUNT, // total width
-      CELL_WIDTH, // total height
-      CELL_WIDTH, // cell width
-      CELL_WIDTH, // cell height
-      0, // fill: none
-      0, // fill alpha: transparent
-      0xffaa00, // lines: yellow
-      1 // line alpha: solid
-    );
-
     this.prepGridHighlight = this.add
       .rectangle(
         GRID_X,
@@ -187,7 +158,7 @@ export class GameScene extends Phaser.Scene {
     });
     this.humanPlayer = this.playerViews.get(state.humanPlayer)!;
     this.boardLimitText = this.add
-      .text(GRID_X, GRID_Y + 70, '', {
+      .text(GRID_X, GRID_Y + CELL_WIDTH, '', {
         ...titleStyle,
         fontSize: '72px',
         // dark dark grey
@@ -236,24 +207,16 @@ export class GameScene extends Phaser.Scene {
     this.input.on(Phaser.Input.Events.POINTER_DOWN, this.movePokemonListener);
 
     this.sellArea = this.add
+      // TODO: move selling to the shop. This covers the bonus slots.
       .rectangle(
-        760, // centre x
-        450, // centre y
-        150, // width
-        250, // height
+        LEFT_GAP.left + LEFT_GAP.width / 2,
+        LEFT_GAP.top + LEFT_GAP.height / 2,
+        LEFT_GAP.width,
+        LEFT_GAP.height,
         0xff0000, // color: red
         0.2 // alpha: mostly transparent
       )
       .setVisible(false);
-
-    this.sellArea
-      .setInteractive()
-      .on(Phaser.Input.Events.POINTER_DOWN, (event: Phaser.Input.Pointer) => {
-        if (event.leftButtonDown() && this.selectedPokemon) {
-          this.humanPlayer.sellPokemon(this.selectedPokemon);
-          this.selectedPokemon = undefined;
-        }
-      });
   }
 
   update() {
@@ -301,7 +264,6 @@ export class GameScene extends Phaser.Scene {
       col.forEach((pokemon) => pokemon?.setVisible(false))
     );
     this.boardLimitText.setVisible(false);
-    this.prepGrid.setVisible(false);
     // TODO: allow interacting with sideboard/shop during combat
     this.input.enabled = false;
 
@@ -433,7 +395,6 @@ export class GameScene extends Phaser.Scene {
     this.currentVisiblePlayer.mainboard.forEach((col) =>
       col.forEach((pokemon) => pokemon?.setVisible(true))
     );
-    this.prepGrid.setVisible(true);
     this.boardLimitText.setVisible(
       this.currentVisiblePlayer === this.humanPlayer
     );
@@ -469,7 +430,8 @@ export class GameScene extends Phaser.Scene {
   }
 
   /**
-   * Moves the currently selected Pokemon to the location determined by the `Pointer` event.
+   * Moves the currently selected Pokemon to the location determined by the `Pointer` event,
+   * or sells it if that's in the sell area.
    * If no valid location is specified, the Pokemon is deselected.
    */
   movePokemon(clickCoords: Coords) {
@@ -481,6 +443,12 @@ export class GameScene extends Phaser.Scene {
     // deselect Pokemon even if we don't move it
     selectedPokemon.toggleOutline();
     this.selectedPokemon = undefined;
+
+    // Checked by position, as other objects can be drawn on top of the sell area
+    if (this.sellArea.getBounds().contains(clickCoords.x, clickCoords.y)) {
+      this.humanPlayer.sellPokemon(selectedPokemon);
+      return;
+    }
 
     const newLocation =
       getMainboardLocationForCoordinates(clickCoords) ||

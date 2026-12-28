@@ -1,26 +1,16 @@
 /*
- * Static overlay over the Phaser board.
+ * Static overlay around the Phaser board
  */
 .game-hud {
   position: absolute;
   inset: 0;
   display: grid;
-  grid-template-columns: minmax(0, 170fr) minmax(0, 560fr) minmax(0, 170fr);
-  grid-template-rows:
-    minmax(0, 90fr)
-    minmax(0, 240fr)
-    minmax(0, 180fr)
-    minmax(0, 10fr)
-    minmax(0, 70fr)
-    minmax(0, 10fr)
-    minmax(0, 100fr);
+  grid-template-columns: 170px var(--canvas-width) 170px;
+  grid-template-rows: 90px var(--canvas-height) 10px 100px;
   grid-template-areas:
     'player  title  .'
-    'synergy board  .'
-    'synergy board  .'
-    'synergy .      .'
-    'synergy bench  .'
-    'synergy .      .'
+    'synergy canvas .'
+    '.       .      .'
     'level   action shop';
   pointer-events: none;
 }
@@ -41,10 +31,10 @@
   white-space: nowrap;
 }
 
-/* Runs down the right side, level with the synergy list. Kept clear of the bench's last slot. */
+/* Runs down the right side, level with the synergy list */
 .game-hud__sidebar {
   grid-column: 3;
-  grid-row: 2 / 7;
+  grid-row: 2;
   justify-self: end;
   display: flex;
   flex-direction: column;

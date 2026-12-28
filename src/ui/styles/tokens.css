@@ -75,6 +75,15 @@
   --synergy-gold-light: #fff4a3;
   --synergy-gold-dark: #d0a200;
 
+  /* PC box outlines from HGSS */
+  --box-outline: #707080;
+  --box-outline-dark: #505050;
+  --box-frame: #f8f0d8;
+  --box-frame-shade: #d0c8b8;
+  --box-edge-light: rgb(255 255 255 / 40%);
+  --box-edge-shade: rgb(0 0 0 / 15%);
+  --box-cell-line: rgb(0 0 0 / 20%);
+
   /* Pokedex list rows */
   --dex-row: #181818;
   --dex-row-selected: #315a10;

@@ -1,11 +1,10 @@
+import { BENCH_SIZE, BOARD_WIDTH } from './board-size';
 import { computed, makeAutoObservable } from 'mobx';
 import type { GameMode, Stage } from './game-mode';
 import type { ShopPool } from './shop-pool';
 import { type Category, getSynergyTier, synergyData } from './data/game.model';
 import type { PokemonName } from './data/pokemon.model';
 
-export const BOARD_WIDTH = 6;
-export const BENCH_SIZE = 8;
 export const REROLL_COST = 2;
 
 export interface OwnedPokemon {
