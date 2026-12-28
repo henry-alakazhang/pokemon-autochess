@@ -10,9 +10,18 @@ import {
 import { GameScene } from '../../scenes/game/game.scene';
 import { BoardBackdrop } from './BoardBackdrop';
 import { GameHud } from './GameHud';
+import { HudBackdrop } from './HudBackdrop';
 import { PokemonCard } from './PokemonCard';
 
-const CANVAS_SIZE = {
+const HEADER_HEIGHT = 32;
+const SHOP_HEIGHT = 126;
+const WIDTH = 1000;
+const HEIGHT = HEADER_HEIGHT + CANVAS_HEIGHT + SHOP_HEIGHT;
+
+const SIZES = {
+  width: WIDTH,
+  height: HEIGHT,
+  '--header-height': `${HEADER_HEIGHT}px`,
   '--canvas-width': `${CANVAS_WIDTH}px`,
   '--canvas-height': `${CANVAS_HEIGHT}px`,
   // How far the mainboard's centre is below the centre of the canvas
@@ -87,7 +96,12 @@ export function GameBoard({ state, onProgress, onExit }: Props) {
   }, [readyGame]);
 
   return (
-    <div className="game-board" style={CANVAS_SIZE}>
+    <div className="game-board" style={SIZES}>
+      <HudBackdrop
+        width={WIDTH}
+        height={HEIGHT}
+        centreY={HEADER_HEIGHT + GRID_Y}
+      />
       <div className="game-board__stage">
         <BoardBackdrop />
         <div

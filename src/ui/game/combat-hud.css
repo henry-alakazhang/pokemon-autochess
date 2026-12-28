@@ -1,18 +1,22 @@
-.combat-status__opponent {
+/* In the gap beside the mainboard's top right corner */
+.combat-timer {
+  grid-area: canvas;
+  align-self: start;
+  justify-self: end;
+  width: 54px;
+  margin: 12px 14px 0 0;
+  border: solid var(--strip-line);
+  border-width: 2px 0;
+  background: var(--strip-fill);
+  font-family: var(--font-primary);
+  font-size: 20px;
+  line-height: 28px;
   text-align: center;
+  color: var(--text-light);
+  -webkit-font-smoothing: none;
 }
 
-/* Sits beside the round panel so the panel stays centred */
-.combat-status__timer {
-  position: absolute;
-  top: -2px;
-  left: 100%;
-  margin-left: 8px;
-  min-width: 56px;
-  text-align: center;
-}
-
-.combat-status__timer--sped-up {
+.combat-timer--sped-up {
   background: #884400;
 }
 

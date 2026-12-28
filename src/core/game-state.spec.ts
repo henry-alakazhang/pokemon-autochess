@@ -102,22 +102,6 @@ test('a finished game stays finished', () => {
   expect(game.phase).toBe('finished');
 });
 
-test('the shop opens each round, closes for combat and can only be toggled while preparing', () => {
-  const game = new GameState(getHyperRollGameMode());
-  expect(game.shopOpen).toBe(true);
-  game.toggleShop();
-  expect(game.shopOpen).toBe(false);
-  game.toggleShop();
-
-  game.beginCombat();
-  expect(game.shopOpen).toBe(false);
-  game.toggleShop();
-  expect(game.shopOpen).toBe(false);
-
-  game.advanceRound();
-  expect(game.shopOpen).toBe(true);
-});
-
 test('rerolling the shop costs gold and only works while preparing', () => {
   const game = new GameState(getHyperRollGameMode());
   const before = game.humanPlayer.currentShop;

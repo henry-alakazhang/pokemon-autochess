@@ -1,0 +1,43 @@
+.hud-backdrop {
+  position: absolute;
+  inset: 0;
+  background: var(--backdrop-dark);
+  shape-rendering: crispEdges;
+}
+
+.hud-backdrop__band {
+  fill: var(--backdrop-light);
+}
+
+.hud-backdrop pattern path {
+  fill: var(--backdrop-grid);
+}
+
+.hud-backdrop__slice {
+  stroke: var(--strip-line);
+  stroke-width: 3px;
+  fill: none;
+}
+
+.hud-backdrop__top {
+  fill: var(--ball-red);
+}
+
+.hud-backdrop__top-shade {
+  fill: var(--ball-red-shade);
+}
+
+.hud-backdrop__bottom {
+  fill: var(--ball-slate);
+}
+
+.hud-backdrop__ring,
+.hud-backdrop__button {
+  fill: var(--ball-band);
+  stroke: var(--ball-line);
+  stroke-width: 2px;
+}
+
+.hud-backdrop__button {
+  fill: var(--ball-button);
+}

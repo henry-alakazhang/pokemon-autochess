@@ -40,6 +40,22 @@
   --panel-selected-bevel: #394a5a;
   --panel-selected-notch: #636b73;
 
+  /* Black strip across the stat screen */
+  --strip-fill: #181818;
+  --strip-line: #42a594;
+  /* and the grid behind it */
+  --backdrop-light: #575666;
+  --backdrop-dark: #282828;
+  --backdrop-grid: rgb(0 0 0 / 20%);
+
+  /* Poke Ball from the battle screen, dimmed */
+  --ball-red: #6e1117;
+  --ball-red-shade: #4a0a0e;
+  --ball-slate: #313a41;
+  --ball-band: #1b1f20;
+  --ball-button: #21201e;
+  --ball-line: #7c8084;
+
   /* HGSS menu buttons */
   --menu-button-fill: #424242;
   --menu-button-outline: #000000;
@@ -110,6 +126,7 @@
   --party-slot-sheen: #3a7aa0;
   /* The highlighted slot */
   --party-slot-fill-selected: #467aa6;
+  --party-slot-line: rgb(152 248 248 / 30%);
 
   /* "FIGHT!" button */
   --fight-fill: #403030;

@@ -2,14 +2,12 @@ import { observer } from 'mobx-react-lite';
 import { pokemonData, PokemonName } from '../../core/data/pokemon.model';
 import type { GameState } from '../../core/game-state';
 import { getBaseTexture, isDefined } from '../../helpers';
-import { MenuButton } from '../components/MenuButton';
-import { Panel } from '../components/Panel';
 import { PartySlot } from '../components/PartySlot';
 import './shop.css';
 
 const TIERS = [1, 2, 3, 4, 5] as const;
-const CARD_WIDTH = 170;
-const CARD_HEIGHT = 118;
+const CARD_WIDTH = 158;
+const CARD_HEIGHT = 112;
 
 interface ShopCardProps {
   name: PokemonName;
@@ -60,9 +58,26 @@ interface Props {
   state: GameState;
 }
 
+export const ShopOdds = observer(function ShopOdds({ state }: Props) {
+  const odds = state.mode.levels[state.humanPlayer.level].shopOdds;
+  return (
+    <div className="shop-odds">
+      {TIERS.map((tier) => (
+        <span key={tier} className="shop-odds__tier">
+          <img
+            className="shop__ball"
+            src={`assets/fx/pokeball-${tier}.png`}
+            alt=""
+          />
+          {odds[tier]}%
+        </span>
+      ))}
+    </div>
+  );
+});
+
 export const Shop = observer(function Shop({ state }: Props) {
   const player = state.humanPlayer;
-  const odds = state.mode.levels[player.level].shopOdds;
   const owned = new Set(
     [...player.deployed, ...player.sideboard]
       .filter(isDefined)
@@ -70,42 +85,21 @@ export const Shop = observer(function Shop({ state }: Props) {
   );
 
   return (
-    <Panel className="shop">
-      <ul className="shop__offers">
-        {player.currentShop.map((name, index) => (
-          <li key={index} style={{ width: CARD_WIDTH, height: CARD_HEIGHT }}>
-            {name && (
-              <ShopCard
-                name={name}
-                owned={owned.has(name)}
-                onBuy={() => player.buyPokemon(index)}
-              />
-            )}
-          </li>
-        ))}
-      </ul>
-
-      <div className="shop__footer">
-        <div className="shop__odds">
-          {TIERS.map((tier) => (
-            <span key={tier} className="shop__odd">
-              <img
-                className="shop__ball"
-                src={`assets/fx/pokeball-${tier}.png`}
-                alt=""
-              />
-              {odds[tier]}%
-            </span>
-          ))}
-        </div>
-        <div className="shop__reroll">
-          <MenuButton onClick={() => state.rerollShop()}>Reroll</MenuButton>
-        </div>
-        <span className="shop__gold bw-text">
-          <img className="shop__ball" src="assets/fx/pokeball-1.png" alt="" />
-          {player.gold}
-        </span>
-      </div>
-    </Panel>
+    <ul
+      className={state.phase === 'prep' ? 'shop' : 'shop shop--closed'}
+      inert={state.phase !== 'prep'}
+    >
+      {player.currentShop.map((name, index) => (
+        <li key={index} style={{ width: CARD_WIDTH, height: CARD_HEIGHT }}>
+          {name && (
+            <ShopCard
+              name={name}
+              owned={owned.has(name)}
+              onBuy={() => player.buyPokemon(index)}
+            />
+          )}
+        </li>
+      ))}
+    </ul>
   );
 });

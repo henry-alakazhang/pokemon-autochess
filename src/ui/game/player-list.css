@@ -4,6 +4,12 @@
   gap: 2px;
   margin: 0;
   padding: 0;
+  /* Keeps the backdrop's diagonal out of the gaps between rows */
+  background: linear-gradient(
+    to right,
+    var(--backdrop-dark) calc(100% - 8px),
+    transparent 0
+  );
   list-style: none;
 }
 

@@ -23,10 +23,16 @@ export function CornerButton({
       {...props}
     >
       <span className="corner-button__label">
-        <span className="corner-button__outline" aria-hidden>
-          {children}
-        </span>
-        <span className="corner-button__fill">{children}</span>
+        {typeof children === 'string' ? (
+          <>
+            <span className="corner-button__outline" aria-hidden>
+              {children}
+            </span>
+            <span className="corner-button__fill">{children}</span>
+          </>
+        ) : (
+          <span className="corner-button__content">{children}</span>
+        )}
       </span>
     </button>
   );
