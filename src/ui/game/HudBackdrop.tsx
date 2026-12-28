@@ -9,7 +9,10 @@ interface Props {
 
 const CUT = 330;
 
-/** The BW stat screen: a dark grid, with a lighter band sliced diagonally across it */
+/**
+ * Grid based off the BW Pokemon stat screen background.
+ * Heavily vibe coded.
+ */
 function Slash({ width, height }: Props) {
   const band = [
     [0, 0],
@@ -41,7 +44,10 @@ function Slash({ width, height }: Props) {
   );
 }
 
-/** The BW battle screen: a Poke Ball around the mainboard, with its band on the halfway line */
+/**
+ * Pokeball design based off the BW battle UI bottom screen
+ * Heavily vibe coded.
+ */
 function Ball({ width, height, centreY }: Props) {
   return (
     <>
@@ -77,7 +83,6 @@ function Ball({ width, height, centreY }: Props) {
 }
 
 const BACKDROPS = { slash: Slash, ball: Ball };
-/** Change this to switch between them */
 const Backdrop = BACKDROPS.slash;
 
 export function HudBackdrop(props: Props) {

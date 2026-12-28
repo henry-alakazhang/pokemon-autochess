@@ -100,7 +100,7 @@
   --box-edge-shade: rgb(0 0 0 / 15%);
   --box-cell-line: rgb(0 0 0 / 20%);
 
-  /* Pokedex list rows */
+  /* Player list (inspired by dex) */
   --dex-row: #181818;
   --dex-row-selected: #315a10;
 
@@ -116,7 +116,7 @@
   --summary-text: #525252;
   --summary-text-shadow: #a5a5a5;
 
-  /* Party screen (Pokemon list) */
+  /* Shop items (Pokemon party list)*/
   --party-bg: #101818;
   --party-bg-grid: #303038;
   --party-slot-outline: #0b3d57;
@@ -132,7 +132,7 @@
   --fight-fill: #403030;
   --fight-outline: #000000;
   --fight-text: #c80038;
-  /* BAG / RUN / POKéMON octagons */
+  /* Side buttons (from battle UI buttons) */
   --octagon-fill: #383838;
   --octagon-dot: #484848;
   --octagon-text-outline: #202020;
