@@ -16,7 +16,7 @@
   background: #884400;
 }
 
-/* Centred on the mainboard, which isn't in the middle of the canvas */
+/* Centred on the mainboard */
 .game-banner {
   grid-area: canvas;
   place-self: center;

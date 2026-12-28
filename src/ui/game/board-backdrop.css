@@ -3,9 +3,8 @@
   inset: 0;
 }
 
-/*
- * An HGSS PC box: a cream frame between two grey outlines, lit from the top left.
- * The wallpaper fills the cells and the frame sits outside them.
+/**
+ * Box border/shadow inpired by HGSS PC boxes
  */
 .board-box {
   position: absolute;
@@ -41,7 +40,7 @@
   content: none;
 }
 
-/* Slid in behind the mainboard, with just the frame's edge showing */
+/* Hidden behind mainboard */
 .board-box--closed {
   transform: translateX(56px);
 }

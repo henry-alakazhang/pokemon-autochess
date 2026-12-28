@@ -13,13 +13,10 @@ import {
 } from '../../scenes/game/board-layout';
 import './board-backdrop.css';
 
-// The Poke Center box wallpaper, made square and dimmed, with the opponent's half turned red
 const ARENA_WALLPAPER = 'arena';
 const BENCH_WALLPAPER = 'forest';
-// The arena's blue and its Poke Ball, off-centre because the mainboard covers the right edge
 const BONUS_WALLPAPER = 'bonus-slot';
 
-/** A box centred on a point of the canvas. The frame is drawn outside it. */
 function box(
   { x, y }: { x: number; y: number },
   width: number,
@@ -38,7 +35,6 @@ function box(
 
 const GRID_SIZE = BOARD_WIDTH * CELL_WIDTH;
 
-/** Everything drawn behind the Phaser canvas: the boxes the Pokemon stand in */
 export const BoardBackdrop = observer(function BoardBackdrop({
   state,
 }: {
@@ -48,7 +44,7 @@ export const BoardBackdrop = observer(function BoardBackdrop({
 
   return (
     <div className="board-backdrop">
-      {/* These come first so they tuck in behind the mainboard */}
+      {/* put these first so they automatically go behind the mainboard */}
       {BONUS_SLOTS.map((slot, i) => (
         <div
           key={i}

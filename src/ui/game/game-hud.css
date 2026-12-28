@@ -1,5 +1,5 @@
 /*
- * The HUD around the Phaser canvas, which sits in the `canvas` cell.
+ * Static overlay around the Phaser board
  */
 .game-hud {
   position: absolute;
