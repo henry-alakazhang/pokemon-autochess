@@ -14,8 +14,8 @@
     inset 6px 6px 0 var(--box-edge-light),
     inset -6px -6px 0 var(--box-edge-shade),
     0 0 0 2px var(--box-outline),
-    0 0 0 6px var(--box-frame),
-    2px 2px 0 6px var(--box-frame-shade),
+    -1px -1px 0 5px var(--box-frame),
+    0 0 0 6px var(--box-frame-shade),
     0 0 0 8px var(--box-outline-dark);
   image-rendering: pixelated;
 }
