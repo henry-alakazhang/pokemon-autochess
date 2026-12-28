@@ -1,8 +1,4 @@
-import {
-  BENCH_SIZE,
-  BOARD_WIDTH,
-  MAX_BONUS_SLOTS,
-} from '../../core/board-size';
+import { BENCH_SIZE, BOARD_WIDTH } from '../../core/board-size';
 import type { Coords } from './combat/combat.helpers';
 
 /*
@@ -44,7 +40,7 @@ export const LEFT_GAP = {
 };
 
 /** Bonus slots, from the bottom up. Neighbours share the frame between them. */
-export const BONUS_SLOTS = Array.from({ length: MAX_BONUS_SLOTS }, (_, i) => ({
+export const BONUS_SLOTS = [0, 1].map((i) => ({
   x: MARGIN + CELL_WIDTH / 2,
   y: TOP_MARGIN + GRID_SIZE - CELL_WIDTH / 2 - i * (CELL_WIDTH + FRAME),
 }));

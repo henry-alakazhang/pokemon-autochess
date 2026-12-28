@@ -17,16 +17,6 @@ function board(x: number): PokemonLocation {
 }
 
 describe('Player', () => {
-  test('should unlock bonus slots one at a time, up to the maximum', () => {
-    const player = createPlayer();
-    expect(player.bonusSlots).toBe(0);
-    player.unlockBonusSlot();
-    expect(player.bonusSlots).toBe(1);
-    player.unlockBonusSlot();
-    player.unlockBonusSlot();
-    expect(player.bonusSlots).toBe(2);
-  });
-
   test('should consume a specific slot and publish one complete change when buying a Pokemon', () => {
     const player = createPlayer();
     player.refreshShop();

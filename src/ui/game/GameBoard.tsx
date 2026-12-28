@@ -5,7 +5,6 @@ import type { GameState } from '../../core/game-state';
 import {
   CANVAS_HEIGHT,
   CANVAS_WIDTH,
-  GRID_X,
   GRID_Y,
 } from '../../scenes/game/board-layout';
 import { GameScene } from '../../scenes/game/game.scene';
@@ -16,8 +15,7 @@ import { PokemonCard } from './PokemonCard';
 const CANVAS_SIZE = {
   '--canvas-width': `${CANVAS_WIDTH}px`,
   '--canvas-height': `${CANVAS_HEIGHT}px`,
-  // Where the mainboard's centre is, from the centre of the canvas
-  '--board-offset-x': `${GRID_X - CANVAS_WIDTH / 2}px`,
+  // How far the mainboard's centre is below the centre of the canvas
   '--board-offset-y': `${GRID_Y - CANVAS_HEIGHT / 2}px`,
 } as CSSProperties;
 
@@ -91,7 +89,7 @@ export function GameBoard({ state, onProgress, onExit }: Props) {
   return (
     <div className="game-board" style={CANVAS_SIZE}>
       <div className="game-board__stage">
-        <BoardBackdrop state={state} />
+        <BoardBackdrop />
         <div
           ref={container}
           className="game-canvas"

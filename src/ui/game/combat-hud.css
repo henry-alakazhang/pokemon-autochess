@@ -20,7 +20,7 @@
 .game-banner {
   grid-area: canvas;
   place-self: center;
-  transform: translate(var(--board-offset-x), var(--board-offset-y));
+  transform: translateY(var(--board-offset-y));
   background: #000000;
   white-space: nowrap;
 }
