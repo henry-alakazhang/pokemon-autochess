@@ -244,6 +244,14 @@ export class GameState {
     } else {
       this.round++;
     }
+
+    // Provide per-round EXP
+    for (const player of this.players) {
+      if (player.expRates) {
+        player.gainExp(player.expRates.roundGain);
+      }
+    }
+
     this.refreshShop();
   }
 

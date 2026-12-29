@@ -7,8 +7,8 @@ export interface Level {
   readonly teamSize: number;
   /** Amount of bonus slots available (Pokemon applies traits but doesn't join combat) */
   readonly bonusSlots?: number;
-  /** Amount of experienced needed to reach next level. Set this to 0 if there's no next level */
-  readonly expToLevel: number;
+  /** Amount of experience needed to reach next level. */
+  readonly expToLevel?: number;
   /**
    * Odds of each tier of Pokemon in the shop at this level.
    * 6-element array to allow for direct indexing using Pokemon tier.
@@ -42,10 +42,16 @@ export const DEFAULT_LEVELS: Level[] = [
   {
     teamSize: 6,
     bonusSlots: 1,
-    expToLevel: 0,
+    expToLevel: undefined,
     shopOdds: [0, 5, 10, 20, 30, 35],
   },
 ];
+
+export const DEFAULT_EXP = {
+  roundGain: 2,
+  buyCost: 4,
+  buyGain: 4,
+};
 
 export const DEFAULT_SHOP_POOL = {
   1: 27,
@@ -76,6 +82,17 @@ export interface GameMode {
   };
   /** Starting player gold */
   readonly startingGold: number;
+
+  /**
+   * Default values of EXP gains. Empty for autoleveled game modes
+   * TODO: enforce that autolevels are OFF if exp is allowed
+   */
+  readonly exp?: {
+    readonly roundGain: number;
+    readonly buyCost: number;
+    readonly buyGain: number;
+  };
+
   /** Whether the game mode has opposing players */
   readonly isPVE?: boolean;
 }
@@ -177,8 +194,9 @@ export function getHyperRollGameMode(): GameMode {
 export function getDebugGameMode(): GameMode {
   return {
     name: 'debug',
-    stages: [{ rounds: 99, damage: () => 1, gold: () => 50 }],
-    levels: [{ teamSize: 6, expToLevel: 0, shopOdds: [0, 1, 1, 1, 1, 1] }],
+    stages: [{ rounds: 99, damage: () => 1, gold: () => 50, autolevel: 5 }],
+    levels: DEFAULT_LEVELS,
+    exp: DEFAULT_EXP,
     shopPool: {
       1: 50,
       2: 50,

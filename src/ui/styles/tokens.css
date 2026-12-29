@@ -100,6 +100,12 @@
   --box-edge-shade: rgb(0 0 0 / 15%);
   --box-cell-line: rgb(0 0 0 / 20%);
 
+  /* EXP bar */
+  --exp-full: #00baf3;
+  --exp-full-line: #00799a;
+  --exp-empty: #f3f3f3;
+  --exp-empty-line: #9a929a;
+
   /* Player list (inspired by dex) */
   --dex-row: #181818;
   --dex-row-selected: #315a10;

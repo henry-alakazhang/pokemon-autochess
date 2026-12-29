@@ -4,8 +4,7 @@ import type { GameMode, Stage } from './game-mode';
 import type { ShopPool } from './shop-pool';
 import { type Category, getSynergyTier, synergyData } from './data/game.model';
 import type { PokemonName } from './data/pokemon.model';
-
-export const REROLL_COST = 2;
+import { isDefined } from '../helpers';
 
 export interface OwnedPokemon {
   readonly id: number;
@@ -45,6 +44,14 @@ export class Player {
   onEvolution?: (purchase: Purchase) => void;
   private nextId = 1;
 
+  // "Static" values that can be modified by game stuff (eg. augments)
+  rerollCost = 2;
+  expRates?: {
+    roundGain: number;
+    buyGain: number;
+    buyCost: number;
+  };
+
   constructor(
     readonly playerName: string,
     readonly mode: GameMode,
@@ -52,6 +59,10 @@ export class Player {
   ) {
     this.gold = mode.startingGold;
     this.level = mode.stages[0].autolevel ?? 0;
+
+    // Load default values from game mode (if applicable)
+    this.expRates = mode.exp;
+
     makeAutoObservable(this, {
       mode: false,
       pool: false,
@@ -62,6 +73,10 @@ export class Player {
 
   get teamSize() {
     return this.mode.levels[this.level].teamSize;
+  }
+
+  get expToLevel() {
+    return this.expRates ? this.mode.levels[this.level].expToLevel : undefined;
   }
 
   setLevel(level: number) {
@@ -170,12 +185,40 @@ export class Player {
   }
 
   reroll() {
-    if (this.gold < REROLL_COST) {
+    if (this.gold < this.rerollCost) {
       return false;
     }
-    this.gold -= REROLL_COST;
+    this.gold -= this.rerollCost;
     this.refreshShop();
     return true;
+  }
+
+  /** Buy EXP at market rate */
+  buyExp() {
+    const expRates = this.expRates;
+    if (
+      !isDefined(expRates) ||
+      !isDefined(this.expToLevel) ||
+      this.gold < expRates.buyCost
+    ) {
+      return false;
+    }
+
+    this.gold -= expRates.buyCost;
+    this.gainExp(expRates.buyGain);
+    return true;
+  }
+
+  /** Add EXP and check for levels */
+  gainExp(amount: number) {
+    this.exp += amount;
+
+    // Trigger any required level up
+    while (isDefined(this.expToLevel) && this.exp >= this.expToLevel) {
+      this.exp -= this.expToLevel;
+      this.level = this.level + 1;
+      // this.expToLevel is a getter so it will be updated next loop
+    }
   }
 
   buyPokemon(index: number) {
