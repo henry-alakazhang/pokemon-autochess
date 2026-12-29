@@ -89,7 +89,6 @@ export class GameState {
   placement: number | undefined = undefined;
   /** The player whose board and stats are on screen */
   viewedPlayer: Player;
-  shopOpen = true;
   /** Damage dealt by each of the human player's Pokemon in the current fight, or the last one once it ends */
   private damageDealt = new Map<string, DamageEntry>();
   combat: CombatStatus | undefined = undefined;
@@ -171,19 +170,11 @@ export class GameState {
     }
   }
 
-  toggleShop() {
-    if (this.phase !== 'prep') {
-      return;
-    }
-    this.shopOpen = !this.shopOpen;
-  }
-
   beginCombat() {
     if (this.phase !== 'prep') {
       return;
     }
     this.viewedPlayer = this.humanPlayer;
-    this.shopOpen = false;
     this.damageDealt.clear();
     this.fighting = true;
   }
@@ -254,7 +245,6 @@ export class GameState {
       this.round++;
     }
     this.refreshShop();
-    this.shopOpen = true;
   }
 
   generateNeutralPlayer(round: NeutralRound) {

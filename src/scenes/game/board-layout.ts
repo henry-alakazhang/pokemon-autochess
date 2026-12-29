@@ -29,7 +29,8 @@ export const SIDEBOARD_X = MARGIN + SIDEBOARD_WIDTH / 2;
 /** Y-coordinate of the center of the sideboard */
 export const SIDEBOARD_Y = TOP_MARGIN + GRID_SIZE + BOX_GAP + CELL_WIDTH / 2;
 export const CANVAS_WIDTH = MARGIN + SIDEBOARD_WIDTH + MARGIN;
-export const CANVAS_HEIGHT = SIDEBOARD_Y + CELL_WIDTH / 2 + MARGIN;
+/** Leaves the same gap under the sideboard's frame as there is above it */
+export const CANVAS_HEIGHT = SIDEBOARD_Y + CELL_WIDTH / 2 + BOX_GAP - FRAME;
 
 /** What shows of the left gap, as the mainboard's frame covers its inner edge */
 export const LEFT_GAP = {

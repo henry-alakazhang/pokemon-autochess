@@ -4,7 +4,7 @@ import './CornerButton.css';
 interface Props
   extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'className'> {
   /** Text colours, matching the BW button in that spot */
-  tone?: 'bag' | 'pokemon';
+  tone?: 'bag' | 'pokemon' | 'run';
   /** Which corner of its container the button sits in. The cut edge faces inwards. */
   corner?: 'bottom-left' | 'bottom-right';
 }
@@ -23,10 +23,16 @@ export function CornerButton({
       {...props}
     >
       <span className="corner-button__label">
-        <span className="corner-button__outline" aria-hidden>
-          {children}
-        </span>
-        <span className="corner-button__fill">{children}</span>
+        {typeof children === 'string' ? (
+          <>
+            <span className="corner-button__outline" aria-hidden>
+              {children}
+            </span>
+            <span className="corner-button__fill">{children}</span>
+          </>
+        ) : (
+          <span className="corner-button__content">{children}</span>
+        )}
       </span>
     </button>
   );

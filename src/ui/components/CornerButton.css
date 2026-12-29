@@ -2,7 +2,7 @@
  * Based on the corner buttons in the BW battle UI
  */
 .corner-button {
-  --cut: 36px;
+  --cut: 18px;
   --tone: var(--octagon-pokemon);
   --tone-shade: var(--octagon-pokemon-shade);
   --edge: var(--octagon-pokemon-edge);
@@ -50,6 +50,13 @@
   --edge-dark: var(--octagon-bag-edge-dark);
 }
 
+.corner-button--run {
+  --tone: var(--octagon-run);
+  --tone-shade: var(--octagon-run-shade);
+  --edge: var(--octagon-run-edge);
+  --edge-dark: var(--octagon-run-edge-dark);
+}
+
 /* Multiple layers with different colours slightly inset from each other */
 .corner-button::before,
 .corner-button::after {
@@ -87,13 +94,20 @@
   display: grid;
   font-family: var(--font-primary);
   font-size: 20px;
-  line-height: 20px;
+  line-height: 26px;
+  white-space: pre-line;
   text-transform: uppercase;
   -webkit-font-smoothing: none;
 }
 
 .corner-button__label > * {
   grid-area: 1 / 1;
+}
+
+.corner-button__content {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
 }
 
 .corner-button__outline {
@@ -122,4 +136,9 @@
 
 .corner-button:focus {
   outline: none;
+}
+
+.corner-button:disabled {
+  cursor: default;
+  opacity: 0.5;
 }

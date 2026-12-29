@@ -40,6 +40,22 @@
   --panel-selected-bevel: #394a5a;
   --panel-selected-notch: #636b73;
 
+  /* Black strip across the stat screen */
+  --strip-fill: #181818;
+  --strip-line: #42a594;
+  /* and the grid behind it */
+  --backdrop-light: #575666;
+  --backdrop-dark: #282828;
+  --backdrop-grid: rgb(0 0 0 / 20%);
+
+  /* Poke Ball from the battle screen, dimmed */
+  --ball-red: #6e1117;
+  --ball-red-shade: #4a0a0e;
+  --ball-slate: #313a41;
+  --ball-band: #1b1f20;
+  --ball-button: #21201e;
+  --ball-line: #7c8084;
+
   /* HGSS menu buttons */
   --menu-button-fill: #424242;
   --menu-button-outline: #000000;
@@ -84,7 +100,7 @@
   --box-edge-shade: rgb(0 0 0 / 15%);
   --box-cell-line: rgb(0 0 0 / 20%);
 
-  /* Pokedex list rows */
+  /* Player list (inspired by dex) */
   --dex-row: #181818;
   --dex-row-selected: #315a10;
 
@@ -100,7 +116,7 @@
   --summary-text: #525252;
   --summary-text-shadow: #a5a5a5;
 
-  /* Party screen (Pokemon list) */
+  /* Shop items (Pokemon party list)*/
   --party-bg: #101818;
   --party-bg-grid: #303038;
   --party-slot-outline: #0b3d57;
@@ -110,12 +126,13 @@
   --party-slot-sheen: #3a7aa0;
   /* The highlighted slot */
   --party-slot-fill-selected: #467aa6;
+  --party-slot-line: rgb(152 248 248 / 30%);
 
   /* "FIGHT!" button */
   --fight-fill: #403030;
   --fight-outline: #000000;
   --fight-text: #c80038;
-  /* BAG / RUN / POKéMON octagons */
+  /* Side buttons (from battle UI buttons) */
   --octagon-fill: #383838;
   --octagon-dot: #484848;
   --octagon-text-outline: #202020;
@@ -123,10 +140,14 @@
   --octagon-bag-shade: #f8b028;
   --octagon-pokemon: #70f850;
   --octagon-pokemon-shade: #50c828;
+  --octagon-run: #a0d8f8;
+  --octagon-run-shade: #28b8f0;
 
   /* 2 lines for the edge */
   --octagon-bag-edge: #d8c498;
   --octagon-bag-edge-dark: #322400;
   --octagon-pokemon-edge: #98c080;
   --octagon-pokemon-edge-dark: #082a00;
+  --octagon-run-edge: #80b4d8;
+  --octagon-run-edge-dark: #002038;
 }
