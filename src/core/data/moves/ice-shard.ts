@@ -109,6 +109,9 @@ export const iceShard = {
         });
         // reassign target after movement
         user.currentTarget = weakestPokemon;
+      } else {
+        user.clearAlpha();
+        onComplete();
       }
     });
   },

@@ -58,7 +58,7 @@ export const moonblast = {
       targets: [user],
     });
 
-    scene.fireProjectile(
+    const projectile = scene.fireProjectile(
       user,
       target,
       {
@@ -86,9 +86,9 @@ export const moonblast = {
           scene.causeDamage(user, target, action);
           target.changeStats({ specAttack: -1 }, 8000);
         }
-        moon.destroy();
-        onComplete();
       }
     );
+    projectile.once(Phaser.GameObjects.Events.DESTROY, () => moon.destroy());
+    onComplete();
   },
 } as const satisfies Move;
