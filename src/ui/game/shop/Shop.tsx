@@ -1,7 +1,7 @@
 import { observer } from 'mobx-react-lite';
 import { pokemonData, PokemonName } from '../../../core/data/pokemon.model';
 import type { GameState } from '../../../core/game-state';
-import { getBaseTexture, isDefined } from '../../../helpers';
+import { getBaseTexture } from '../../../helpers';
 import { PartySlot } from '../../components/PartySlot';
 import { PokeballIcon } from '../../components/PokeballIcon';
 import './Shop.css';
@@ -72,9 +72,7 @@ export const ShopOdds = observer(function ShopOdds({ state }: Props) {
 export const Shop = observer(function Shop({ state }: Props) {
   const player = state.humanPlayer;
   const owned = new Set(
-    [...player.deployed, ...player.sideboard]
-      .filter(isDefined)
-      .map((unit) => pokemonData[unit.name].base)
+    player.allPokemon.map((unit) => pokemonData[unit.name].base)
   );
 
   return (

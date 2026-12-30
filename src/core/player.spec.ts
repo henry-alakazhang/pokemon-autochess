@@ -123,6 +123,89 @@ describe('Player', () => {
     expect(player.pool.pools[2]).toHaveLength(left + 9);
   });
 
+  test('should count bonus slots for synergies but not for the team size', () => {
+    const player = createPlayer();
+    player.setLevel(9);
+    player.addPokemon('litwick');
+    const { id } = player.sideboard[0]!;
+    player.movePokemon(id, { location: 'bonusSlot', index: 0 });
+    expect(player.locate(id)).toEqual({ location: 'bonusSlot', index: 0 });
+    expect(player.synergyMap.fire).toBe(1);
+    expect(player.deployed).toEqual([]);
+
+    // The team is full, so it can only swap onto the board
+    for (let x = 0; x < player.teamSize; x++) {
+      player.addPokemon('abra');
+      const unit = player.sideboard.find(Boolean)!;
+      player.mainboard[x][3] = { ...unit, name: 'landorus' };
+      player.sideboard.fill(undefined);
+    }
+    player.movePokemon(id, { location: 'mainboard', coords: { x: 0, y: 5 } });
+    expect(player.locate(id)?.location).toBe('bonusSlot');
+    player.movePokemon(id, board(0));
+    expect(player.at(board(0))?.name).toBe('litwick');
+    expect(player.bonusSlots[0]?.name).toBe('landorus');
+  });
+
+  test('should only allow Pokemon in open bonus slots', () => {
+    const player = createPlayer();
+    player.addPokemon('litwick');
+    const { id } = player.sideboard[0]!;
+    player.movePokemon(id, { location: 'bonusSlot', index: 0 });
+    expect(player.locate(id)?.location).toBe('sideboard');
+    player.setLevel(9);
+    player.movePokemon(id, { location: 'bonusSlot', index: 1 });
+    expect(player.locate(id)?.location).toBe('sideboard');
+  });
+
+  test('should evolve using a Pokemon in a bonus slot, and keep the slot', () => {
+    const player = createPlayer();
+    player.setLevel(9);
+    player.addPokemon('litwick');
+    player.movePokemon(player.sideboard[0]!.id, {
+      location: 'bonusSlot',
+      index: 0,
+    });
+    player.addPokemon('litwick');
+    player.addPokemon('litwick');
+    expect(player.bonusSlots[0]?.name).toBe('lampent');
+    expect(player.allPokemon).toHaveLength(1);
+  });
+
+  test('should let the AI use its bonus slots without losing Pokemon', () => {
+    const mode = getHyperRollGameMode();
+    const pool = new ShopPool(
+      mode.levels.map((level) => level.shopOdds),
+      ['litwick'],
+      pokemonData
+    );
+    const player = new Player('Test', mode, pool);
+    player.setLevel(9);
+    player.gold = 0;
+    const team = [
+      'landorus',
+      'heatran',
+      'skarmory',
+      'fluttermane',
+      'stonjourner',
+      'gastly',
+      'gastly',
+      'abra',
+    ] as const;
+    team.forEach((name) => player.addPokemon(name));
+    for (let turn = 0; turn < 2; turn++) {
+      takeEnemyTurn(player, getRandomAI());
+      expect(player.deployed).toHaveLength(player.teamSize);
+      expect(player.bonusSlots.filter(Boolean)).toHaveLength(1);
+      expect(player.sideboard.filter(Boolean)).toEqual([
+        expect.objectContaining({ name: 'gastly' }),
+      ]);
+      expect(player.allPokemon.map((unit) => unit.name).sort()).toEqual(
+        [...team].sort()
+      );
+    }
+  });
+
   test('should deduplicate evolutionary lines for synergies and allow swaps at the team limit', () => {
     const player = createPlayer();
     player.addPokemon('lampent');

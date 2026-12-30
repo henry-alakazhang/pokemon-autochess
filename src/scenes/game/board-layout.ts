@@ -1,4 +1,8 @@
-import { BENCH_SIZE, BOARD_WIDTH } from '../../core/board-size';
+import {
+  BENCH_SIZE,
+  BOARD_WIDTH,
+  MAX_BONUS_SLOTS,
+} from '../../core/board-size';
 import type { Coords } from './combat/combat.helpers';
 
 /*
@@ -57,7 +61,7 @@ export const LEFT_GAP = {
 };
 
 /** Bonus slots, from the bottom up. Neighbours share the frame between them. */
-export const BONUS_SLOTS = [0, 1].map((i) => ({
+export const BONUS_SLOTS = Array.from({ length: MAX_BONUS_SLOTS }, (_, i) => ({
   x: SIDEBOARD_LEFT + CELL_WIDTH / 2,
   y: GRID_TOP + GRID_SIZE - CELL_WIDTH / 2 - i * (CELL_WIDTH + FRAME),
 }));
@@ -75,6 +79,12 @@ export const ITEM_TRAY = {
  * the middle of their cell.
  */
 export const SPRITE_OFFSET_Y = -4;
+
+/** Returns the graphical x and y coordinates for a Pokemon in a bonus slot */
+export function getCoordinatesForBonusSlot(index: number): Coords {
+  const { x, y } = BONUS_SLOTS[index];
+  return { x, y: y + SPRITE_OFFSET_Y };
+}
 
 /**
  * Returns the graphical x and y coordinates for a spot in the mainboard

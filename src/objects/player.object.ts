@@ -6,6 +6,7 @@ import type {
   Purchase,
 } from '../core/player';
 import {
+  getCoordinatesForBonusSlot,
   getCoordinatesForMainboard,
   GRID_Y,
   LEFT_GAP,
@@ -19,9 +20,14 @@ import { PokemonObject } from './pokemon.object';
 import { defaultStyle } from './text.helpers';
 
 function getCoordinates(location: PokemonLocation) {
-  return location.location === 'mainboard'
-    ? getCoordinatesForMainboard(location.coords)
-    : getCoordinatesForSideboardIndex(location.index);
+  switch (location.location) {
+    case 'mainboard':
+      return getCoordinatesForMainboard(location.coords);
+    case 'sideboard':
+      return getCoordinatesForSideboardIndex(location.index);
+    case 'bonusSlot':
+      return getCoordinatesForBonusSlot(location.index);
+  }
 }
 
 // TODO: Revisit whether this needs to extend GameObject once the player UI moves to React.
@@ -94,6 +100,13 @@ export class PlayerObject extends Phaser.GameObjects.GameObject {
           });
         })
       );
+      model.bonusSlots.forEach((unit, index) => {
+        if (!unit) {
+          return;
+        }
+        removed.delete(unit.id);
+        this.placeSprite(unit, { location: 'bonusSlot', index });
+      });
       model.sideboard.forEach((unit, index) => {
         if (!unit) {
           return;

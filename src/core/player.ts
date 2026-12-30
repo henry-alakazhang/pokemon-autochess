@@ -1,4 +1,4 @@
-import { BENCH_SIZE, BOARD_WIDTH } from './board-size';
+import { BENCH_SIZE, BOARD_WIDTH, MAX_BONUS_SLOTS } from './board-size';
 import { computed, makeAutoObservable } from 'mobx';
 import type { GameMode, Stage } from './game-mode';
 import type { ShopPool } from './shop-pool';
@@ -13,7 +13,8 @@ export interface OwnedPokemon {
 
 export type PokemonLocation =
   | { location: 'mainboard'; coords: { x: number; y: number } }
-  | { location: 'sideboard'; index: number };
+  | { location: 'sideboard'; index: number }
+  | { location: 'bonusSlot'; index: number };
 
 export interface Evolution {
   consumed: OwnedPokemon[];
@@ -38,6 +39,8 @@ export class Player {
     Array<OwnedPokemon | undefined>(BOARD_WIDTH).fill(undefined)
   );
   sideboard = Array<OwnedPokemon | undefined>(BENCH_SIZE).fill(undefined);
+  /** Pokemon in here count for synergies, but not for the team size, and don't fight */
+  bonusSlots = Array<OwnedPokemon | undefined>(MAX_BONUS_SLOTS).fill(undefined);
   currentShop = Array<PokemonName | undefined>(5).fill(undefined);
   /** Set while the AI is working out this player's turn */
   takingTurn = false;
@@ -75,6 +78,11 @@ export class Player {
     return this.mode.levels[this.level].teamSize;
   }
 
+  /** How many of the bonus slots are open */
+  get bonusSlotCount() {
+    return this.mode.levels[this.level].bonusSlots ?? 0;
+  }
+
   get expToLevel() {
     return this.expRates ? this.mode.levels[this.level].expToLevel : undefined;
   }
@@ -95,10 +103,19 @@ export class Player {
     return this.mainboard.flat().filter((unit) => unit !== undefined);
   }
 
+  get allPokemon() {
+    return [...this.deployed, ...this.bonusSlots, ...this.sideboard].filter(
+      isDefined
+    );
+  }
+
   get synergyMap() {
     const counts: Partial<Record<Category, number>> = {};
     const seen = new Set<PokemonName>();
-    for (const unit of this.deployed) {
+    for (const unit of [...this.deployed, ...this.bonusSlots]) {
+      if (!unit) {
+        continue;
+      }
       const { base, categories } = this.pool.pokemonData[unit.name];
       if (seen.has(base)) {
         continue;
@@ -138,16 +155,27 @@ export class Player {
   }
 
   at(location: PokemonLocation) {
-    return location.location === 'mainboard'
-      ? this.mainboard[location.coords.x][location.coords.y]
-      : this.sideboard[location.index];
+    switch (location.location) {
+      case 'mainboard':
+        return this.mainboard[location.coords.x][location.coords.y];
+      case 'sideboard':
+        return this.sideboard[location.index];
+      case 'bonusSlot':
+        return this.bonusSlots[location.index];
+    }
   }
 
   private put(location: PokemonLocation, unit?: OwnedPokemon) {
-    if (location.location === 'mainboard') {
-      this.mainboard[location.coords.x][location.coords.y] = unit;
-    } else {
-      this.sideboard[location.index] = unit;
+    switch (location.location) {
+      case 'mainboard':
+        this.mainboard[location.coords.x][location.coords.y] = unit;
+        break;
+      case 'sideboard':
+        this.sideboard[location.index] = unit;
+        break;
+      case 'bonusSlot':
+        this.bonusSlots[location.index] = unit;
+        break;
     }
   }
 
@@ -158,6 +186,10 @@ export class Player {
         return { location: 'mainboard', coords: { x, y } };
       }
     }
+    const bonusIndex = this.bonusSlots.findIndex((unit) => unit?.id === id);
+    if (bonusIndex !== -1) {
+      return { location: 'bonusSlot', index: bonusIndex };
+    }
     const index = this.sideboard.findIndex((unit) => unit?.id === id);
     return index === -1 ? undefined : { location: 'sideboard', index };
   }
@@ -167,9 +199,12 @@ export class Player {
     if (!from) {
       return;
     }
+    if (to.location === 'bonusSlot' && to.index >= this.bonusSlotCount) {
+      return;
+    }
     const target = this.at(to);
     if (
-      from.location === 'sideboard' &&
+      from.location !== 'mainboard' &&
       to.location === 'mainboard' &&
       !target &&
       !this.canAddPokemonToMainboard()
@@ -256,8 +291,8 @@ export class Player {
       if (!evolution) {
         break;
       }
-      const matches = [...this.deployed, ...this.sideboard].filter(
-        (other): other is OwnedPokemon => other?.name === unit.name
+      const matches = this.allPokemon.filter(
+        (other) => other.name === unit.name
       );
       if (index === -1 && !evolutions.length) {
         matches.push(unit);
