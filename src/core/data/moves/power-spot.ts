@@ -82,7 +82,7 @@ export const powerSpot = {
               baseAmount,
               flags: { isAttack },
             }) => {
-              if (isAttack || self == attacker) {
+              if (isAttack || self !== attacker) {
                 return baseAmount;
               }
               return (
