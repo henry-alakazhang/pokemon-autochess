@@ -7,18 +7,6 @@
     0 0 0 8px var(--panel-edge);
 }
 
-.game-screen__stage {
-  position: absolute;
-  left: calc(50% - var(--canvas-width) / 2);
-  top: var(--header-height);
-  width: var(--canvas-width);
-  height: var(--canvas-height);
-}
-
-.game-screen__stage--overlay {
-  pointer-events: none;
-}
-
 .game-screen__canvas {
   position: absolute;
   inset: 0;
@@ -26,11 +14,16 @@
 }
 
 .game-screen__canvas canvas {
+  position: relative;
   display: block;
+}
+
+/* Over the HUD, so the held Pokemon is visible everywhere */
+.game-screen__canvas canvas.dragging {
+  z-index: 10;
 }
 
 /* Opens above and to the right of the anchor, flipped by GameScreen when it would leave the canvas */
 .game-screen__card {
   position: absolute;
-  pointer-events: auto;
 }

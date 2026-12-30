@@ -4,7 +4,11 @@ import { GameState } from '../../core/game-state';
 import type { Player, PokemonLocation } from '../../core/player';
 import type { PokemonObject } from '../../objects/pokemon.object';
 import { createTestingGame } from '../../testing/helpers';
-import { getCoordinatesForMainboard, LEFT_GAP } from './board-layout';
+import {
+  CANVAS_HEIGHT,
+  getCoordinatesForMainboard,
+  LEFT_GAP,
+} from './board-layout';
 import { GameScene, getCoordinatesForSideboardIndex } from './game.scene';
 
 const bench = (index: number): PokemonLocation => ({
@@ -15,7 +19,6 @@ const board = (x: number, y: number): PokemonLocation => ({
   location: 'mainboard',
   coords: { x, y },
 });
-const outside = { x: 270, y: 700 };
 
 describe('moving Pokemon around', () => {
   let game: Phaser.Game;
@@ -55,10 +58,8 @@ describe('moving Pokemon around', () => {
     game.destroy(true);
   });
 
-  test('should show the hand only while dragging', () => {
+  test('should show the hand only while holding a Pokemon', () => {
     scene.pressAt(benchSlot(0));
-    expect(scene.grabHand.visible).toBe(false);
-    scene.dragTo(cell(2, 4));
     expect(scene.grabHand.visible).toBe(true);
     scene.releaseAt(cell(2, 4));
     expect(scene.grabHand.visible).toBe(false);
@@ -82,7 +83,8 @@ describe('moving Pokemon around', () => {
   });
 
   test.each([
-    ['outside the canvas', outside],
+    ['on the shop', { x: 500, y: CANVAS_HEIGHT - 20 }],
+    ['outside the canvas', { x: -50, y: 300 }],
     ["on the opponent's half", cell(2, 0)],
     ['where it started', { x: benchSlot(0).x + 12, y: benchSlot(0).y }],
   ])('should go back when dropped %s', (_, to) => {

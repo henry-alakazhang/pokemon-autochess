@@ -27,7 +27,7 @@ import {
 import { calculateBoardStrength } from './game.helpers';
 
 const CELL_COUNT = BENCH_SIZE;
-/** How far the pointer moves before a click becomes a drag, in canvas pixels */
+/** How far the pointer moves before it's a drag and not a click or long press, in canvas pixels */
 const DRAG_DISTANCE = 8;
 /** How far the hand reaches over the top of the held Pokemon's head */
 const HAND_OVERLAP = 10;
@@ -124,7 +124,7 @@ export class GameScene extends Phaser.Scene {
     readonly start: Coords;
     /** From the pointer to the middle of the sprite, so it doesn't jump when grabbed */
     readonly offset: Coords;
-    /** False until the pointer has moved far enough to not be a click */
+    /** False until the pointer has moved by DRAG_DISTANCE */
     dragging: boolean;
     /** From the middle of the sprite to the bottom of the hand */
     readonly handOffset: number;
@@ -435,6 +435,10 @@ export class GameScene extends Phaser.Scene {
       dragging: false,
       handOffset: pokemon.getHeadOffset() + HAND_OVERLAP,
     };
+    pokemon.toggleOutline().setLifted(true);
+    this.grabHand
+      .setPosition(pokemon.x, pokemon.y + this.held.handOffset)
+      .setVisible(true);
     // Phaser only sees the pointer while it's over the canvas, and not under the HUD
     window.addEventListener('pointermove', this.onPointerMove);
     window.addEventListener('pointerup', this.onPointerUp);
@@ -453,8 +457,8 @@ export class GameScene extends Phaser.Scene {
         return;
       }
       held.dragging = true;
-      held.pokemon.toggleOutline().setLifted(true);
-      this.grabHand.setVisible(true);
+      held.pokemon.longPress = false;
+      this.game.canvas.classList.add('dragging');
       this.game.events.emit(GameEvents.HIDE_POKEMON_CARD);
     }
     held.pokemon.setPosition(x + held.offset.x, y + held.offset.y);
@@ -477,10 +481,9 @@ export class GameScene extends Phaser.Scene {
     window.removeEventListener('pointerup', this.onPointerUp);
     window.removeEventListener('pointercancel', this.cancelDrag);
     window.removeEventListener('blur', this.cancelDrag);
-    if (held?.dragging) {
-      this.grabHand.setVisible(false);
-    }
-    if (held?.dragging && held.pokemon.active) {
+    this.game.canvas.classList.remove('dragging');
+    this.grabHand.setVisible(false);
+    if (held?.pokemon.active) {
       held.pokemon.toggleOutline().setLifted(false);
       this.humanPlayer.resetPosition(held.pokemon);
     }

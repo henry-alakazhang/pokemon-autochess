@@ -327,7 +327,6 @@ export class PokemonObject extends Phaser.Physics.Arcade.Sprite {
 
   /** Draws it over the other Pokemon while it's being dragged */
   setLifted(lifted: boolean) {
-    this.longPress = false;
     this.outlineSprite.setDepth(lifted ? 3 : 0);
     this.bars.setDepth(lifted ? 4 : 1);
     return this.setDepth(lifted ? 3 : 0);
