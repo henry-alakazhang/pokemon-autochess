@@ -74,6 +74,7 @@ export const rollout = {
         if (spinTimer.getRepeatCount() === 0) {
           user.setAngle(0);
           user.setAngularVelocity(0);
+          user.removeCancellableEvent(spinTimer);
           onComplete();
         }
       },
