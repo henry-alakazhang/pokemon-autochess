@@ -1,4 +1,5 @@
 import type { Move } from '../../../core/data/move.model';
+import { getBonusStat } from '../../../core/data/pokemon.helpers';
 import type { Pokemon } from '../../../core/data/pokemon.model';
 import { getBaseTexture } from '../../../helpers';
 import {
@@ -24,7 +25,7 @@ interface Props {
 }
 
 export function PokemonCard({ pokemon }: Props) {
-  const isWall = pokemon.categories.includes('wall');
+  const bonusStat = getBonusStat(pokemon);
   const stats: {
     label: string;
     value: string | number;
@@ -39,23 +40,32 @@ export function PokemonCard({ pokemon }: Props) {
           ? `${pokemon.move.startingPP}/${pokemon.move.cost}`
           : '-',
     },
-    { label: 'Attack', value: pokemon.attack },
+    {
+      label: 'Attack',
+      value: pokemon.attack,
+      emphasis: bonusStat === 'attack',
+    },
     {
       label: 'Defense',
       value: pokemon.defense,
-      emphasis: isWall && pokemon.defense > pokemon.specDefense,
+      emphasis: bonusStat === 'defense',
       title: `${Math.round(getDamageReduction(pokemon.defense) * 100)}% damage reduction`,
     },
-    { label: 'Sp. Atk', value: pokemon.specAttack },
+    {
+      label: 'Sp. Atk',
+      value: pokemon.specAttack,
+      emphasis: bonusStat === 'specAttack',
+    },
     {
       label: 'Sp. Def',
       value: pokemon.specDefense,
-      emphasis: isWall && pokemon.specDefense > pokemon.defense,
+      emphasis: bonusStat === 'specDefense',
       title: `${Math.round(getDamageReduction(pokemon.specDefense) * 100)}% damage reduction`,
     },
     {
       label: 'Speed',
       value: pokemon.speed,
+      emphasis: bonusStat === 'speed',
       title: `${(1000 / getTurnDelay(pokemon)).toFixed(2)} attacks per second`,
     },
   ];

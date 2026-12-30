@@ -1,3 +1,4 @@
+import { getBonusStat } from './data/pokemon.helpers';
 import { BENCH_SIZE, BOARD_WIDTH, MAX_BONUS_SLOTS } from './board-size';
 import { computed, makeAutoObservable } from 'mobx';
 import type { GameMode, Stage } from './game-mode';
@@ -5,6 +6,9 @@ import type { ShopPool } from './shop-pool';
 import { type Category, getSynergyTier, synergyData } from './data/game.model';
 import type { PokemonName } from './data/pokemon.model';
 import { isDefined } from '../helpers';
+
+/** How much of its HP and best stat a Pokemon in a bonus slot gives to each Pokemon on the board */
+const BONUS_STAT_SHARE = { 1: 0.1, 2: 0.15, 3: 0.2 };
 
 export interface OwnedPokemon {
   readonly id: number;
@@ -126,6 +130,29 @@ export class Player {
       }
     }
     return counts;
+  }
+
+  /** Stats that each Pokemon on the board gets from the ones in the bonus slots */
+  get bonusStats() {
+    const total = {
+      maxHP: 0,
+      attack: 0,
+      defense: 0,
+      specAttack: 0,
+      specDefense: 0,
+      speed: 0,
+    };
+    for (const unit of this.bonusSlots) {
+      if (!unit) {
+        continue;
+      }
+      const pokemon = this.pool.pokemonData[unit.name];
+      const share = BONUS_STAT_SHARE[pokemon.stage];
+      const stat = getBonusStat(pokemon);
+      total.maxHP += Math.round(pokemon.maxHP * share);
+      total[stat] += Math.round(pokemon[stat] * share);
+    }
+    return total;
   }
 
   get synergies() {

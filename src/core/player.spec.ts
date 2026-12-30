@@ -147,6 +147,31 @@ describe('Player', () => {
     expect(player.bonusSlots[0]?.name).toBe('landorus');
   });
 
+  test.each([
+    ['litwick', 0.1, 'specAttack'],
+    ['lampent', 0.15, 'specAttack'],
+    ['chandelure', 0.2, 'specAttack'],
+    ['chesnaught', 0.2, 'defense'],
+  ] as const)(
+    'should share HP and the best stat of %s from a bonus slot',
+    (name, share, stat) => {
+      const player = createPlayer();
+      player.setLevel(9);
+      const none = player.bonusStats;
+      expect(Object.values(none).every((value) => value === 0)).toBe(true);
+      player.addPokemon(name);
+      player.movePokemon(player.sideboard[0]!.id, {
+        location: 'bonusSlot',
+        index: 0,
+      });
+      expect(player.bonusStats).toEqual({
+        ...none,
+        maxHP: Math.round(pokemonData[name].maxHP * share),
+        [stat]: Math.round(pokemonData[name][stat] * share),
+      });
+    }
+  );
+
   test('should only allow Pokemon in open bonus slots', () => {
     const player = createPlayer();
     player.addPokemon('litwick');

@@ -134,6 +134,11 @@ export class CombatScene extends Scene {
       )
     );
 
+    // Before synergies, so it only goes to the team and not to anything they summon
+    mapPokemonCoords(this.board).forEach(({ pokemon }) =>
+      pokemon.addStats(this.players[pokemon.side].model.bonusStats)
+    );
+
     this.players.player.synergies.forEach((synergy) => {
       synergyData[synergy.category].onRoundStart?.({
         scene: this,

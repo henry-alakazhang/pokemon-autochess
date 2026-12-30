@@ -1,4 +1,4 @@
-import { Pokemon } from './pokemon.model';
+import { Pokemon, pokemonData } from './pokemon.model';
 
 /**
  * Returns the approximate strength of a Pokemon, for AI logic
@@ -16,4 +16,18 @@ import { Pokemon } from './pokemon.model';
  */
 export function getPokemonStrength(p: Pokemon) {
   return p.stage * 2.5 + p.tier;
+}
+
+/**
+ * Returns the stat a Pokemon shares from a bonus slot.
+ *
+ * Currently just the highest stat.
+ * Uses tier 1 base stats to calculate because attack scales with evolution.
+ */
+export function getBonusStat({ base }: Pokemon) {
+  const { specAttack, attack, defense, specDefense, speed } = pokemonData[base];
+  const stats = { specAttack, attack, defense, specDefense, speed };
+  return (Object.keys(stats) as (keyof typeof stats)[]).reduce((best, stat) =>
+    stats[stat] > stats[best] ? stat : best
+  );
 }
