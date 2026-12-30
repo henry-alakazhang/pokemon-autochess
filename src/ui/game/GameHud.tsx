@@ -5,6 +5,7 @@ import { ExpBar } from '../components/ExpBar';
 import { FightButton } from '../components/FightButton';
 import { MenuButton } from '../components/MenuButton';
 import { PokeballIcon } from '../components/PokeballIcon';
+import './GameHud.css';
 import { CombatTimer } from './overlays/CombatTimer';
 import { ResultBanner } from './overlays/ResultBanner';
 import { Shop, ShopOdds } from './shop/Shop';
@@ -12,7 +13,6 @@ import { DamageChart } from './sidebars/DamageChart';
 import { NextCombat } from './sidebars/NextCombat';
 import { PlayerList } from './sidebars/PlayerList';
 import { SynergyList } from './sidebars/SynergyList';
-import './GameHud.css';
 
 interface Props {
   state: GameState;
@@ -133,7 +133,7 @@ export const GameHud = observer(function GameHud({ state, onExit }: Props) {
         </CornerButton>
         {heldPokemon && (
           <div className="game-hud__sell bw-text">
-            Sell for {humanPlayer.getSellPrice(heldPokemon)}
+            Release for {humanPlayer.getSellPrice(heldPokemon)}
             <PokeballIcon />
           </div>
         )}
