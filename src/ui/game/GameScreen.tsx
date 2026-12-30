@@ -9,10 +9,10 @@ import {
 } from '../../scenes/game/board-layout';
 import { GameScene } from '../../scenes/game/game.scene';
 import { BoardBackdrop } from './backdrops/BoardBackdrop';
-import { GameHud } from './GameHud';
 import { HudBackdrop } from './backdrops/HudBackdrop';
-import { PokemonCard } from './pokemon-card/PokemonCard';
+import { GameHud } from './GameHud';
 import './GameScreen.css';
+import { PokemonCard } from './pokemon-card/PokemonCard';
 
 const HEADER_HEIGHT = 32;
 const SHOP_HEIGHT = 126;
@@ -33,8 +33,12 @@ const SIZES = {
 const CARD_WIDTH = 360;
 const CARD_HEIGHT = 262;
 
-/** Opens above and to the right of the anchor, or flips where the window has no room for that */
+/**
+ * Calculate card location based on Phaser event.
+ * Opens to the top right unless it doesn't fit, in which case we flip it to a different position.
+ */
 function getCardStyle(card: PokemonCardRequest, game: Phaser.Game) {
+  // Read + rescale Phaser canvas coords to window coords
   const { left, top, width, height } = game.canvas.getBoundingClientRect();
   const x = card.x / game.scale.width;
   const y = card.y / game.scale.height;
