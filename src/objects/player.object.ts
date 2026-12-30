@@ -18,6 +18,12 @@ import { AIStrategy, getRandomAI, takeEnemyTurn } from '../core/ai';
 import { PokemonObject } from './pokemon.object';
 import { defaultStyle } from './text.helpers';
 
+function getCoordinates(location: PokemonLocation) {
+  return location.location === 'mainboard'
+    ? getCoordinatesForMainboard(location.coords)
+    : getCoordinatesForSideboardIndex(location.index);
+}
+
 // TODO: Revisit whether this needs to extend GameObject once the player UI moves to React.
 export class PlayerObject extends Phaser.GameObjects.GameObject {
   private sprites = new Map<number, PokemonObject>();
@@ -139,10 +145,7 @@ export class PlayerObject extends Phaser.GameObjects.GameObject {
   }
 
   private placeSprite(unit: OwnedPokemon, location: PokemonLocation) {
-    const position =
-      location.location === 'mainboard'
-        ? getCoordinatesForMainboard(location.coords)
-        : getCoordinatesForSideboardIndex(location.index);
+    const position = getCoordinates(location);
     const existing = this.sprites.get(unit.id);
     if (existing) {
       if (existing.x !== position.x || existing.y !== position.y) {
@@ -180,6 +183,16 @@ export class PlayerObject extends Phaser.GameObjects.GameObject {
       return;
     }
     this.model.movePokemon(id, location);
+  }
+
+  /** Puts a sprite back in its slot after it's been dragged around */
+  resetPosition(sprite: PokemonObject) {
+    const id = this.unitId(sprite);
+    const location = id === undefined ? undefined : this.model.locate(id);
+    if (location) {
+      const { x, y } = getCoordinates(location);
+      sprite.setPosition(x, y);
+    }
   }
 
   sellPokemon(sprite: PokemonObject) {

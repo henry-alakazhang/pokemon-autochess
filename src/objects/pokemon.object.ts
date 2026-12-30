@@ -285,9 +285,6 @@ export class PokemonObject extends Phaser.Physics.Arcade.Sprite {
       })
       .on(Phaser.Input.Events.POINTER_UP, () => {
         this.longPress = false;
-      })
-      .on(Phaser.Input.Events.DRAG_START, () => {
-        this.longPress = false;
       });
   }
 
@@ -305,6 +302,14 @@ export class PokemonObject extends Phaser.Physics.Arcade.Sprite {
       this.bars.setPosition(x, y);
     }
     return this;
+  }
+
+  /** Draws it over the other Pokemon while it's being dragged */
+  setLifted(lifted: boolean) {
+    this.longPress = false;
+    this.outlineSprite.setDepth(lifted ? 3 : 0);
+    this.bars.setDepth(lifted ? 4 : 1);
+    return this.setDepth(lifted ? 3 : 0);
   }
 
   setVisible(visible: boolean) {

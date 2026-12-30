@@ -27,6 +27,8 @@ import {
 import { calculateBoardStrength } from './game.helpers';
 
 const CELL_COUNT = BENCH_SIZE;
+/** How far the pointer moves before a click becomes a drag, in canvas pixels */
+const DRAG_DISTANCE = 8;
 
 /**
  * Returns the graphical x and y coordinates for a spot in the sideboard.
@@ -112,10 +114,16 @@ export class GameScene extends Phaser.Scene {
   humanPlayer: PlayerObject;
   sellArea: Phaser.GameObjects.Rectangle;
   boardLimitText: Phaser.GameObjects.Text;
-  movePokemonListener: (event: Phaser.Input.Pointer) => void;
 
-  /** A reference to the currently selected Pokemon */
-  selectedPokemon?: PokemonObject;
+  /** The Pokemon under the pointer while it's held down */
+  private held?: {
+    readonly pokemon: PokemonObject;
+    readonly start: Coords;
+    /** From the pointer to the middle of the sprite, so it doesn't jump when grabbed */
+    readonly offset: Coords;
+    /** False until the pointer has moved far enough to not be a click */
+    dragging: boolean;
+  };
 
   /** A background for highlighting the valid regions to put Pokemon in */
   prepGridHighlight: Phaser.GameObjects.Shape;
@@ -176,6 +184,7 @@ export class GameScene extends Phaser.Scene {
     const stopWatching = reaction(
       () => state.viewedPlayer,
       (player, previous) => {
+        this.cancelDrag();
         this.playerViews.get(previous)?.setVisible(false);
         this.playerViews.get(player)?.setVisible(true);
         this.boardLimitText.setVisible(player === state.humanPlayer);
@@ -193,18 +202,17 @@ export class GameScene extends Phaser.Scene {
       stopBoardLimit();
       stopWatching();
       stopPhase();
+      this.cancelDrag();
     });
 
-    this.movePokemonListener = (event: Phaser.Input.Pointer) => {
-      if (event.leftButtonDown()) {
-        if (!this.selectedPokemon) {
-          this.selectPokemon({ x: event.downX, y: event.downY });
-        } else {
-          this.movePokemon({ x: event.downX, y: event.downY });
+    this.input.on(
+      Phaser.Input.Events.POINTER_DOWN,
+      (event: Phaser.Input.Pointer) => {
+        if (event.leftButtonDown()) {
+          this.pressAt({ x: event.downX, y: event.downY });
         }
       }
-    };
-    this.input.on(Phaser.Input.Events.POINTER_DOWN, this.movePokemonListener);
+    );
 
     this.sellArea = this.add
       // TODO: move selling to the shop. This covers the bonus slots.
@@ -222,12 +230,13 @@ export class GameScene extends Phaser.Scene {
   update() {
     this.players.forEach((player) => player.update());
 
-    // show the "valid range" highlight if a Pokemon is selected
-    this.prepGridHighlight.setVisible(!!this.selectedPokemon);
-    this.sellArea.setVisible(!!this.selectedPokemon);
+    // show the places a Pokemon can go while it's being dragged
+    this.prepGridHighlight.setVisible(!!this.held?.dragging);
+    this.sellArea.setVisible(!!this.held?.dragging);
   }
 
   async startCombat() {
+    this.cancelDrag();
     // take AI player turns
     // note: this will do nothing in PVE game modes
     await Promise.all(
@@ -255,9 +264,6 @@ export class GameScene extends Phaser.Scene {
         })
     );
 
-    // slightly hacky: trigger a click event far away
-    // this deselects Pokemon, closes any info cards and so on.
-    this.events.emit(Phaser.Input.Events.POINTER_DOWN, { x: 0, y: 0 });
     this.game.events.emit(GameEvents.HIDE_POKEMON_CARD);
     // hide all the prep-only stuff
     this.currentVisiblePlayer.mainboard.forEach((col) =>
@@ -399,65 +405,110 @@ export class GameScene extends Phaser.Scene {
       this.currentVisiblePlayer === this.humanPlayer
     );
     this.input.enabled = true;
+  }
 
-    if (!this.state.result) {
+  pressAt(coords: Coords) {
+    if (this.held || this.state.phase !== 'prep') {
       return;
     }
-
-    this.endGame();
-  }
-
-  endGame() {
-    // disable moving Pokemon on/off the board
-    this.input.off(Phaser.Input.Events.POINTER_DOWN, this.movePokemonListener);
-    // can still examine board, look at enemy boards, take screenshots etc.
-  }
-
-  /**
-   * Picks the Pokemon at a given location (if it exists) and sets it as the selected Pokemon
-   */
-  selectPokemon(clickCoords: Coords) {
-    const select =
-      getMainboardLocationForCoordinates(clickCoords) ||
-      getSideboardLocationForCoordinates(clickCoords);
-
-    const pokemon = this.humanPlayer.getPokemonAtLocation(select);
+    const pokemon = this.getOwnPokemonAt(coords);
     if (!pokemon) {
       return;
     }
 
-    this.selectedPokemon = pokemon.toggleOutline();
+    this.held = {
+      pokemon,
+      start: coords,
+      offset: { x: pokemon.x - coords.x, y: pokemon.y - coords.y },
+      dragging: false,
+    };
+    // Phaser only sees the pointer while it's over the canvas, and not under the HUD
+    window.addEventListener('pointermove', this.onPointerMove);
+    window.addEventListener('pointerup', this.onPointerUp);
+    window.addEventListener('pointercancel', this.cancelDrag);
+    window.addEventListener('blur', this.cancelDrag);
   }
 
-  /**
-   * Moves the currently selected Pokemon to the location determined by the `Pointer` event,
-   * or sells it if that's in the sell area.
-   * If no valid location is specified, the Pokemon is deselected.
-   */
-  movePokemon(clickCoords: Coords) {
-    const { selectedPokemon } = this;
-    if (!selectedPokemon) {
+  dragTo({ x, y }: Coords) {
+    const { held } = this;
+    // It can disappear while it's held, if it's used up in an evolution
+    if (!held?.pokemon.active) {
       return;
     }
+    if (!held.dragging) {
+      if (Math.hypot(x - held.start.x, y - held.start.y) < DRAG_DISTANCE) {
+        return;
+      }
+      held.dragging = true;
+      held.pokemon.toggleOutline().setLifted(true);
+      this.game.events.emit(GameEvents.HIDE_POKEMON_CARD);
+    }
+    held.pokemon.setPosition(x + held.offset.x, y + held.offset.y);
+  }
 
-    // deselect Pokemon even if we don't move it
-    selectedPokemon.toggleOutline();
-    this.selectedPokemon = undefined;
+  releaseAt(coords: Coords) {
+    const { held } = this;
+    this.cancelDrag();
+    if (held?.dragging && held.pokemon.active) {
+      this.movePokemon(held.pokemon, coords);
+    }
+  }
 
+  /** Lets go of the held Pokemon and puts it back where it came from */
+  cancelDrag = () => {
+    const { held } = this;
+    this.held = undefined;
+    window.removeEventListener('pointermove', this.onPointerMove);
+    window.removeEventListener('pointerup', this.onPointerUp);
+    window.removeEventListener('pointercancel', this.cancelDrag);
+    window.removeEventListener('blur', this.cancelDrag);
+    if (held?.dragging && held.pokemon.active) {
+      held.pokemon.toggleOutline().setLifted(false);
+      this.humanPlayer.resetPosition(held.pokemon);
+    }
+  };
+
+  private onPointerMove = (event: PointerEvent) => {
+    this.dragTo(this.toCanvasCoords(event));
+  };
+
+  private onPointerUp = (event: PointerEvent) => {
+    if (event.button === 0) {
+      this.releaseAt(this.toCanvasCoords(event));
+    }
+  };
+
+  private toCanvasCoords({ pageX, pageY }: PointerEvent): Coords {
+    return {
+      x: this.scale.transformX(pageX),
+      y: this.scale.transformY(pageY),
+    };
+  }
+
+  private getOwnPokemonAt(coords: Coords) {
+    if (this.currentVisiblePlayer !== this.humanPlayer) {
+      return undefined;
+    }
+    return this.humanPlayer.getPokemonAtLocation(
+      getMainboardLocationForCoordinates(coords) ||
+        getSideboardLocationForCoordinates(coords)
+    );
+  }
+
+  /** Moves a Pokemon to a location if it can go there, or sells it if that's in the sell area. */
+  private movePokemon(pokemon: PokemonObject, coords: Coords) {
     // Checked by position, as other objects can be drawn on top of the sell area
-    if (this.sellArea.getBounds().contains(clickCoords.x, clickCoords.y)) {
-      this.humanPlayer.sellPokemon(selectedPokemon);
+    if (this.sellArea.getBounds().contains(coords.x, coords.y)) {
+      this.humanPlayer.sellPokemon(pokemon);
       return;
     }
 
     const newLocation =
-      getMainboardLocationForCoordinates(clickCoords) ||
-      getSideboardLocationForCoordinates(clickCoords);
-    if (!newLocation) {
-      return;
+      getMainboardLocationForCoordinates(coords) ||
+      getSideboardLocationForCoordinates(coords);
+    if (newLocation) {
+      this.humanPlayer.movePokemon(pokemon, newLocation);
     }
-
-    this.humanPlayer.movePokemon(selectedPokemon, newLocation);
   }
 
   /**
