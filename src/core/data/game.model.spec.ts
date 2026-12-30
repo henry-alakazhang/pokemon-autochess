@@ -214,16 +214,21 @@ describe('individual synergy effects', () => {
         mon.currentPP = 0;
       });
 
-      tick(scene, 4000);
-
+      // the first rain is at the start of combat
       waterTypes.forEach((mon) => {
         expect(mon.statChanges.speed).toBe(1);
+      });
+
+      tick(scene, 10000);
+
+      waterTypes.forEach((mon) => {
+        expect(mon.statChanges.speed).toBe(2);
         expect(mon.currentHP).toBe(Math.round(mon.maxHP * 0.15) + 1);
-        expect(mon.statChanges.defense).toBe(1);
+        expect(mon.statChanges.defense).toBe(2);
         if (mon.maxPP) {
           expect(mon.currentPP).toBe(2);
         }
-        expect(mon.statChanges.specDefense).toBe(1);
+        expect(mon.statChanges.specDefense).toBe(2);
       });
 
       tick(scene, 10000);
@@ -231,7 +236,7 @@ describe('individual synergy effects', () => {
       // should apply again
       waterTypes.forEach((mon) => {
         // don't really need to check all of them...
-        expect(mon.statChanges.speed).toBe(2);
+        expect(mon.statChanges.speed).toBe(3);
       });
     });
 
@@ -249,9 +254,9 @@ describe('individual synergy effects', () => {
       gyarados.currentHP = 1;
       gyarados.currentPP = 0;
 
-      tick(scene, 4000);
+      tick(scene, 10000);
 
-      expect(gyarados.statChanges.speed).toBe(1);
+      expect(gyarados.statChanges.speed).toBe(2);
       expect(gyarados.currentHP).toBe(1);
       expect(gyarados.statChanges.defense).toBe(0);
       expect(gyarados.currentPP).toBe(0);
@@ -273,7 +278,6 @@ describe('individual synergy effects', () => {
       magikarp.currentHP = 1;
       magikarp.currentPP = 0;
 
-      tick(scene, 4000);
       expect(magikarp.statChanges.speed).toBe(1);
       tick(scene, 6000);
       expect(magikarp.statChanges.speed).toBe(2);
@@ -298,7 +302,7 @@ describe('individual synergy effects', () => {
       const allyAbra = getPokemonInScene(scene, 'abra');
       const enemyMudkip = getPokemonInScene(scene, 'mudkip');
 
-      tick(scene, 4000);
+      tick(scene, 10000);
 
       expect(allyAbra.statChanges.speed).toBe(0);
       expect(enemyMudkip.statChanges.speed).toBe(0);
@@ -363,9 +367,9 @@ describe('individual synergy effects', () => {
     };
 
     test.each([
-      [2, 80],
-      [3, 70],
-      [4, 55],
+      [2, 85],
+      [3, 75],
+      [4, 65],
     ])(
       'at %i, should let %i% of area damage through to the whole team',
       (count, percent) => {
@@ -384,7 +388,7 @@ describe('individual synergy effects', () => {
       const { garchomp, blissey, chesnaught } = setUp(4);
       scene.causeDamage(garchomp, blissey, { trueDamage: 400 });
       expect(blissey.maxHP - blissey.currentHP).toBe(400);
-      expect(chesnaught.maxHP - chesnaught.currentHP).toBe(55);
+      expect(chesnaught.maxHP - chesnaught.currentHP).toBe(65);
     });
   });
 

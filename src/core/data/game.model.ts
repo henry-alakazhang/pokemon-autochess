@@ -228,7 +228,36 @@ const awardSteelCoins = action(
 );
 
 /** How much area damage gets through at each tier of Flying */
-const flyingMultipliers = [0.8, 0.7, 0.55];
+const flyingMultipliers = [0.85, 0.75, 0.65];
+
+function applyRain(board: CombatScene['board'], side: 'player' | 'enemy') {
+  const waterTypes = flatten(board)
+    .filter(isDefined)
+    .filter((pokemon) => pokemon.side === side)
+    .filter((pokemon) => pokemon.basePokemon.categories.includes('water'));
+
+  const inTeam = Object.fromEntries(
+    waterTypes.map((p) => [p.basePokemon.base, true])
+  );
+
+  waterTypes.forEach((pokemon) => {
+    if (inTeam['magikarp']) {
+      pokemon.changeStats({ speed: +1 });
+    }
+    if (inTeam['mudkip']) {
+      pokemon.heal(pokemon.maxHP * 0.15);
+    }
+    if (inTeam['mareanie']) {
+      pokemon.changeStats({ defense: +1 });
+    }
+    if (inTeam['rotom_wash']) {
+      pokemon.addPP(2);
+    }
+    if (inTeam['lapras']) {
+      pokemon.changeStats({ specDefense: +1 });
+    }
+  });
+}
 
 function applyPoisonStacks(target: PokemonObject, tier: number) {
   if (tier === 0) {
@@ -378,7 +407,7 @@ After Fighting-type Pokemon use their move, their next two attacks are faster, d
   water: {
     category: 'water',
     displayName: 'Water: Rain Dance',
-    description: `Rain falls after 4 seconds and then every 10 seconds, granting effects to all your Water-type Pokemon based on the ones you have fielded.
+    description: `Rain falls at the start of combat and then every 10 seconds, granting effects to all your Water-type Pokemon based on the ones you have fielded.
 
 Rain falls faster for each additional Water-type you have.
 
@@ -388,6 +417,11 @@ Mareanie: +1 to Defense.
 Rotom-Wash: Gain 2 PP.
 Lapras: +1 to Special Defense.`,
     thresholds: [1, 2, 3, 4, 5],
+    onRoundStart({ board, side, count }) {
+      if (getSynergyTier(this, count) > 0) {
+        applyRain(board, side);
+      }
+    },
     onTimer({ board, side, count, time }) {
       const tier = getSynergyTier(this, count);
       if (tier === 0) {
@@ -395,36 +429,11 @@ Lapras: +1 to Special Defense.`,
       }
 
       const interval = 11 - tier;
-      if (time < 4 || (time - 4) % interval !== 0) {
+      if (time % interval !== 0) {
         return;
       }
 
-      const waterTypes = flatten(board)
-        .filter(isDefined)
-        .filter((pokemon) => pokemon.side === side)
-        .filter((pokemon) => pokemon.basePokemon.categories.includes('water'));
-
-      const inTeam = Object.fromEntries(
-        waterTypes.map((p) => [p.basePokemon.base, true])
-      );
-
-      waterTypes.forEach((pokemon) => {
-        if (inTeam['magikarp']) {
-          pokemon.changeStats({ speed: +1 });
-        }
-        if (inTeam['mudkip']) {
-          pokemon.heal(pokemon.maxHP * 0.15);
-        }
-        if (inTeam['mareanie']) {
-          pokemon.changeStats({ defense: +1 });
-        }
-        if (inTeam['rotom_wash']) {
-          pokemon.addPP(2);
-        }
-        if (inTeam['lapras']) {
-          pokemon.changeStats({ specDefense: +1 });
-        }
-      });
+      applyRain(board, side);
     },
   },
   flying: {
@@ -432,9 +441,9 @@ Lapras: +1 to Special Defense.`,
     displayName: 'Flying: Sky Attack',
     description: `All your Pokemon take less damage from moves and attacks which hit an area.
 
-(2) - 20% less damage
-(3) - 30% less damage
-(4) - 45% less damage`,
+(2) - 15% less damage
+(3) - 25% less damage
+(4) - 35% less damage`,
     thresholds: [2, 3, 4],
     calculateDamage({
       defender,
@@ -609,12 +618,12 @@ Poison stacks deal 1% of the target's HP at the end of each of their turns.
       let splashPerc = tier === 1 ? 0.25 : tier === 2 ? 0.35 : 0.45;
       if (isAOE) {
         splashPerc *= 0.33;
+      }
       const flying = scene.players[defender.side].synergies.find(
         ({ category }) => category === 'flying'
       );
       if (flying?.tier) {
         splashPerc *= flyingMultipliers[flying.tier - 1];
-      }
       }
 
       [
