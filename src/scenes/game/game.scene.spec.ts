@@ -55,6 +55,15 @@ describe('moving Pokemon around', () => {
     game.destroy(true);
   });
 
+  test('should show the hand only while dragging', () => {
+    scene.pressAt(benchSlot(0));
+    expect(scene.grabHand.visible).toBe(false);
+    scene.dragTo(cell(2, 4));
+    expect(scene.grabHand.visible).toBe(true);
+    scene.releaseAt(cell(2, 4));
+    expect(scene.grabHand.visible).toBe(false);
+  });
+
   test('should follow the pointer and land where it is dropped', () => {
     const { x, y } = benchSlot(0);
     scene.pressAt({ x: x + 10, y: y + 5 });

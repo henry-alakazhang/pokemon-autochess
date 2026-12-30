@@ -263,6 +263,7 @@ export class PokemonObject extends Phaser.Physics.Arcade.Sprite {
     // larger sprites need to be shifted slightly
     if (this.displayHeight === 128) {
       this.setOrigin(0.5, 0.75);
+      this.outlineSprite.setOrigin(0.5, 0.75);
     }
 
     this.setInteractive()
@@ -302,6 +303,26 @@ export class PokemonObject extends Phaser.Physics.Arcade.Sprite {
       this.bars.setPosition(x, y);
     }
     return this;
+  }
+
+  /** Distance from its position to the top of its head, as sprites have empty space above them */
+  getHeadOffset() {
+    // sprites are drawn at double size, so every second pixel is enough
+    for (let y = 0; y < this.height; y += 2) {
+      for (let x = 0; x < this.width; x += 2) {
+        if (
+          this.scene.textures.getPixelAlpha(
+            x,
+            y,
+            this.texture.key,
+            this.frame.name
+          )
+        ) {
+          return y - this.displayOriginY;
+        }
+      }
+    }
+    return -this.displayOriginY;
   }
 
   /** Draws it over the other Pokemon while it's being dragged */

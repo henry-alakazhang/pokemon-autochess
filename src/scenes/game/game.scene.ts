@@ -29,6 +29,8 @@ import { calculateBoardStrength } from './game.helpers';
 const CELL_COUNT = BENCH_SIZE;
 /** How far the pointer moves before a click becomes a drag, in canvas pixels */
 const DRAG_DISTANCE = 8;
+/** How far the hand reaches over the top of the held Pokemon's head */
+const HAND_OVERLAP = 10;
 
 /**
  * Returns the graphical x and y coordinates for a spot in the sideboard.
@@ -113,6 +115,7 @@ export class GameScene extends Phaser.Scene {
 
   humanPlayer: PlayerObject;
   sellArea: Phaser.GameObjects.Rectangle;
+  grabHand: Phaser.GameObjects.Image;
   boardLimitText: Phaser.GameObjects.Text;
 
   /** The Pokemon under the pointer while it's held down */
@@ -123,6 +126,8 @@ export class GameScene extends Phaser.Scene {
     readonly offset: Coords;
     /** False until the pointer has moved far enough to not be a click */
     dragging: boolean;
+    /** From the middle of the sprite to the bottom of the hand */
+    readonly handOffset: number;
   };
 
   /** A background for highlighting the valid regions to put Pokemon in */
@@ -204,6 +209,13 @@ export class GameScene extends Phaser.Scene {
       stopPhase();
       this.cancelDrag();
     });
+
+    this.grabHand = this.add
+      .image(0, 0, 'grab-hand')
+      // in front of the held Pokemon and its bars
+      .setDepth(5)
+      .setOrigin(0.5, 1)
+      .setVisible(false);
 
     this.input.on(
       Phaser.Input.Events.POINTER_DOWN,
@@ -421,6 +433,7 @@ export class GameScene extends Phaser.Scene {
       start: coords,
       offset: { x: pokemon.x - coords.x, y: pokemon.y - coords.y },
       dragging: false,
+      handOffset: pokemon.getHeadOffset() + HAND_OVERLAP,
     };
     // Phaser only sees the pointer while it's over the canvas, and not under the HUD
     window.addEventListener('pointermove', this.onPointerMove);
@@ -441,9 +454,11 @@ export class GameScene extends Phaser.Scene {
       }
       held.dragging = true;
       held.pokemon.toggleOutline().setLifted(true);
+      this.grabHand.setVisible(true);
       this.game.events.emit(GameEvents.HIDE_POKEMON_CARD);
     }
     held.pokemon.setPosition(x + held.offset.x, y + held.offset.y);
+    this.grabHand.setPosition(held.pokemon.x, held.pokemon.y + held.handOffset);
   }
 
   releaseAt(coords: Coords) {
@@ -462,6 +477,9 @@ export class GameScene extends Phaser.Scene {
     window.removeEventListener('pointerup', this.onPointerUp);
     window.removeEventListener('pointercancel', this.cancelDrag);
     window.removeEventListener('blur', this.cancelDrag);
+    if (held?.dragging) {
+      this.grabHand.setVisible(false);
+    }
     if (held?.dragging && held.pokemon.active) {
       held.pokemon.toggleOutline().setLifted(false);
       this.humanPlayer.resetPosition(held.pokemon);
