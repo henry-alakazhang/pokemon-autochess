@@ -10,9 +10,8 @@ import * as Tweens from '../../tweens';
 
 const getAOE = ({ x, y }: Coords) => {
   return [
-    { x, y },
     { x, y: y + 1 },
-    { x, y: y + 1 },
+    { x, y: y - 1 },
     { x: x + 1, y },
     { x: x + 1, y: y + 1 },
     { x: x + 1, y: y - 1 },
@@ -132,7 +131,8 @@ export const kingsShield = {
         const targets = getAOE(currentCoords)
           .filter((coords) => inBounds(board, coords))
           .map((coords) => board[coords.x][coords.y])
-          .filter(isDefined);
+          .filter(isDefined)
+          .filter((target) => target.side !== user.side);
 
         targets.forEach((target) => {
           // reduce their attack
