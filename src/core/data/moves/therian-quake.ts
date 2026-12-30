@@ -13,7 +13,7 @@ import { Move, MoveConfig } from '../move.model';
 
 /**
  * A 2-radius "circle" AOE
- * ordered inside -> out because `use` splices them
+ * ordered inside -> out because `use` slices them
  */
 const getAOE = ({ x, y }: Coords) => {
   return [
@@ -73,35 +73,35 @@ export const therianQuake = {
     targetCoords,
     onComplete,
   }: MoveConfig<'ground'>) {
-    let realTarget: Coords | undefined = targetCoords;
-    if (board[realTarget.x][realTarget.y]) {
-      realTarget = optimiseAOE({
-        board,
-        user,
-        range: 99,
-        getAOE,
-        targetting: 'ground',
-        needsEmpty: true,
-      });
-      if (!realTarget) {
-        onComplete();
-        return;
-      }
+    // pick somewhere else to land if a Pokemon has moved into the target
+    const landingCoords = board[targetCoords.x][targetCoords.y]
+      ? optimiseAOE({
+          board,
+          user: userCoords,
+          range: 99,
+          getAOE,
+          targetting: 'ground',
+          needsEmpty: true,
+        })
+      : targetCoords;
+    if (!landingCoords) {
+      onComplete();
+      return;
     }
 
     // immediately swap user to target position so nobody moves into it
-    board[realTarget.x][realTarget.y] = user;
+    board[landingCoords.x][landingCoords.y] = user;
     board[userCoords.x][userCoords.y] = undefined;
 
-    const facing = getFacing(userCoords, targetCoords);
+    const facing = getFacing(userCoords, landingCoords);
     user.playAnimation(facing);
 
-    const targetGraphicalCoords = getCoordinatesForMainboard(targetCoords);
+    const targetGraphicalCoords = getCoordinatesForMainboard(landingCoords);
     user.move(
       // a bit above the target location
       { x: targetGraphicalCoords.x, y: targetGraphicalCoords.y - 40 },
       {
-        duration: getGridDistance(userCoords, realTarget) * 200,
+        duration: getGridDistance(userCoords, landingCoords) * 200,
         onComplete: () => {
           let baseDamage = damage[user.basePokemon.stage - 1];
           if (user.texture.key === 'landorus') {
@@ -156,14 +156,14 @@ export const therianQuake = {
               };
 
               // damage is dealt in two waves.
-              const allTargets = getAOE(targetCoords);
+              const allTargets = getAOE(landingCoords);
               // first adjacent tiles...
-              allTargets.splice(0, 4).forEach(applyToCoords);
+              allTargets.slice(0, 4).forEach(applyToCoords);
               // then, after those finish playing, tiles one further out
               scene.time.addEvent({
                 delay: animations['rock-hit'].duration,
                 callback: () => {
-                  allTargets.splice(4).forEach(applyToCoords);
+                  allTargets.slice(4).forEach(applyToCoords);
                 },
               });
             },
