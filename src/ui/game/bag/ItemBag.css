@@ -52,26 +52,35 @@
   cursor: grabbing;
 }
 
+/* Same style as the text panel on the Pokemon card */
 .item-bag__info {
   position: fixed;
   z-index: 10;
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
+  box-sizing: border-box;
   width: 216px;
-  padding: 4px 8px;
-  border: solid var(--bag-info-side);
-  border-width: 0 6px;
-  outline: 2px solid var(--bag-info-edge);
-  background: var(--bag-info);
-  color: var(--text-bright);
+  padding: 4px 6px;
+  border: 2px solid var(--summary-outline);
+  background-color: var(--summary-panel);
+  background-image:
+    linear-gradient(
+      to bottom,
+      var(--summary-panel-grid) 0 2px,
+      transparent 2px
+    ),
+    linear-gradient(to right, var(--summary-panel-grid) 0 2px, transparent 2px);
+  background-size: 32px 32px;
+  background-position: 20px 12px;
+  color: var(--summary-text);
   text-shadow:
-    1px 0 #000,
-    0 1px #000,
-    1px 1px #000;
+    2px 0 var(--summary-text-shadow),
+    0 2px var(--summary-text-shadow),
+    2px 2px var(--summary-text-shadow);
   font-family: var(--font-narrow);
   font-size: 20px;
-  line-height: 22px;
+  line-height: 24px;
   -webkit-font-smoothing: none;
   /* Opens above the pointer, like the Pokemon card */
   transform: translateY(-100%);
@@ -79,11 +88,5 @@
 
 .item-bag__info-icon {
   flex: none;
-  width: 30px;
-  height: 30px;
-  padding: 2px;
-  border: 2px solid var(--bag-info-side);
-  border-radius: 4px;
-  background: var(--bag-slot-light);
   image-rendering: pixelated;
 }

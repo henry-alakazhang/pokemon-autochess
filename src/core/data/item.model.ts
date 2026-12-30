@@ -6,42 +6,62 @@ import type { Coords } from '../../scenes/game/combat/combat.helpers';
 import type { Effect } from './game.model';
 
 export interface Item {
+  readonly name: ItemName;
   readonly displayName: string;
   readonly description: string;
-  /** Applies to the holder for the whole fight */
   readonly effect: Effect<{ self: PokemonObject; selfCoords: Coords }>;
 }
 
-function createStatBerry(
+function createStatBerry<T extends string>(
+  name: T,
   displayName: string,
   stat: ModifiableStat,
   statName: string
-): Item {
+) {
   return {
+    name,
     displayName,
     // TODO: placeholder text
     description: `+1 ${statName}`,
     effect: {
       onRoundStart: ({ self }) => self.changeStats({ [stat]: +1 }),
-    },
+    } as Effect<{ self: PokemonObject; selfCoords: Coords }>,
   };
 }
 
-export const statBerries = {
-  'liechi-berry': createStatBerry('Liechi Berry', 'attack', 'Attack'),
-  'ganlon-berry': createStatBerry('Ganlon Berry', 'defense', 'Defense'),
-  'petaya-berry': createStatBerry('Petaya Berry', 'specAttack', 'Sp. Atk'),
-  'apicot-berry': createStatBerry('Apicot Berry', 'specDefense', 'Sp. Def'),
-  'salac-berry': createStatBerry('Salac Berry', 'speed', 'Speed'),
-};
+const rawItemData = {
+  'liechi-berry': createStatBerry(
+    'liechi-berry',
+    'Liechi Berry',
+    'attack',
+    'Attack'
+  ),
+  'ganlon-berry': createStatBerry(
+    'ganlon-berry',
+    'Ganlon Berry',
+    'defense',
+    'Defense'
+  ),
+  'petaya-berry': createStatBerry(
+    'petaya-berry',
+    'Petaya Berry',
+    'specAttack',
+    'Sp. Atk'
+  ),
+  'apicot-berry': createStatBerry(
+    'apicot-berry',
+    'Apicot Berry',
+    'specDefense',
+    'Sp. Def'
+  ),
+  'salac-berry': createStatBerry(
+    'salac-berry',
+    'Salac Berry',
+    'speed',
+    'Speed'
+  ),
+} as const;
 
-export const statBerryNames = Object.keys(
-  statBerries
-) as (keyof typeof statBerries)[];
-
-/** Also the names of the icons in assets/fx/items */
-export type ItemName = keyof typeof statBerries;
-
-export const itemData: { readonly [k in ItemName]: Item } = {
-  ...statBerries,
-};
+/** Same trick as rawPokemonData: define the ItemName type based on the raw data entries */
+export type ItemName = keyof typeof rawItemData;
+export const itemData: { readonly [k in ItemName]: Item } = rawItemData;
