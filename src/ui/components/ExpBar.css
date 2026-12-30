@@ -1,0 +1,35 @@
+.exp-bar {
+  flex: 1;
+  min-width: 100px;
+}
+
+.exp-bar__track {
+  position: relative;
+  display: block;
+  height: 4px;
+}
+
+.exp-bar__track,
+.exp-bar__track::before {
+  background: repeating-linear-gradient(
+    to right,
+    var(--line) 0 2px,
+    var(--fill) 0 calc(100% / var(--chunks))
+  );
+}
+
+.exp-bar__track {
+  --fill: var(--exp-empty);
+  --line: var(--exp-empty-line);
+}
+
+.exp-bar__track::before {
+  --fill: var(--exp-full);
+  --line: var(--exp-full-line);
+
+  content: '';
+  position: absolute;
+  inset: 0;
+  clip-path: inset(0 calc(100% - var(--filled) * 100%) 0 0);
+  transition: clip-path 0.3s ease-out;
+}

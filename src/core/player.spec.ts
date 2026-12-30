@@ -1,6 +1,6 @@
 import { describe, expect, test } from '@jest/globals';
 import { reaction } from 'mobx';
-import { getHyperRollGameMode } from './game-mode';
+import { DEFAULT_EXP, getHyperRollGameMode } from './game-mode';
 import { ShopPool } from './shop-pool';
 import { getRandomAI, takeEnemyTurn } from './ai';
 import { Player, PokemonLocation } from './player';
@@ -10,6 +10,26 @@ function createPlayer() {
   const mode = getHyperRollGameMode();
   const pool = new ShopPool([[0, 0, 100, 0, 0, 0]], ['litwick'], pokemonData);
   return new Player('Test', mode, pool);
+}
+
+function createLevelablePlayer(levels: number[]) {
+  const pool = new ShopPool([[0, 0, 100, 0, 0, 0]], ['litwick'], pokemonData);
+  return new Player(
+    'test',
+    {
+      name: 'test',
+      stages: [{ rounds: 99, damage: () => 1, gold: () => 50 }],
+      levels: levels.map((expToLevel) => ({
+        teamSize: 1,
+        expToLevel,
+        shopOdds: [0, 1, 1, 1, 1, 1],
+      })),
+      shopPool: { 1: 100, 2: 100, 3: 100, 4: 100, 5: 100 },
+      startingGold: 10,
+      exp: DEFAULT_EXP,
+    },
+    pool
+  );
 }
 
 function board(x: number): PokemonLocation {
@@ -144,5 +164,50 @@ describe('Player', () => {
     expect(player.deployed.length).toBeGreaterThan(0);
     expect(player.deployed.length).toBeLessThanOrEqual(player.teamSize);
     expect(player.gold).toBeGreaterThanOrEqual(0);
+  });
+
+  describe('EXP', () => {
+    test('should set EXP defaults', () => {
+      const player = createLevelablePlayer([8, 20]);
+      expect(player.expRates).toEqual(DEFAULT_EXP);
+    });
+
+    test('should gain EXP and level up', () => {
+      const player = createLevelablePlayer([8, 20]);
+      expect(player.level).toBe(0);
+      player.gainExp(4);
+      expect(player.level).toBe(0);
+      player.gainExp(4);
+      expect(player.level).toBe(1);
+    });
+
+    test('should carry over EXP', () => {
+      const player = createLevelablePlayer([6, 20]);
+      player.gainExp(8);
+      expect(player.level).toBe(1);
+      expect(player.exp).toBe(2);
+    });
+
+    test('should handle multiple levels at once', () => {
+      const player = createLevelablePlayer([2, 2, 20]);
+
+      player.gainExp(4);
+      expect(player.level).toBe(2);
+    });
+
+    test('should buy EXP and level up with gold when calling buyEXP', () => {
+      const player = createLevelablePlayer([8, 20]);
+      player.gold = 8;
+
+      expect(player.buyExp()).toBe(true);
+      expect(player.gold).toBe(4);
+      expect(player.exp).toBe(4);
+
+      expect(player.buyExp()).toBe(true);
+      expect(player.level).toBe(1);
+
+      // Should be out of gold
+      expect(player.buyExp()).toBe(false);
+    });
   });
 });

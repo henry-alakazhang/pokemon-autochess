@@ -91,25 +91,48 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  height: 26px;
   border-top: 2px solid var(--panel-edge-light);
   background: var(--strip-fill);
   font-family: var(--font-primary);
-  font-size: 20px;
+  font-size: 10px;
   color: var(--text-light);
   -webkit-font-smoothing: none;
 }
 
 .game-hud__tab--gold {
   left: 0;
-  padding: 0 26px 0 12px;
+  padding: 0 24px 0 8px;
   clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 100%, 0 100%);
+  font-size: 20px;
 }
 
 .game-hud__tab--odds {
   right: 0;
-  padding: 0 8px 0 22px;
+  padding: 4px 8px 4px 24px;
   clip-path: polygon(16px 0, 100% 0, 100% 100%, 0 100%);
+}
+
+.game-hud__separator {
+  width: 1px;
+  align-self: stretch;
+  background: var(--panel-edge-light);
+}
+
+.game-hud__level-info {
+  padding: 4px 0;
+  font-size: 10px;
+  display: flex;
+  flex-direction: column;
+}
+
+.game-hud__exp-bar-container {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+}
+
+.game-hud__exp-text {
+  min-width: 32px;
 }
 
 .game-hud__cost {

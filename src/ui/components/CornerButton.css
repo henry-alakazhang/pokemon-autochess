@@ -90,13 +90,9 @@
 
 .corner-button__label {
   position: relative;
-  z-index: 1;
   display: grid;
   font-family: var(--font-primary);
   font-size: 20px;
-  line-height: 26px;
-  white-space: pre-line;
-  text-transform: uppercase;
   -webkit-font-smoothing: none;
 }
 
@@ -108,6 +104,7 @@
   display: grid;
   justify-items: center;
   gap: 6px;
+  z-index: 1;
 }
 
 .corner-button__outline {

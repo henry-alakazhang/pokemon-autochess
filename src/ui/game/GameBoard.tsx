@@ -1,7 +1,7 @@
 import { CSSProperties, useEffect, useRef, useState } from 'react';
+import type { GameState } from '../../core/game-state';
 import { createGame } from '../../game';
 import { GameEvents, PokemonCardRequest } from '../../game.events';
-import type { GameState } from '../../core/game-state';
 import {
   CANVAS_HEIGHT,
   CANVAS_WIDTH,

@@ -1,14 +1,14 @@
 import { observer } from 'mobx-react-lite';
 import type { GameState } from '../../core/game-state';
-import { REROLL_COST } from '../../core/player';
-import { CornerButton } from '../components/CornerButton';
+import { CornerButton, CornerButtonLabel } from '../components/CornerButton';
+import { ExpBar } from '../components/ExpBar';
 import { FightButton } from '../components/FightButton';
 import { MenuButton } from '../components/MenuButton';
+import { CombatTimer } from './CombatTimer';
+import { DamageChart } from './DamageChart';
 import { NextCombat } from './NextCombat';
 import { PlayerList } from './PlayerList';
 import { ResultBanner } from './ResultBanner';
-import { DamageChart } from './DamageChart';
-import { CombatTimer } from './CombatTimer';
 import { Shop, ShopOdds } from './Shop';
 import { SynergyList } from './SynergyList';
 import './game-hud.css';
@@ -19,7 +19,8 @@ interface Props {
 }
 
 export const GameHud = observer(function GameHud({ state, onExit }: Props) {
-  const { stageIndex, round, stage, viewedPlayer, phase, combat } = state;
+  const { stageIndex, round, stage, humanPlayer, viewedPlayer, phase, combat } =
+    state;
 
   return (
     <div className="game-hud">
@@ -58,26 +59,64 @@ export const GameHud = observer(function GameHud({ state, onExit }: Props) {
 
       <div className="game-hud__bottom">
         <div className="game-hud__tab game-hud__tab--gold">
+          <div className="game-hud__level-info">
+            Dex Level: {humanPlayer.level}
+            <div className="game-hud__exp-bar-container">
+              <ExpBar
+                value={humanPlayer.exp}
+                max={humanPlayer.expToLevel}
+                chunkSize={humanPlayer.expRates?.buyGain ?? 999}
+              />
+              <span className="game-hud__exp-text">
+                {humanPlayer.expToLevel ? humanPlayer.exp : '-'}/
+                {humanPlayer.expToLevel ?? '-'}
+              </span>
+            </div>
+          </div>
+          <span className="game-hud__separator"></span>
           <img className="shop__ball" src="assets/fx/pokeball-1.png" alt="" />
-          {viewedPlayer.gold}
+          {humanPlayer.gold}
         </div>
         <div className="game-hud__tab game-hud__tab--odds">
           <ShopOdds state={state} />
         </div>
-        {/* TODO: buy levels */}
-        <CornerButton tone="bag" corner="bottom-left">
-          {`Level\n${viewedPlayer.level}`}
+        <CornerButton
+          tone="bag"
+          corner="bottom-left"
+          disabled={
+            !humanPlayer.expToLevel ||
+            humanPlayer.gold < (humanPlayer.expRates?.buyCost ?? 0)
+          }
+          onClick={() => humanPlayer.buyExp()}
+        >
+          {(humanPlayer.expRates && humanPlayer.expToLevel && (
+            <>
+              <CornerButtonLabel text="Upgrade" />
+              <img src="assets/ui/upgrade.png" alt="" />
+              <span className="game-hud__cost bw-text">
+                {humanPlayer.expRates?.buyCost}
+                <img
+                  className="shop__ball"
+                  src="assets/fx/pokeball-1.png"
+                  alt=""
+                />
+              </span>
+            </>
+          )) ||
+            (humanPlayer.expRates && (
+              <CornerButtonLabel text="Max level" />
+            )) || <CornerButtonLabel text="Auto levels" />}
         </CornerButton>
         <Shop state={state} />
         <CornerButton
           tone="run"
-          aria-label="Reroll"
-          disabled={phase !== 'prep'}
+          disabled={humanPlayer.gold < humanPlayer.rerollCost}
           onClick={() => state.rerollShop()}
         >
+          <CornerButtonLabel text="Refresh" />
           <img src="assets/ui/reroll.png" alt="" />
           <span className="game-hud__cost bw-text">
-            {REROLL_COST}
+            {humanPlayer.rerollCost}
             <img className="shop__ball" src="assets/fx/pokeball-1.png" alt="" />
           </span>
         </CornerButton>
