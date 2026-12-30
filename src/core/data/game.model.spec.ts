@@ -416,17 +416,39 @@ describe('individual synergy effects', () => {
       );
 
       // Should have healed Chesnaught
-      expect(chesnaught.currentHP).toEqual(1 + 0.15 * 100);
+      expect(chesnaught.currentHP).toEqual(1 + 0.1 * 100);
 
       // After 4 seconds, should deal damage to enemy.
       const prevEnemyHP = enemyPokemon.currentHP;
       tick(scene, 4000);
       // Deals 100% of the healing received to the target
-      expect(enemyPokemon.currentHP).toEqual(prevEnemyHP - 15);
+      expect(enemyPokemon.currentHP).toEqual(prevEnemyHP - 10);
 
       // should not deal any further damage
       tick(scene, 4000);
-      expect(enemyPokemon.currentHP).toEqual(prevEnemyHP - 15);
+      expect(enemyPokemon.currentHP).toEqual(prevEnemyHP - 10);
+    });
+
+    test.each([
+      [2, 10],
+      [3, 15],
+      [4, 20],
+    ])('at %i, should deal the same damage as it healed', (count, healing) => {
+      scene = startTestingCombatScene(game, gameScene, {
+        player: createPlayer({
+          scene: gameScene,
+          board: [{ name: 'chesnaught', location: { x: 0, y: 3 } }],
+          synergies: [['grass', count]],
+        }),
+      });
+      const chesnaught = getPokemonInScene(scene, 'chesnaught');
+      const enemy = getPokemonInScene(scene, ({ side }) => side === 'enemy');
+      chesnaught.currentHP = 1;
+      scene.causeDamage(chesnaught, enemy, { trueDamage: 100 });
+      const prevEnemyHP = enemy.currentHP;
+      tick(scene, 4000);
+      expect(chesnaught.currentHP).toBe(1 + healing);
+      expect(enemy.currentHP).toBe(prevEnemyHP - healing);
     });
 
     test('should deal damage shared among all enemies', async () => {
@@ -451,7 +473,7 @@ describe('individual synergy effects', () => {
       const enemy1 = getPokemonInScene(scene, 'aegislash');
       const enemy2 = getPokemonInScene(scene, 'beedrill');
 
-      // 200 damage = 30 healing
+      // 200 damage = 20 healing
       scene.causeDamage(
         chesnaught,
         enemy1,
@@ -461,9 +483,9 @@ describe('individual synergy effects', () => {
 
       tick(scene, 4000);
 
-      // Should have dealt 30 / 2 = 15 damage to each of the enemies
-      expect(enemy1.currentHP).toEqual(enemy1.maxHP - 200 - 15);
-      expect(enemy2.currentHP).toEqual(enemy2.maxHP - 15);
+      // Should have dealt 20 / 2 = 10 damage to each of the enemies
+      expect(enemy1.currentHP).toEqual(enemy1.maxHP - 200 - 10);
+      expect(enemy2.currentHP).toEqual(enemy2.maxHP - 10);
     });
   });
 

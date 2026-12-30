@@ -460,9 +460,9 @@ Lapras: +1 to Special Defense.`,
     displayName: 'Grass: Absorb',
     description: `Grass types recover HP when dealing damage. Every 4 seconds, deal damage based on health recovered, split among all enemies.
 
-(2) - Heal 15% of damage
-(3) - Heal 25% of damage
-(4) - Heal 40% of damage`,
+(2) - Heal 10% of damage
+(3) - Heal 15% of damage
+(4) - Heal 20% of damage`,
     thresholds: [2, 3, 4],
     onHit({ scene, attacker, damage, count }) {
       // TODO add animation for healing?
@@ -473,13 +473,13 @@ Lapras: +1 to Special Defense.`,
       let healAmount = 0;
       switch (tier) {
         case 1:
-          healAmount = damage * 0.15;
+          healAmount = damage * 0.1;
           break;
         case 2:
-          healAmount = damage * 0.25;
+          healAmount = damage * 0.15;
           break;
         case 3:
-          healAmount = damage * 0.4;
+          healAmount = damage * 0.2;
           break;
         default: // nothing
       }
@@ -497,13 +497,12 @@ Lapras: +1 to Special Defense.`,
         return;
       }
 
-      const healPerc = tier === 1 ? 1 : tier === 2 ? 1.5 : 2;
       const healingDone = scene.data.get(this.category) || 0;
       // split damage among all targets
       const targets = flatten(board).filter(
         (pokemon) => pokemon && pokemon?.side !== side
       );
-      const damage = Math.floor((healingDone * healPerc) / targets.length);
+      const damage = Math.floor(healingDone / targets.length);
       targets.forEach((target) => {
         target?.takeDamage(damage);
       });
