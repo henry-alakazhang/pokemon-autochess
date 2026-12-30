@@ -29,7 +29,6 @@
   display: block;
 }
 
-/* Opens above and to the right of the anchor, flipped by GameScreen when it would leave the canvas */
 .game-screen__card {
   position: absolute;
   pointer-events: auto;
