@@ -16,10 +16,12 @@ import {
   CombatSceneData,
 } from './combat/combat.scene';
 import {
+  CANVAS_HEIGHT,
+  CANVAS_WIDTH,
   CELL_WIDTH,
   GRID_X,
   GRID_Y,
-  LEFT_GAP,
+  SHOP_TOP,
   SIDEBOARD_X,
   SIDEBOARD_Y,
   SPRITE_OFFSET_Y,
@@ -100,6 +102,11 @@ export function getSideboardLocationForCoordinates({
   };
 }
 
+/** Returns whether a graphical coordinate is on the bar with the shop, which is where you sell */
+function isOverShop({ x, y }: Coords) {
+  return x >= 0 && x < CANVAS_WIDTH && y >= SHOP_TOP && y < CANVAS_HEIGHT;
+}
+
 export class GameScene extends Phaser.Scene {
   static readonly KEY = 'GameScene';
   private state: GameState;
@@ -114,7 +121,6 @@ export class GameScene extends Phaser.Scene {
   }
 
   humanPlayer: PlayerObject;
-  sellArea: Phaser.GameObjects.Rectangle;
   grabHand: Phaser.GameObjects.Image;
   boardLimitText: Phaser.GameObjects.Text;
 
@@ -225,18 +231,6 @@ export class GameScene extends Phaser.Scene {
         }
       }
     );
-
-    this.sellArea = this.add
-      // TODO: move selling to the shop. This covers the bonus slots.
-      .rectangle(
-        LEFT_GAP.left + LEFT_GAP.width / 2,
-        LEFT_GAP.top + LEFT_GAP.height / 2,
-        LEFT_GAP.width,
-        LEFT_GAP.height,
-        0xff0000, // color: red
-        0.2 // alpha: mostly transparent
-      )
-      .setVisible(false);
   }
 
   update() {
@@ -244,7 +238,6 @@ export class GameScene extends Phaser.Scene {
 
     // show the places a Pokemon can go while it's being dragged
     this.prepGridHighlight.setVisible(!!this.held?.dragging);
-    this.sellArea.setVisible(!!this.held?.dragging);
   }
 
   async startCombat() {
@@ -459,6 +452,7 @@ export class GameScene extends Phaser.Scene {
       held.dragging = true;
       held.pokemon.longPress = false;
       this.game.canvas.classList.add('dragging');
+      this.state.setHeldPokemon(held.pokemon.name);
       this.game.events.emit(GameEvents.HIDE_POKEMON_CARD);
     }
     held.pokemon.setPosition(x + held.offset.x, y + held.offset.y);
@@ -482,6 +476,7 @@ export class GameScene extends Phaser.Scene {
     window.removeEventListener('pointercancel', this.cancelDrag);
     window.removeEventListener('blur', this.cancelDrag);
     this.game.canvas.classList.remove('dragging');
+    this.state.setHeldPokemon(undefined);
     this.grabHand.setVisible(false);
     if (held?.pokemon.active) {
       held.pokemon.toggleOutline().setLifted(false);
@@ -516,10 +511,9 @@ export class GameScene extends Phaser.Scene {
     );
   }
 
-  /** Moves a Pokemon to a location if it can go there, or sells it if that's in the sell area. */
+  /** Moves a Pokemon to a location if it can go there, or sells it if that's on the shop. */
   private movePokemon(pokemon: PokemonObject, coords: Coords) {
-    // Checked by position, as other objects can be drawn on top of the sell area
-    if (this.sellArea.getBounds().contains(coords.x, coords.y)) {
+    if (isOverShop(coords)) {
       this.humanPlayer.sellPokemon(pokemon);
       return;
     }

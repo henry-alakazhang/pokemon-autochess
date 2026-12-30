@@ -284,14 +284,18 @@ export class Player {
     return { added, index, evolutions };
   }
 
+  getSellPrice(name: PokemonName) {
+    const { tier, stage } = this.pool.pokemonData[name];
+    return tier + 2 * (stage - 1);
+  }
+
   sellPokemon(id: number) {
     const location = this.locate(id);
     if (!location) {
       return;
     }
     const unit = this.at(location)!;
-    const { tier, stage } = this.pool.pokemonData[unit.name];
-    this.gold += tier + 2 * (stage - 1);
+    this.gold += this.getSellPrice(unit.name);
     this.pool.returnToShop(unit.name);
     this.put(location, undefined);
   }

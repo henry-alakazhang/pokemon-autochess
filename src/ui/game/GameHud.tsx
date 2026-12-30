@@ -20,8 +20,16 @@ interface Props {
 }
 
 export const GameHud = observer(function GameHud({ state, onExit }: Props) {
-  const { stageIndex, round, stage, humanPlayer, viewedPlayer, phase, combat } =
-    state;
+  const {
+    stageIndex,
+    round,
+    stage,
+    humanPlayer,
+    viewedPlayer,
+    heldPokemon,
+    phase,
+    combat,
+  } = state;
 
   return (
     <div className="game-hud">
@@ -123,6 +131,12 @@ export const GameHud = observer(function GameHud({ state, onExit }: Props) {
             <PokeballIcon />
           </span>
         </CornerButton>
+        {heldPokemon && (
+          <div className="game-hud__sell bw-text">
+            Sell for {humanPlayer.getSellPrice(heldPokemon)}
+            <PokeballIcon />
+          </div>
+        )}
       </div>
     </div>
   );
