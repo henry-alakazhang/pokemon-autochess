@@ -998,6 +998,9 @@ After 10 seconds in combat, your Gimmighoul will use its move. Its effects upgra
         const enemies = flatten(board)
           .filter(isDefined)
           .filter((pokemon) => pokemon.side !== side);
+        if (!allies.length) {
+          return;
+        }
 
         const lowestHPAlly = allies.reduce((lowest, current) =>
           current.currentHP < lowest.currentHP ? current : lowest
