@@ -437,7 +437,7 @@ export function getRandomTarget({
  * The minimum is 0.5 APS / 2 seconds per attack (no upper cap)
  */
 export function getTurnDelay(pokemon: Pokemon) {
-  const aps = (pokemon.speed + 25) / 175;
+  const aps = (pokemon.speed + 50) / 200;
   return Math.min(1000 / aps, 2000);
 }
 
