@@ -214,11 +214,11 @@ describe('individual synergy effects', () => {
         mon.currentPP = 0;
       });
 
-      tick(scene, 12000);
+      tick(scene, 4000);
 
       waterTypes.forEach((mon) => {
         expect(mon.statChanges.speed).toBe(1);
-        expect(mon.currentHP).toBe(mon.maxHP * 0.1 + 1);
+        expect(mon.currentHP).toBe(Math.round(mon.maxHP * 0.15) + 1);
         expect(mon.statChanges.defense).toBe(1);
         if (mon.maxPP) {
           expect(mon.currentPP).toBe(2);
@@ -226,7 +226,7 @@ describe('individual synergy effects', () => {
         expect(mon.statChanges.specDefense).toBe(1);
       });
 
-      tick(scene, 12000);
+      tick(scene, 10000);
 
       // should apply again
       waterTypes.forEach((mon) => {
@@ -249,7 +249,7 @@ describe('individual synergy effects', () => {
       gyarados.currentHP = 1;
       gyarados.currentPP = 0;
 
-      tick(scene, 12000);
+      tick(scene, 4000);
 
       expect(gyarados.statChanges.speed).toBe(1);
       expect(gyarados.currentHP).toBe(1);
@@ -257,7 +257,7 @@ describe('individual synergy effects', () => {
       expect(gyarados.currentPP).toBe(0);
       expect(gyarados.statChanges.specDefense).toBe(0);
 
-      tick(scene, 12000);
+      tick(scene, 10000);
     });
 
     test('should apply effects faster at higher tiers', async () => {
@@ -273,9 +273,10 @@ describe('individual synergy effects', () => {
       magikarp.currentHP = 1;
       magikarp.currentPP = 0;
 
-      tick(scene, 8000);
-
+      tick(scene, 4000);
       expect(magikarp.statChanges.speed).toBe(1);
+      tick(scene, 6000);
+      expect(magikarp.statChanges.speed).toBe(2);
     });
 
     test('should not apply effects to non-water-types or enemies', async () => {
@@ -297,7 +298,7 @@ describe('individual synergy effects', () => {
       const allyAbra = getPokemonInScene(scene, 'abra');
       const enemyMudkip = getPokemonInScene(scene, 'mudkip');
 
-      tick(scene, 12000);
+      tick(scene, 4000);
 
       expect(allyAbra.statChanges.speed).toBe(0);
       expect(enemyMudkip.statChanges.speed).toBe(0);

@@ -378,12 +378,12 @@ After Fighting-type Pokemon use their move, their next two attacks are faster, d
   water: {
     category: 'water',
     displayName: 'Water: Rain Dance',
-    description: `Rain falls every 12 seconds, granting effects to all your Water-type Pokemon based on the ones you have fielded.
+    description: `Rain falls after 4 seconds and then every 10 seconds, granting effects to all your Water-type Pokemon based on the ones you have fielded.
 
 Rain falls faster for each additional Water-type you have.
 
 Magikarp: +1 to Speed.
-Mudkip: Restore 10% of HP.
+Mudkip: Restore 15% of HP.
 Mareanie: +1 to Defense.
 Rotom-Wash: Gain 2 PP.
 Lapras: +1 to Special Defense.`,
@@ -394,8 +394,8 @@ Lapras: +1 to Special Defense.`,
         return;
       }
 
-      const interval = 13 - tier;
-      if (time % interval !== 0) {
+      const interval = 11 - tier;
+      if (time < 4 || (time - 4) % interval !== 0) {
         return;
       }
 
@@ -413,7 +413,7 @@ Lapras: +1 to Special Defense.`,
           pokemon.changeStats({ speed: +1 });
         }
         if (inTeam['mudkip']) {
-          pokemon.heal(pokemon.maxHP * 0.1);
+          pokemon.heal(pokemon.maxHP * 0.15);
         }
         if (inTeam['mareanie']) {
           pokemon.changeStats({ defense: +1 });
