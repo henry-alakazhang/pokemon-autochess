@@ -25,7 +25,7 @@ function createStatBerry<T extends string>(
     description: `+1 ${statName}`,
     effect: {
       onRoundStart: ({ self }) => self.changeStats({ [stat]: +1 }),
-    } as Effect<{ self: PokemonObject; selfCoords: Coords }>,
+    } satisfies Item['effect'],
   };
 }
 
