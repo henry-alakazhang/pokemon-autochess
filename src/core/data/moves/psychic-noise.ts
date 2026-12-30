@@ -49,7 +49,9 @@ export const psychicNoise = {
           .filter((coords) => inBounds(scene.board, coords))
           .map((coords) => scene.board[coords.x][coords.y])
           .filter((pokemon) => pokemon?.side !== user.side)
-          .forEach((adjacent) => adjacent?.addStatus('healReduction', 6000));
+          .forEach((adjacent) =>
+            adjacent?.addStatus('healReduction', 6000, 0.4)
+          );
 
         onComplete();
       });
