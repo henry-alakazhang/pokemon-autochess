@@ -8,10 +8,11 @@ import {
   GRID_Y,
 } from '../../scenes/game/board-layout';
 import { GameScene } from '../../scenes/game/game.scene';
-import { BoardBackdrop } from './BoardBackdrop';
+import { BoardBackdrop } from './backdrops/BoardBackdrop';
 import { GameHud } from './GameHud';
-import { HudBackdrop } from './HudBackdrop';
-import { PokemonCard } from './PokemonCard';
+import { HudBackdrop } from './backdrops/HudBackdrop';
+import { PokemonCard } from './pokemon-card/PokemonCard';
+import './GameScreen.css';
 
 const HEADER_HEIGHT = 32;
 const SHOP_HEIGHT = 126;
@@ -38,7 +39,7 @@ interface Props {
   onExit: () => void;
 }
 
-export function GameBoard({ state, onProgress, onExit }: Props) {
+export function GameScreen({ state, onProgress, onExit }: Props) {
   const container = useRef<HTMLDivElement>(null);
   const [readyGame, setReadyGame] = useState<Phaser.Game>();
   const [card, setCard] = useState<PokemonCardRequest>();
@@ -96,17 +97,17 @@ export function GameBoard({ state, onProgress, onExit }: Props) {
   }, [readyGame]);
 
   return (
-    <div className="game-board" style={SIZES}>
+    <div className="game-screen" style={SIZES}>
       <HudBackdrop
         width={WIDTH}
         height={HEIGHT}
         centreY={HEADER_HEIGHT + GRID_Y}
       />
-      <div className="game-board__stage">
+      <div className="game-screen__stage">
         <BoardBackdrop />
         <div
           ref={container}
-          className="game-canvas"
+          className="game-screen__canvas"
           onContextMenu={(event) => event.preventDefault()}
           // Capture so this runs before Phaser, which may open a new card for the same click
           onPointerDownCapture={() => setCard(undefined)}
@@ -114,9 +115,9 @@ export function GameBoard({ state, onProgress, onExit }: Props) {
       </div>
       {state && <GameHud state={state} onExit={onExit} />}
       {state && card && readyGame && (
-        <div className="game-board__stage game-board__stage--overlay">
+        <div className="game-screen__stage game-screen__stage--overlay">
           <div
-            className="game-board__card"
+            className="game-screen__card"
             style={{
               left: `${(card.x / readyGame.scale.width) * 100}%`,
               top: `${(card.y / readyGame.scale.height) * 100}%`,

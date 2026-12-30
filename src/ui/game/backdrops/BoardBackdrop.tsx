@@ -1,5 +1,5 @@
 import type { CSSProperties } from 'react';
-import { BENCH_SIZE, BOARD_WIDTH } from '../../core/board-size';
+import { BENCH_SIZE, BOARD_WIDTH } from '../../../core/board-size';
 import {
   BONUS_SLOTS,
   CELL_WIDTH,
@@ -8,8 +8,8 @@ import {
   ITEM_TRAY,
   SIDEBOARD_X,
   SIDEBOARD_Y,
-} from '../../scenes/game/board-layout';
-import './board-backdrop.css';
+} from '../../../scenes/game/board-layout';
+import './BoardBackdrop.css';
 
 const ARENA_WALLPAPER = 'arena';
 const BENCH_WALLPAPER = 'forest';

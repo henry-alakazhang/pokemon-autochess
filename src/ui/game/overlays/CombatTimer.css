@@ -1,0 +1,16 @@
+.combat-timer {
+  width: 54px;
+  border: solid var(--strip-line);
+  border-width: 2px 0;
+  background: var(--strip-fill);
+  font-family: var(--font-primary);
+  font-size: 20px;
+  line-height: 28px;
+  text-align: center;
+  color: var(--text-light);
+  -webkit-font-smoothing: none;
+}
+
+.combat-timer--sped-up {
+  background: #884400;
+}

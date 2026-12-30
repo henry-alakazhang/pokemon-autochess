@@ -1,4 +1,4 @@
-.game-board {
+.game-screen {
   position: relative;
   margin: 8px;
   box-shadow:
@@ -7,7 +7,7 @@
     0 0 0 8px var(--panel-edge);
 }
 
-.game-board__stage {
+.game-screen__stage {
   position: absolute;
   left: calc(50% - var(--canvas-width) / 2);
   top: var(--header-height);
@@ -15,22 +15,22 @@
   height: var(--canvas-height);
 }
 
-.game-board__stage--overlay {
+.game-screen__stage--overlay {
   pointer-events: none;
 }
 
-.game-canvas {
+.game-screen__canvas {
   position: absolute;
   inset: 0;
   color: #000;
 }
 
-.game-canvas canvas {
+.game-screen__canvas canvas {
   display: block;
 }
 
-/* Opens above and to the right of the anchor, flipped by GameBoard when it would leave the canvas */
-.game-board__card {
+/* Opens above and to the right of the anchor, flipped by GameScreen when it would leave the canvas */
+.game-screen__card {
   position: absolute;
   pointer-events: auto;
 }

@@ -22,11 +22,3 @@
     2px 2px var(--text-light-shadow);
   -webkit-font-smoothing: none;
 }
-
-.bw-text--on-light {
-  color: var(--text-dark);
-  text-shadow:
-    2px 0 var(--text-dark-shadow),
-    0 2px var(--text-dark-shadow),
-    2px 2px var(--text-dark-shadow);
-}

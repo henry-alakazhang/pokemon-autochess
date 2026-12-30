@@ -1,7 +1,7 @@
 import { observer } from 'mobx-react-lite';
-import type { GameState } from '../../core/game-state';
-import { Panel } from '../components/Panel';
-import './combat-hud.css';
+import type { GameState } from '../../../core/game-state';
+import { Panel } from '../../components/Panel';
+import './ResultBanner.css';
 
 function getResultText(state: GameState) {
   if (state.result === 'win') {
@@ -31,12 +31,8 @@ export const ResultBanner = observer(function ResultBanner({
   }
 
   return (
-    <Panel
-      className={
-        state.result === 'win' ? 'game-banner game-banner--win' : 'game-banner'
-      }
-    >
-      <span className="bw-text game-banner__text">{text}</span>
+    <Panel className="result-banner">
+      <span className="bw-text">{text}</span>
     </Panel>
   );
 });

@@ -4,7 +4,7 @@ import {
   getHyperRollGameMode,
 } from '../../core/game-mode';
 import { MenuButton } from '../components/MenuButton';
-import './menu.css';
+import './MainMenu.css';
 
 const options = [
   { label: 'Play Hyper Roll (1P)', getMode: getHyperRollGameMode },

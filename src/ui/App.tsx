@@ -1,8 +1,7 @@
 import { useCallback, useState } from 'react';
 import { GameState } from '../core/game-state';
-import { GameBoard } from './game/GameBoard';
+import { GameScreen } from './game/GameScreen';
 import { MainMenu } from './menu/MainMenu';
-import './game/game.css';
 
 export function App() {
   const [game, setGame] = useState<GameState>();
@@ -19,7 +18,7 @@ export function App() {
         />
       )}
       <main hidden={!game}>
-        <GameBoard state={game} onProgress={setProgress} onExit={exit} />
+        <GameScreen state={game} onProgress={setProgress} onExit={exit} />
       </main>
       <footer className="description">
         <p>

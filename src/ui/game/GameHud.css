@@ -8,9 +8,9 @@
   grid-template-columns: minmax(0, 1fr) var(--canvas-width) minmax(0, 1fr);
   grid-template-rows: var(--header-height) var(--canvas-height) minmax(0, 1fr);
   grid-template-areas:
-    'header  header header'
-    'synergy canvas sidebar'
-    'bottom  bottom bottom';
+    'header    header header'
+    'synergies canvas sidebar'
+    'shop      shop   shop';
   pointer-events: none;
 }
 
@@ -33,6 +33,12 @@
 
 .game-hud__opponent {
   color: var(--strip-line);
+}
+
+.game-hud__synergies {
+  grid-area: synergies;
+  place-self: start;
+  margin: 8px 0 0 8px;
 }
 
 .game-hud__sidebar {
@@ -65,9 +71,24 @@
   pointer-events: auto;
 }
 
+/* In the gap beside the mainboard's top right corner */
+.game-hud__timer {
+  grid-area: canvas;
+  align-self: start;
+  justify-self: end;
+  margin: 12px 14px 0 0;
+}
+
+/* Centred on the mainboard */
+.game-hud__result {
+  grid-area: canvas;
+  place-self: center;
+  transform: translateY(var(--board-offset-y));
+}
+
 /* One bar for the shop and the buttons at either end of it */
 .game-hud__bottom {
-  grid-area: bottom;
+  grid-area: shop;
   position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);

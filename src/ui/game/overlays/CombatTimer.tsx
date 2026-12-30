@@ -1,6 +1,6 @@
 import { observer } from 'mobx-react-lite';
-import type { GameState } from '../../core/game-state';
-import './combat-hud.css';
+import type { GameState } from '../../../core/game-state';
+import './CombatTimer.css';
 
 export const CombatTimer = observer(function CombatTimer({
   state,

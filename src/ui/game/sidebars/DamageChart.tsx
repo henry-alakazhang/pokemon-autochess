@@ -1,7 +1,7 @@
 import { observer } from 'mobx-react-lite';
-import type { GameState } from '../../core/game-state';
-import { getBaseTexture } from '../../helpers';
-import './damage-chart.css';
+import type { GameState } from '../../../core/game-state';
+import { getBaseTexture } from '../../../helpers';
+import './DamageChart.css';
 
 interface Props {
   state: GameState;

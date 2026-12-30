@@ -1,6 +1,6 @@
-import type { NeutralRound } from '../../core/game-mode';
-import { getBaseTexture } from '../../helpers';
-import './next-combat.css';
+import type { NeutralRound } from '../../../core/game-mode';
+import { getBaseTexture } from '../../../helpers';
+import './NextCombat.css';
 
 interface Props {
   round?: NeutralRound;

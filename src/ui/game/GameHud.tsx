@@ -4,14 +4,15 @@ import { CornerButton, CornerButtonLabel } from '../components/CornerButton';
 import { ExpBar } from '../components/ExpBar';
 import { FightButton } from '../components/FightButton';
 import { MenuButton } from '../components/MenuButton';
-import { CombatTimer } from './CombatTimer';
-import { DamageChart } from './DamageChart';
-import { NextCombat } from './NextCombat';
-import { PlayerList } from './PlayerList';
-import { ResultBanner } from './ResultBanner';
-import { Shop, ShopOdds } from './Shop';
-import { SynergyList } from './SynergyList';
-import './game-hud.css';
+import { PokeballIcon } from '../components/PokeballIcon';
+import { CombatTimer } from './overlays/CombatTimer';
+import { ResultBanner } from './overlays/ResultBanner';
+import { Shop, ShopOdds } from './shop/Shop';
+import { DamageChart } from './sidebars/DamageChart';
+import { NextCombat } from './sidebars/NextCombat';
+import { PlayerList } from './sidebars/PlayerList';
+import { SynergyList } from './sidebars/SynergyList';
+import './GameHud.css';
 
 interface Props {
   state: GameState;
@@ -33,10 +34,12 @@ export const GameHud = observer(function GameHud({ state, onExit }: Props) {
         )}
       </header>
 
-      <SynergyList
-        key={viewedPlayer.playerName}
-        synergies={viewedPlayer.synergies}
-      />
+      <div className="game-hud__synergies">
+        <SynergyList
+          key={viewedPlayer.playerName}
+          synergies={viewedPlayer.synergies}
+        />
+      </div>
 
       <aside className="game-hud__sidebar">
         <PlayerList state={state} />
@@ -54,8 +57,12 @@ export const GameHud = observer(function GameHud({ state, onExit }: Props) {
           <MenuButton onClick={onExit}>Exit game</MenuButton>
         </div>
       )}
-      <CombatTimer state={state} />
-      <ResultBanner state={state} />
+      <div className="game-hud__timer">
+        <CombatTimer state={state} />
+      </div>
+      <div className="game-hud__result">
+        <ResultBanner state={state} />
+      </div>
 
       <div className="game-hud__bottom">
         <div className="game-hud__tab game-hud__tab--gold">
@@ -74,7 +81,7 @@ export const GameHud = observer(function GameHud({ state, onExit }: Props) {
             </div>
           </div>
           <span className="game-hud__separator"></span>
-          <img className="shop__ball" src="assets/fx/pokeball-1.png" alt="" />
+          <PokeballIcon />
           {humanPlayer.gold}
         </div>
         <div className="game-hud__tab game-hud__tab--odds">
@@ -95,11 +102,7 @@ export const GameHud = observer(function GameHud({ state, onExit }: Props) {
               <img src="assets/ui/upgrade.png" alt="" />
               <span className="game-hud__cost bw-text">
                 {humanPlayer.expRates?.buyCost}
-                <img
-                  className="shop__ball"
-                  src="assets/fx/pokeball-1.png"
-                  alt=""
-                />
+                <PokeballIcon />
               </span>
             </>
           )) ||
@@ -117,7 +120,7 @@ export const GameHud = observer(function GameHud({ state, onExit }: Props) {
           <img src="assets/ui/reroll.png" alt="" />
           <span className="game-hud__cost bw-text">
             {humanPlayer.rerollCost}
-            <img className="shop__ball" src="assets/fx/pokeball-1.png" alt="" />
+            <PokeballIcon />
           </span>
         </CornerButton>
       </div>

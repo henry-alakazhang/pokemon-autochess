@@ -1,11 +1,7 @@
 .synergy-list {
-  grid-area: synergy;
-  align-self: start;
-  justify-self: start;
   display: flex;
   flex-direction: column;
   gap: 2px;
-  margin: 8px 0 0 8px;
   pointer-events: auto;
 }
 
@@ -122,14 +118,14 @@
   height: 22px;
 }
 
-.synergy-pager {
+.synergy-list__pager {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 2px;
   margin-top: auto;
 }
 
-.synergy-pager button {
+.synergy-list__pager button {
   padding: 0;
   border: 0;
   background-color: var(--menu-button-fill);
@@ -145,11 +141,11 @@
   cursor: pointer;
 }
 
-.synergy-pager button:enabled:hover {
+.synergy-list__pager button:enabled:hover {
   background-color: var(--panel-selected-fill);
 }
 
-.synergy-pager button:disabled {
+.synergy-list__pager button:disabled {
   cursor: default;
   opacity: 0.5;
 }
@@ -165,12 +161,12 @@
   padding-left: 6px;
 }
 
-.synergy-tooltip .synergy-tooltip__title {
+.synergy-tooltip__title {
   color: var(--text-bright);
 }
 
 /* Normal text with the type colour as its shadow */
-.synergy-tooltip .synergy-tooltip__title--type {
+.synergy-tooltip__title--type {
   color: var(--text-light);
   text-shadow:
     2px 0 var(--type-colour),
@@ -178,25 +174,25 @@
     2px 2px var(--type-colour);
 }
 
-.synergy-tooltip .synergy-tooltip__description {
+.synergy-tooltip__description {
   font-family: var(--font-narrow);
   line-height: 24px;
   white-space: pre-line;
 }
 
-.synergy-tooltip__pokemon {
+.synergy-tooltip__team {
   display: flex;
   flex-wrap: wrap;
 }
 
-.synergy-pokemon {
+.synergy-tooltip__pokemon {
   position: relative;
   width: 48px;
   height: 44px;
 }
 
 /* First frame of the mini sprite sheet. The sprites have wide margins, so they overlap */
-.synergy-pokemon__mini {
+.synergy-tooltip__pokemon-mini {
   position: absolute;
   top: -12px;
   left: -8px;
@@ -207,7 +203,7 @@
   pointer-events: none;
 }
 
-.panel.synergy-pokemon__tooltip {
+.synergy-tooltip__pokemon-name {
   position: absolute;
   z-index: 1;
   bottom: 100%;
@@ -221,18 +217,12 @@
   pointer-events: none;
 }
 
-.synergy-pokemon:hover .synergy-pokemon__tooltip {
+.synergy-tooltip__pokemon:hover .synergy-tooltip__pokemon-name {
   display: flex;
 }
 
-.synergy-pokemon__cost {
+.synergy-tooltip__pokemon-cost {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-}
-
-.synergy-pokemon__cost img {
-  width: 15px;
-  height: 15px;
-  image-rendering: pixelated;
 }

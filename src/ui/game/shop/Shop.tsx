@@ -1,9 +1,10 @@
 import { observer } from 'mobx-react-lite';
-import { pokemonData, PokemonName } from '../../core/data/pokemon.model';
-import type { GameState } from '../../core/game-state';
-import { getBaseTexture, isDefined } from '../../helpers';
-import { PartySlot } from '../components/PartySlot';
-import './shop.css';
+import { pokemonData, PokemonName } from '../../../core/data/pokemon.model';
+import type { GameState } from '../../../core/game-state';
+import { getBaseTexture, isDefined } from '../../../helpers';
+import { PartySlot } from '../../components/PartySlot';
+import { PokeballIcon } from '../../components/PokeballIcon';
+import './Shop.css';
 
 const TIERS = [1, 2, 3, 4, 5] as const;
 const CARD_WIDTH = 158;
@@ -38,11 +39,7 @@ function ShopCard({ name, owned, onBuy }: ShopCardProps) {
         </span>
         <span className="shop-card__cost">
           {pokemon.tier}
-          <img
-            className="shop__ball"
-            src={`assets/fx/pokeball-${pokemon.tier}.png`}
-            alt=""
-          />
+          <PokeballIcon tier={pokemon.tier} />
         </span>
         <img
           className="shop-card__sprite"
@@ -64,11 +61,7 @@ export const ShopOdds = observer(function ShopOdds({ state }: Props) {
     <div className="shop-odds">
       {TIERS.map((tier) => (
         <span key={tier} className="shop-odds__tier">
-          <img
-            className="shop__ball"
-            src={`assets/fx/pokeball-${tier}.png`}
-            alt=""
-          />
+          <PokeballIcon tier={tier} />
           {odds[tier]}%
         </span>
       ))}

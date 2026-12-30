@@ -1,6 +1,6 @@
 import { observer } from 'mobx-react-lite';
-import type { GameState } from '../../core/game-state';
-import './player-list.css';
+import type { GameState } from '../../../core/game-state';
+import './PlayerList.css';
 
 interface Props {
   state: GameState;

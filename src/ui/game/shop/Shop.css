@@ -10,12 +10,6 @@
   opacity: 0.5;
 }
 
-.shop__ball {
-  width: 15px;
-  height: 15px;
-  image-rendering: pixelated;
-}
-
 .shop-odds {
   display: flex;
   gap: 6px;
@@ -107,7 +101,7 @@
     -2px 2px #000;
 }
 
-.shop-card__cost img {
+.shop-card__cost .pokeball-icon {
   margin-top: -2px;
 }
 

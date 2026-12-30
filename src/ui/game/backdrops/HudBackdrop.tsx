@@ -1,4 +1,4 @@
-import './hud-backdrop.css';
+import './HudBackdrop.css';
 
 interface Props {
   width: number;

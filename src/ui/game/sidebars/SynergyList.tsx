@@ -12,11 +12,15 @@ import {
   synergyData,
   Type,
   types,
-} from '../../core/data/game.model';
-import { pokemonData, pokemonPerSynergy } from '../../core/data/pokemon.model';
-import type { Player } from '../../core/player';
-import { Panel } from '../components/Panel';
-import './synergy-list.css';
+} from '../../../core/data/game.model';
+import {
+  pokemonData,
+  pokemonPerSynergy,
+} from '../../../core/data/pokemon.model';
+import type { Player } from '../../../core/player';
+import { Panel } from '../../components/Panel';
+import { PokeballIcon } from '../../components/PokeballIcon';
+import './SynergyList.css';
 
 const PAGE_SIZE = 12;
 /** Gives the pointer time to cross from a tab to its tooltip */
@@ -34,15 +38,15 @@ function SynergyTooltip({ category }: { category: Category }) {
   const { displayName, description } = synergyData[category];
   const ref = useRef<HTMLDivElement>(null);
 
-  // Move the tooltip up if it would run off the bottom of the board
+  // Move the tooltip up if it would run off the bottom of the screen
   useLayoutEffect(() => {
     const tooltip = ref.current!;
-    const board = tooltip.closest('.game-board');
-    if (board) {
+    const screen = tooltip.closest('.game-screen');
+    if (screen) {
       tooltip.style.top = '';
       const overflow =
         tooltip.getBoundingClientRect().bottom -
-        board.getBoundingClientRect().bottom;
+        screen.getBoundingClientRect().bottom;
       tooltip.style.top = `${-Math.max(0, Math.ceil(overflow))}px`;
     }
   }, []);
@@ -65,23 +69,20 @@ function SynergyTooltip({ category }: { category: Category }) {
         <div className="synergy-tooltip__description bw-text">
           {description}
         </div>
-        <div className="synergy-tooltip__pokemon">
+        <div className="synergy-tooltip__team">
           {pokemonPerSynergy[category].map((name) => (
-            <div key={name} className="synergy-pokemon">
+            <div key={name} className="synergy-tooltip__pokemon">
               <span
-                className="synergy-pokemon__mini"
+                className="synergy-tooltip__pokemon-mini"
                 style={{
                   backgroundImage: `url(assets/pokemon/mini/${name}.png)`,
                 }}
               />
-              <Panel className="synergy-pokemon__tooltip bw-text">
+              <Panel className="synergy-tooltip__pokemon-name bw-text">
                 {pokemonData[name].displayName}
-                <span className="synergy-pokemon__cost">
+                <span className="synergy-tooltip__pokemon-cost">
                   {pokemonData[name].tier}
-                  <img
-                    src={`assets/fx/pokeball-${pokemonData[name].tier}.png`}
-                    alt=""
-                  />
+                  <PokeballIcon tier={pokemonData[name].tier} />
                 </span>
               </Panel>
             </div>
@@ -147,7 +148,7 @@ export const SynergyList = observer(function SynergyList({
         </div>
       ))}
       {pages > 1 && (
-        <div className="synergy-pager">
+        <div className="synergy-list__pager">
           <button
             type="button"
             aria-label="Previous page"

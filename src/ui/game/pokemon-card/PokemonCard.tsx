@@ -1,11 +1,11 @@
-import type { Move } from '../../core/data/move.model';
-import type { Pokemon } from '../../core/data/pokemon.model';
-import { getBaseTexture } from '../../helpers';
+import type { Move } from '../../../core/data/move.model';
+import type { Pokemon } from '../../../core/data/pokemon.model';
+import { getBaseTexture } from '../../../helpers';
 import {
   getDamageReduction,
   getTurnDelay,
-} from '../../scenes/game/combat/combat.helpers';
-import './pokemon-card.css';
+} from '../../../scenes/game/combat/combat.helpers';
+import './PokemonCard.css';
 
 function getMoveType(move?: Move): 'physical' | 'special' | 'other' {
   if (move?.type === 'active') {
