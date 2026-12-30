@@ -1492,11 +1492,11 @@ After 10 seconds in combat, your Gimmighoul will use its move. Its effects upgra
   disruptor: {
     category: 'disruptor',
     displayName: 'Disruptor: Prankster',
-    description: `Disruptors gain more PP after attacking opponents with reduced stats or status effects.
+    description: `Disruptors gain 1 extra PP on attack, and more against opponents with reduced stats or status effects.
 
-(2) - 1 extra PP
-(3) - 2 extra PP
-(4) - 3 extra PP`,
+(2) - 1 more PP
+(3) - 2 more PP
+(4) - 3 more PP`,
     thresholds: [2, 3, 4],
     onHit({ attacker, defender, flags: { isAttack }, count }) {
       const tier = getSynergyTier(this, count);
@@ -1516,11 +1516,8 @@ After 10 seconds in combat, your Gimmighoul will use its move. Its effects upgra
         Object.keys(defender.status).some((status) =>
           NEGATIVE_STATUS.includes(status as Status)
         );
-      if (hasDebuff) {
-        const ppGain = tier === 1 ? 1 : tier === 2 ? 2 : 3;
-        attacker.addPP(ppGain);
-        attacker.redrawBars();
-      }
+      attacker.addPP(hasDebuff ? 1 + tier : 1);
+      attacker.redrawBars();
     },
   },
   support: {

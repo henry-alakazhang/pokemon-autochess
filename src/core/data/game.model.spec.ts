@@ -952,8 +952,8 @@ describe('individual synergy effects', () => {
 
   describe('disruptor', () => {
     test.each([
-      { isAttack: true, debuffed: true, bonus: 2 },
-      { isAttack: true, debuffed: false, bonus: 0 },
+      { isAttack: true, debuffed: true, bonus: 3 },
+      { isAttack: true, debuffed: false, bonus: 1 },
       { isAttack: false, debuffed: true, bonus: 0 },
     ])(
       'with attack: $isAttack and debuffed target: $debuffed, should give $bonus extra PP',
