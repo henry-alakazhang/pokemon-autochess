@@ -7,7 +7,7 @@ import { createTestingGame } from '../../testing/helpers';
 import {
   CANVAS_HEIGHT,
   getCoordinatesForMainboard,
-  LEFT_GAP,
+  SHOP_TOP,
 } from './board-layout';
 import { GameScene, getCoordinatesForSideboardIndex } from './game.scene';
 
@@ -19,6 +19,7 @@ const board = (x: number, y: number): PokemonLocation => ({
   location: 'mainboard',
   coords: { x, y },
 });
+const shop = { x: 500, y: SHOP_TOP + 20 };
 
 describe('moving Pokemon around', () => {
   let game: Phaser.Game;
@@ -83,7 +84,7 @@ describe('moving Pokemon around', () => {
   });
 
   test.each([
-    ['on the shop', { x: 500, y: CANVAS_HEIGHT - 20 }],
+    ['below the canvas', { x: 500, y: CANVAS_HEIGHT + 20 }],
     ['outside the canvas', { x: -50, y: 300 }],
     ["on the opponent's half", cell(2, 0)],
     ['where it started', { x: benchSlot(0).x + 12, y: benchSlot(0).y }],
@@ -117,11 +118,16 @@ describe('moving Pokemon around', () => {
     expect(player.at(bench(0))?.name).toBe('gastly');
   });
 
-  test('should sell when dropped in the sell area', () => {
+  test('should sell when dropped on the shop', () => {
     const { gold } = player;
-    drag(benchSlot(0), { x: LEFT_GAP.left + 5, y: LEFT_GAP.top + 5 });
+    scene.pressAt(benchSlot(0));
+    expect(state.heldPokemon).toBeUndefined();
+    scene.dragTo(shop);
+    expect(state.heldPokemon).toBe('litwick');
+    scene.releaseAt(shop);
+    expect(state.heldPokemon).toBeUndefined();
     expect(player.at(bench(0))).toBeUndefined();
-    expect(player.gold).toBeGreaterThan(gold);
+    expect(player.gold).toBe(gold + player.getSellPrice('litwick'));
   });
 
   test('should not move with clicks', () => {

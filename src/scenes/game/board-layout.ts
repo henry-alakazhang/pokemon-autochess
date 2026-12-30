@@ -45,7 +45,8 @@ export const BOARD_AREA_WIDTH = MARGIN + SIDEBOARD_WIDTH + MARGIN;
 /** Leaves the same gap under the sideboard's frame as there is above it */
 export const BOARD_AREA_HEIGHT =
   SIDEBOARD_Y + CELL_WIDTH / 2 + BOX_GAP - FRAME - HEADER_HEIGHT;
-export const CANVAS_HEIGHT = HEADER_HEIGHT + BOARD_AREA_HEIGHT + SHOP_HEIGHT;
+export const SHOP_TOP = HEADER_HEIGHT + BOARD_AREA_HEIGHT;
+export const CANVAS_HEIGHT = SHOP_TOP + SHOP_HEIGHT;
 
 /** What shows of the left gap, as the mainboard's frame covers its inner edge */
 export const LEFT_GAP = {

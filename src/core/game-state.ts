@@ -89,6 +89,8 @@ export class GameState {
   placement: number | undefined = undefined;
   /** The player whose board and stats are on screen */
   viewedPlayer: Player;
+  /** The Pokemon being dragged */
+  heldPokemon: PokemonName | undefined = undefined;
   /** Damage dealt by each of the human player's Pokemon in the current fight, or the last one once it ends */
   private damageDealt = new Map<string, DamageEntry>();
   combat: CombatStatus | undefined = undefined;
@@ -149,6 +151,10 @@ export class GameState {
 
   watch(player: Player) {
     this.viewedPlayer = player;
+  }
+
+  setHeldPokemon(name: PokemonName | undefined) {
+    this.heldPokemon = name;
   }
 
   rerollShop() {
