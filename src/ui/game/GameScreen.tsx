@@ -27,9 +27,24 @@ const SIZES = {
   '--board-offset-y': `${GRID_Y - HEADER_HEIGHT - BOARD_AREA_HEIGHT / 2}px`,
 } as CSSProperties;
 
-/** Size of the card in canvas pixels, to keep it on the canvas */
+/** Size of the card, to keep it inside the window */
 const CARD_WIDTH = 360;
 const CARD_HEIGHT = 262;
+
+/** Opens above and to the right of the anchor, or flips where the window has no room for that */
+function getCardStyle(card: PokemonCardRequest, game: Phaser.Game) {
+  const { left, top, width, height } = game.canvas.getBoundingClientRect();
+  const x = card.x / game.scale.width;
+  const y = card.y / game.scale.height;
+  const flipX =
+    left + x * width + CARD_WIDTH > document.documentElement.clientWidth;
+  const flipY = top + y * height < CARD_HEIGHT;
+  return {
+    left: `${x * 100}%`,
+    top: `${y * 100}%`,
+    transform: `translate(${flipX ? '-100%' : '0'}, ${flipY ? '0' : '-100%'})`,
+  };
+}
 
 interface Props {
   state?: GameState;
@@ -113,11 +128,7 @@ export function GameScreen({ state, onProgress, onExit }: Props) {
       {state && card && readyGame && (
         <div
           className="game-screen__card"
-          style={{
-            left: `${(card.x / readyGame.scale.width) * 100}%`,
-            top: `${(card.y / readyGame.scale.height) * 100}%`,
-            transform: `translate(${card.x + CARD_WIDTH > readyGame.scale.width ? '-100%' : '0'}, ${card.y < CARD_HEIGHT ? '0' : '-100%'})`,
-          }}
+          style={getCardStyle(card, readyGame)}
           onContextMenu={(event) => event.preventDefault()}
         >
           <PokemonCard pokemon={card.pokemon} />
