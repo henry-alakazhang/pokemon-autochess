@@ -227,6 +227,35 @@ const awardSteelCoins = action(
   }
 );
 
+function applyRain(board: CombatScene['board'], side: 'player' | 'enemy') {
+  const waterTypes = flatten(board)
+    .filter(isDefined)
+    .filter((pokemon) => pokemon.side === side)
+    .filter((pokemon) => pokemon.basePokemon.categories.includes('water'));
+
+  const inTeam = Object.fromEntries(
+    waterTypes.map((p) => [p.basePokemon.base, true])
+  );
+
+  waterTypes.forEach((pokemon) => {
+    if (inTeam['magikarp']) {
+      pokemon.changeStats({ speed: +1 });
+    }
+    if (inTeam['mudkip']) {
+      pokemon.heal(pokemon.maxHP * 0.15);
+    }
+    if (inTeam['mareanie']) {
+      pokemon.changeStats({ defense: +1 });
+    }
+    if (inTeam['rotom_wash']) {
+      pokemon.addPP(2);
+    }
+    if (inTeam['lapras']) {
+      pokemon.changeStats({ specDefense: +1 });
+    }
+  });
+}
+
 function applyPoisonStacks(target: PokemonObject, tier: number) {
   if (tier === 0) {
     return;
@@ -234,7 +263,7 @@ function applyPoisonStacks(target: PokemonObject, tier: number) {
   // Duration is endless, but that's not fixable ATM
   // FIXME: can't track stacks separately
   target.addStatus('poison', 99999, (prev) =>
-    Math.min((prev ?? 0) + tier, tier * 6)
+    Math.min((prev ?? 0) + tier, tier * 5)
   );
 }
 
@@ -375,64 +404,44 @@ After Fighting-type Pokemon use their move, their next two attacks are faster, d
   water: {
     category: 'water',
     displayName: 'Water: Rain Dance',
-    description: `Rain falls every 12 seconds, granting effects to all your Water-type Pokemon based on the ones you have fielded.
+    description: `Rain falls at the start of combat and then every 10 seconds, granting effects to all your Water-type Pokemon based on the ones you have fielded.
 
 Rain falls faster for each additional Water-type you have.
 
 Magikarp: +1 to Speed.
-Mudkip: Restore 10% of HP.
+Mudkip: Restore 15% of HP.
 Mareanie: +1 to Defense.
 Rotom-Wash: Gain 2 PP.
 Lapras: +1 to Special Defense.`,
     thresholds: [1, 2, 3, 4, 5],
+    onRoundStart({ board, side, count }) {
+      if (getSynergyTier(this, count) > 0) {
+        applyRain(board, side);
+      }
+    },
     onTimer({ board, side, count, time }) {
       const tier = getSynergyTier(this, count);
       if (tier === 0) {
         return;
       }
 
-      const interval = 13 - tier;
+      const interval = 11 - tier;
       if (time % interval !== 0) {
         return;
       }
 
-      const waterTypes = flatten(board)
-        .filter(isDefined)
-        .filter((pokemon) => pokemon.side === side)
-        .filter((pokemon) => pokemon.basePokemon.categories.includes('water'));
-
-      const inTeam = Object.fromEntries(
-        waterTypes.map((p) => [p.basePokemon.base, true])
-      );
-
-      waterTypes.forEach((pokemon) => {
-        if (inTeam['magikarp']) {
-          pokemon.changeStats({ speed: +1 });
-        }
-        if (inTeam['mudkip']) {
-          pokemon.heal(pokemon.maxHP * 0.1);
-        }
-        if (inTeam['mareanie']) {
-          pokemon.changeStats({ defense: +1 });
-        }
-        if (inTeam['rotom_wash']) {
-          pokemon.addPP(2);
-        }
-        if (inTeam['lapras']) {
-          pokemon.changeStats({ specDefense: +1 });
-        }
-      });
+      applyRain(board, side);
     },
   },
   flying: {
     category: 'flying',
     displayName: 'Flying: Sky Attack',
-    description: `Flying-type Pokemon take less damage from moves and attacks which hit an area.
+    description: `All your Pokemon take less damage from moves and attacks which hit an area.
 
-(2) - 20% less damage
-(4) - 35% less damage
-(6) - 50% less damage`,
-    thresholds: [2, 4, 6],
+(2) - 15% less damage
+(3) - 25% less damage
+(4) - 35% less damage`,
+    thresholds: [2, 3, 4],
     calculateDamage({
       defender,
       baseAmount,
@@ -445,13 +454,9 @@ Lapras: +1 to Special Defense.`,
         return baseAmount;
       }
 
-      const multiplier = tier === 1 ? 0.8 : tier === 2 ? 0.65 : 0.5;
+      const multiplier = tier === 1 ? 0.85 : tier === 2 ? 0.75 : 0.65;
 
-      if (
-        isAOE &&
-        defender.side === side &&
-        defender.basePokemon.categories.includes('flying')
-      ) {
+      if (isAOE && defender.side === side) {
         return baseAmount * multiplier;
       }
 
@@ -463,9 +468,9 @@ Lapras: +1 to Special Defense.`,
     displayName: 'Grass: Absorb',
     description: `Grass types recover HP when dealing damage. Every 4 seconds, deal damage based on health recovered, split among all enemies.
 
-(2) - Heal 15% of damage
-(3) - Heal 25% of damage
-(4) - Heal 40% of damage`,
+(2) - Heal 10% of damage
+(3) - Heal 15% of damage
+(4) - Heal 20% of damage`,
     thresholds: [2, 3, 4],
     onHit({ scene, attacker, damage, count }) {
       // TODO add animation for healing?
@@ -476,13 +481,13 @@ Lapras: +1 to Special Defense.`,
       let healAmount = 0;
       switch (tier) {
         case 1:
-          healAmount = damage * 0.15;
+          healAmount = damage * 0.1;
           break;
         case 2:
-          healAmount = damage * 0.25;
+          healAmount = damage * 0.15;
           break;
         case 3:
-          healAmount = damage * 0.4;
+          healAmount = damage * 0.2;
           break;
         default: // nothing
       }
@@ -500,13 +505,12 @@ Lapras: +1 to Special Defense.`,
         return;
       }
 
-      const healPerc = tier === 1 ? 1 : tier === 2 ? 1.5 : 2;
       const healingDone = scene.data.get(this.category) || 0;
       // split damage among all targets
       const targets = flatten(board).filter(
         (pokemon) => pokemon && pokemon?.side !== side
       );
-      const damage = Math.floor((healingDone * healPerc) / targets.length);
+      const damage = Math.floor(healingDone / targets.length);
       targets.forEach((target) => {
         target?.takeDamage(damage);
       });
@@ -520,8 +524,8 @@ Lapras: +1 to Special Defense.`,
 
 Poison stacks deal 1% of the target's HP at the end of each of their turns.
 
-(3) - 1 stack on hit, max 6 stacks
-(5) - 2 stacks on hit, max 12 stacks`,
+(3) - 1 stack on hit, max 5 stacks
+(5) - 2 stacks on hit, max 10 stacks`,
     thresholds: [3, 5],
     onHit({ attacker, defender, count }) {
       if (attacker.basePokemon.categories.includes('poison')) {
@@ -1381,21 +1385,21 @@ After 10 seconds in combat, your Gimmighoul will use its move. Its effects upgra
                   target,
                   // This is affected by Rock synergies and defense
                   // This kinda mimics the way that Stealth Rock is "super effective"... I guess...
-                  { damage: tier === 1 ? 250 : 750, defenseStat: 'defense' },
+                  { damage: tier === 1 ? 250 : 375, defenseStat: 'defense' },
                   { triggerEvents: false, canCrit: false }
                 );
               });
               break;
             case 'sewaddle':
-              // Sticky Web: Slows all targets (for 5 seconds / the entire round)
+              // Sticky Web: Slows all targets (for 5 / 8 seconds)
               targets.forEach((target) => {
-                target.changeStats({ speed: -1 }, tier === 1 ? 5000 : 99_999);
+                target.changeStats({ speed: -1 }, tier === 1 ? 5000 : 8000);
               });
               break;
             case 'mareanie':
               // Toxic Spikes: Poisons all targets
               targets.forEach((target) => {
-                target.addStatus('poison', 99999, tier === 1 ? 1 : 3);
+                target.addStatus('poison', 99999, tier === 1 ? 1 : 2);
               });
               break;
             case 'skarmory':
@@ -1404,7 +1408,7 @@ After 10 seconds in combat, your Gimmighoul will use its move. Its effects upgra
                 // not using scene.causeDamage so this ignores all damage modifiers.
                 target.takeDamage(
                   Math.floor(
-                    tier === 1 ? target.maxHP * 0.125 : target.maxHP * 0.375
+                    tier === 1 ? target.maxHP * 0.125 : target.maxHP * 0.1875
                   )
                 );
               });
@@ -1419,8 +1423,8 @@ After 10 seconds in combat, your Gimmighoul will use its move. Its effects upgra
     description: `Bulky Attackers have more HP.
 
 (2) - 400 bonus HP
-(4) - 800 bonus HP
-(6) - 1500 bonus HP`,
+(4) - 700 bonus HP
+(6) - 1100 bonus HP`,
     thresholds: [2, 4, 6],
     onRoundStart({ board, side, count }) {
       const tier = getSynergyTier(this, count);
@@ -1428,7 +1432,7 @@ After 10 seconds in combat, your Gimmighoul will use its move. Its effects upgra
         return;
       }
 
-      const boost = tier === 1 ? 400 : tier === 2 ? 800 : 1500;
+      const boost = tier === 1 ? 400 : tier === 2 ? 700 : 1100;
       flatten(board)
         .filter(isDefined)
         .forEach((pokemon) => {
@@ -1446,9 +1450,9 @@ After 10 seconds in combat, your Gimmighoul will use its move. Its effects upgra
     displayName: 'Wall: Wide Guard',
     description: `Walls have more of their better Defense. Half the bonus is shared with adjacent allies at round start.
 
-(2) - 20 to self, half to allies
-(4) - 50 to self
-(6) - 80 to self`,
+(2) - 40 to self, half to allies
+(4) - 100 to self
+(6) - 160 to self`,
     thresholds: [2, 4, 6],
     onRoundStart({ board, side, count }) {
       const tier = getSynergyTier(this, count);
@@ -1456,7 +1460,7 @@ After 10 seconds in combat, your Gimmighoul will use its move. Its effects upgra
         return;
       }
 
-      const boost = tier === 1 ? 20 : tier === 2 ? 50 : 80;
+      const boost = tier === 1 ? 40 : tier === 2 ? 100 : 160;
       board.forEach((col, x) =>
         col.forEach((pokemon, y) => {
           if (
@@ -1490,11 +1494,11 @@ After 10 seconds in combat, your Gimmighoul will use its move. Its effects upgra
   disruptor: {
     category: 'disruptor',
     displayName: 'Disruptor: Prankster',
-    description: `Disruptors gain more PP after attacking opponents with reduced stats or status effects.
+    description: `Disruptors gain 1 extra PP on attack, and more against opponents with reduced stats or status effects.
 
-(2) - 1 extra PP
-(3) - 2 extra PP
-(4) - 3 extra PP`,
+(2) - 1 more PP
+(3) - 2 more PP
+(4) - 3 more PP`,
     thresholds: [2, 3, 4],
     onHit({ attacker, defender, flags: { isAttack }, count }) {
       const tier = getSynergyTier(this, count);
@@ -1514,11 +1518,8 @@ After 10 seconds in combat, your Gimmighoul will use its move. Its effects upgra
         Object.keys(defender.status).some((status) =>
           NEGATIVE_STATUS.includes(status as Status)
         );
-      if (hasDebuff) {
-        const ppGain = tier === 1 ? 1 : tier === 2 ? 2 : 3;
-        attacker.addPP(ppGain);
-        attacker.redrawBars();
-      }
+      attacker.addPP(hasDebuff ? 1 + tier : 1);
+      attacker.redrawBars();
     },
   },
   support: {

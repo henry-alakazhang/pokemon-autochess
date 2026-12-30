@@ -18,7 +18,7 @@ export const balefulBunker = {
   targetting: 'ground',
   get description() {
     return `For 8 seconds, {{user}} boosts its Defense and Special Defense. When attacking, it deals additional damage equal to ${defenseMultiplier}% of its Defense per poison stack on the target.
-<br /><strong>Hazard: Toxic Spikes.</strong> Applies 1/3 stacks of Poison to all enemies at the start of combat.`;
+<br /><strong>Hazard: Toxic Spikes.</strong> Applies 1/2 stacks of Poison to all enemies at the start of combat.`;
   },
   range: 1,
   getTarget(board: CombatScene['board'], myCoords: Coords) {

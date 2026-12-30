@@ -214,24 +214,29 @@ describe('individual synergy effects', () => {
         mon.currentPP = 0;
       });
 
-      tick(scene, 12000);
-
+      // the first rain is at the start of combat
       waterTypes.forEach((mon) => {
         expect(mon.statChanges.speed).toBe(1);
-        expect(mon.currentHP).toBe(mon.maxHP * 0.1 + 1);
-        expect(mon.statChanges.defense).toBe(1);
+      });
+
+      tick(scene, 10000);
+
+      waterTypes.forEach((mon) => {
+        expect(mon.statChanges.speed).toBe(2);
+        expect(mon.currentHP).toBe(Math.round(mon.maxHP * 0.15) + 1);
+        expect(mon.statChanges.defense).toBe(2);
         if (mon.maxPP) {
           expect(mon.currentPP).toBe(2);
         }
-        expect(mon.statChanges.specDefense).toBe(1);
+        expect(mon.statChanges.specDefense).toBe(2);
       });
 
-      tick(scene, 12000);
+      tick(scene, 10000);
 
       // should apply again
       waterTypes.forEach((mon) => {
         // don't really need to check all of them...
-        expect(mon.statChanges.speed).toBe(2);
+        expect(mon.statChanges.speed).toBe(3);
       });
     });
 
@@ -249,15 +254,15 @@ describe('individual synergy effects', () => {
       gyarados.currentHP = 1;
       gyarados.currentPP = 0;
 
-      tick(scene, 12000);
+      tick(scene, 10000);
 
-      expect(gyarados.statChanges.speed).toBe(1);
+      expect(gyarados.statChanges.speed).toBe(2);
       expect(gyarados.currentHP).toBe(1);
       expect(gyarados.statChanges.defense).toBe(0);
       expect(gyarados.currentPP).toBe(0);
       expect(gyarados.statChanges.specDefense).toBe(0);
 
-      tick(scene, 12000);
+      tick(scene, 10000);
     });
 
     test('should apply effects faster at higher tiers', async () => {
@@ -273,9 +278,9 @@ describe('individual synergy effects', () => {
       magikarp.currentHP = 1;
       magikarp.currentPP = 0;
 
-      tick(scene, 8000);
-
       expect(magikarp.statChanges.speed).toBe(1);
+      tick(scene, 6000);
+      expect(magikarp.statChanges.speed).toBe(2);
     });
 
     test('should not apply effects to non-water-types or enemies', async () => {
@@ -297,7 +302,7 @@ describe('individual synergy effects', () => {
       const allyAbra = getPokemonInScene(scene, 'abra');
       const enemyMudkip = getPokemonInScene(scene, 'mudkip');
 
-      tick(scene, 12000);
+      tick(scene, 10000);
 
       expect(allyAbra.statChanges.speed).toBe(0);
       expect(enemyMudkip.statChanges.speed).toBe(0);
@@ -337,7 +342,37 @@ describe('individual synergy effects', () => {
   });
 
   // TODO: implement calculateDamage tests
-  describe.skip('flying', () => {});
+  describe('flying', () => {
+    test.each([
+      [2, 85],
+      [3, 75],
+      [4, 65],
+    ])(
+      'at %i, should let %i% of area damage through to the whole team',
+      (count, percent) => {
+        scene = startTestingCombatScene(game, gameScene, {
+          player: createPlayer({
+            scene: gameScene,
+            board: [{ name: 'garchomp', location: { x: 0, y: 3 } }],
+          }),
+          enemy: createPlayer({
+            scene: gameScene,
+            board: [{ name: 'blissey', location: { x: 0, y: 3 } }],
+            synergies: [['flying', count]],
+          }),
+        });
+        const garchomp = getPokemonInScene(scene, 'garchomp');
+        const blissey = getPokemonInScene(scene, 'blissey');
+        const damageTaken = (isAOE: boolean) => {
+          const { currentHP } = blissey;
+          scene.causeDamage(garchomp, blissey, { trueDamage: 100 }, { isAOE });
+          return currentHP - blissey.currentHP;
+        };
+        expect(damageTaken(true)).toBe(percent);
+        expect(damageTaken(false)).toBe(100);
+      }
+    );
+  });
 
   describe('grass', () => {
     test('should heal grass-types when dealing damage and deal damage to all enemies', async () => {
@@ -367,17 +402,39 @@ describe('individual synergy effects', () => {
       );
 
       // Should have healed Chesnaught
-      expect(chesnaught.currentHP).toEqual(1 + 0.15 * 100);
+      expect(chesnaught.currentHP).toEqual(1 + 0.1 * 100);
 
       // After 4 seconds, should deal damage to enemy.
       const prevEnemyHP = enemyPokemon.currentHP;
       tick(scene, 4000);
       // Deals 100% of the healing received to the target
-      expect(enemyPokemon.currentHP).toEqual(prevEnemyHP - 15);
+      expect(enemyPokemon.currentHP).toEqual(prevEnemyHP - 10);
 
       // should not deal any further damage
       tick(scene, 4000);
-      expect(enemyPokemon.currentHP).toEqual(prevEnemyHP - 15);
+      expect(enemyPokemon.currentHP).toEqual(prevEnemyHP - 10);
+    });
+
+    test.each([
+      [2, 10],
+      [3, 15],
+      [4, 20],
+    ])('at %i, should deal the same damage as it healed', (count, healing) => {
+      scene = startTestingCombatScene(game, gameScene, {
+        player: createPlayer({
+          scene: gameScene,
+          board: [{ name: 'chesnaught', location: { x: 0, y: 3 } }],
+          synergies: [['grass', count]],
+        }),
+      });
+      const chesnaught = getPokemonInScene(scene, 'chesnaught');
+      const enemy = getPokemonInScene(scene, ({ side }) => side === 'enemy');
+      chesnaught.currentHP = 1;
+      scene.causeDamage(chesnaught, enemy, { trueDamage: 100 });
+      const prevEnemyHP = enemy.currentHP;
+      tick(scene, 4000);
+      expect(chesnaught.currentHP).toBe(1 + healing);
+      expect(enemy.currentHP).toBe(prevEnemyHP - healing);
     });
 
     test('should deal damage shared among all enemies', async () => {
@@ -402,7 +459,7 @@ describe('individual synergy effects', () => {
       const enemy1 = getPokemonInScene(scene, 'aegislash');
       const enemy2 = getPokemonInScene(scene, 'beedrill');
 
-      // 200 damage = 30 healing
+      // 200 damage = 20 healing
       scene.causeDamage(
         chesnaught,
         enemy1,
@@ -412,9 +469,9 @@ describe('individual synergy effects', () => {
 
       tick(scene, 4000);
 
-      // Should have dealt 30 / 2 = 15 damage to each of the enemies
-      expect(enemy1.currentHP).toEqual(enemy1.maxHP - 200 - 15);
-      expect(enemy2.currentHP).toEqual(enemy2.maxHP - 15);
+      // Should have dealt 20 / 2 = 10 damage to each of the enemies
+      expect(enemy1.currentHP).toEqual(enemy1.maxHP - 200 - 10);
+      expect(enemy2.currentHP).toEqual(enemy2.maxHP - 10);
     });
   });
 
@@ -458,6 +515,25 @@ describe('individual synergy effects', () => {
       );
       expect(enemy.status.poison?.value).toBe(2);
       expect(beedrill.status.poison).toBeUndefined();
+    });
+
+    test.each([
+      [3, 5],
+      [5, 10],
+    ])('at %i, should stack up to %i times', (count, max) => {
+      scene = startTestingCombatScene(game, gameScene, {
+        player: createPlayer({
+          scene: gameScene,
+          board: [{ name: 'beedrill', location: { x: 0, y: 3 } }],
+          synergies: [['poison', count]],
+        }),
+      });
+      const beedrill = getPokemonInScene(scene, 'beedrill');
+      const enemy = getPokemonInScene(scene, ({ side }) => side === 'enemy');
+      for (let i = 0; i < 12; i++) {
+        scene.causeDamage(beedrill, enemy, { trueDamage: 1 });
+      }
+      expect(enemy.status.poison?.value).toBe(max);
     });
   });
 
@@ -835,9 +911,9 @@ describe('individual synergy effects', () => {
 
   describe('wall', () => {
     test.each([
-      [2, 20],
-      [4, 50],
-      [6, 80],
+      [2, 40],
+      [4, 100],
+      [6, 160],
     ])(
       'at %i, should give %i to walls and half to adjacent allies',
       (count, boost) => {
@@ -862,8 +938,8 @@ describe('individual synergy effects', () => {
 
   describe('disruptor', () => {
     test.each([
-      { isAttack: true, debuffed: true, bonus: 2 },
-      { isAttack: true, debuffed: false, bonus: 0 },
+      { isAttack: true, debuffed: true, bonus: 3 },
+      { isAttack: true, debuffed: false, bonus: 1 },
       { isAttack: false, debuffed: true, bonus: 0 },
     ])(
       'with attack: $isAttack and debuffed target: $debuffed, should give $bonus extra PP',
