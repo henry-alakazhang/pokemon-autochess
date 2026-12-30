@@ -530,6 +530,25 @@ describe('individual synergy effects', () => {
       expect(enemy.status.poison?.value).toBe(2);
       expect(beedrill.status.poison).toBeUndefined();
     });
+
+    test.each([
+      [3, 5],
+      [5, 10],
+    ])('at %i, should stack up to %i times', (count, max) => {
+      scene = startTestingCombatScene(game, gameScene, {
+        player: createPlayer({
+          scene: gameScene,
+          board: [{ name: 'beedrill', location: { x: 0, y: 3 } }],
+          synergies: [['poison', count]],
+        }),
+      });
+      const beedrill = getPokemonInScene(scene, 'beedrill');
+      const enemy = getPokemonInScene(scene, ({ side }) => side === 'enemy');
+      for (let i = 0; i < 12; i++) {
+        scene.causeDamage(beedrill, enemy, { trueDamage: 1 });
+      }
+      expect(enemy.status.poison?.value).toBe(max);
+    });
   });
 
   describe.skip('electric', () => {});

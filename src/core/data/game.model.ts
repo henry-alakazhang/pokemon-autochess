@@ -237,7 +237,7 @@ function applyPoisonStacks(target: PokemonObject, tier: number) {
   // Duration is endless, but that's not fixable ATM
   // FIXME: can't track stacks separately
   target.addStatus('poison', 99999, (prev) =>
-    Math.min((prev ?? 0) + tier, tier * 6)
+    Math.min((prev ?? 0) + tier, tier * 5)
   );
 }
 
@@ -516,8 +516,8 @@ Lapras: +1 to Special Defense.`,
 
 Poison stacks deal 1% of the target's HP at the end of each of their turns.
 
-(3) - 1 stack on hit, max 6 stacks
-(5) - 2 stacks on hit, max 12 stacks`,
+(3) - 1 stack on hit, max 5 stacks
+(5) - 2 stacks on hit, max 10 stacks`,
     thresholds: [3, 5],
     onHit({ attacker, defender, count }) {
       if (attacker.basePokemon.categories.includes('poison')) {
