@@ -21,7 +21,7 @@ export const purifyingSalt = {
     return `{{user}} cures itself with salt, healing for ${healing.join(
       '/'
     )} HP and purging all negative status effects.
-  <br /><strong>Hazard: Stealth Rock.</strong> Deals 250/750 physical damage to all enemies at the start of combat.`;
+  <br /><strong>Hazard: Stealth Rock.</strong> Deals 250/375 physical damage to all enemies at the start of combat.`;
   },
   getTarget(_: CombatBoard, myCoords: Coords) {
     return myCoords;

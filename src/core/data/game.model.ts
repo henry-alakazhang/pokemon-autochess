@@ -227,9 +227,6 @@ const awardSteelCoins = action(
   }
 );
 
-/** How much area damage gets through at each tier of Flying */
-const flyingMultipliers = [0.85, 0.75, 0.65];
-
 function applyRain(board: CombatScene['board'], side: 'player' | 'enemy') {
   const waterTypes = flatten(board)
     .filter(isDefined)
@@ -457,8 +454,10 @@ Lapras: +1 to Special Defense.`,
         return baseAmount;
       }
 
+      const multiplier = tier === 1 ? 0.85 : tier === 2 ? 0.75 : 0.65;
+
       if (isAOE && defender.side === side) {
-        return baseAmount * flyingMultipliers[tier - 1];
+        return baseAmount * multiplier;
       }
 
       return baseAmount;
@@ -619,12 +618,6 @@ Poison stacks deal 1% of the target's HP at the end of each of their turns.
       if (isAOE) {
         splashPerc *= 0.33;
       }
-      const flying = scene.players[defender.side].synergies.find(
-        ({ category }) => category === 'flying'
-      );
-      if (flying?.tier) {
-        splashPerc *= flyingMultipliers[flying.tier - 1];
-      }
 
       [
         // adjacent coordinates
@@ -640,7 +633,7 @@ Poison stacks deal 1% of the target's HP at the end of each of their turns.
         .filter(isDefined)
         .forEach((adjacentPokemon) => {
           if (adjacentPokemon?.side === getOppositeSide(attacker.side)) {
-            // apply damage directly; no defense calcs, no synergy modifiers (except Flying), no damage triggers
+            // apply damage directly; no defense calcs, no synergy modifiers, no damage triggers
             adjacentPokemon.takeDamage(Math.round(damage * splashPerc));
           }
         });

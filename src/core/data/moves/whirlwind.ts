@@ -29,7 +29,7 @@ export const whirlwind = {
     return `{{user}} summons a whirlwind on the furthest target that briefly stuns it, deals ${damage.join(
       '/'
     )} damage, pushes it in a random direction and reapplies entry hazards.
-    <br /><strong>Hazard: Spikes.</strong> Deals 12.5%/37.5% max HP damage to all enemies at the start of combat. Ignores defenses and synergies.`;
+    <br /><strong>Hazard: Spikes.</strong> Deals 12.5%/18.75% max HP damage to all enemies at the start of combat. Ignores defenses and synergies.`;
   },
   range: 99,
   getTarget(board: CombatBoard, userCoords: Coords) {

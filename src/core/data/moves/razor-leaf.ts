@@ -23,7 +23,7 @@ export const razorLeaf = {
   targetting: 'unit',
   get description() {
     return `{{user}} slashes a target for ${damage.join('/')} physical damage.
-  <br /><strong>Hazard: Sticky Web.</strong> Slows all enemies for 5 seconds / the entire round at the start of combat.`;
+  <br /><strong>Hazard: Sticky Web.</strong> Slows all enemies for 5/8 seconds at the start of combat.`;
   },
   range: 1,
   use({ scene, user, target, onComplete }: MoveConfig<'unit'>) {
