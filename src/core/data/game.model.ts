@@ -1381,21 +1381,21 @@ After 10 seconds in combat, your Gimmighoul will use its move. Its effects upgra
                   target,
                   // This is affected by Rock synergies and defense
                   // This kinda mimics the way that Stealth Rock is "super effective"... I guess...
-                  { damage: tier === 1 ? 250 : 750, defenseStat: 'defense' },
+                  { damage: tier === 1 ? 250 : 375, defenseStat: 'defense' },
                   { triggerEvents: false, canCrit: false }
                 );
               });
               break;
             case 'sewaddle':
-              // Sticky Web: Slows all targets (for 5 seconds / the entire round)
+              // Sticky Web: Slows all targets (for 5 / 8 seconds)
               targets.forEach((target) => {
-                target.changeStats({ speed: -1 }, tier === 1 ? 5000 : 99_999);
+                target.changeStats({ speed: -1 }, tier === 1 ? 5000 : 8000);
               });
               break;
             case 'mareanie':
               // Toxic Spikes: Poisons all targets
               targets.forEach((target) => {
-                target.addStatus('poison', 99999, tier === 1 ? 1 : 3);
+                target.addStatus('poison', 99999, tier === 1 ? 1 : 2);
               });
               break;
             case 'skarmory':
@@ -1404,7 +1404,7 @@ After 10 seconds in combat, your Gimmighoul will use its move. Its effects upgra
                 // not using scene.causeDamage so this ignores all damage modifiers.
                 target.takeDamage(
                   Math.floor(
-                    tier === 1 ? target.maxHP * 0.125 : target.maxHP * 0.375
+                    tier === 1 ? target.maxHP * 0.125 : target.maxHP * 0.1875
                   )
                 );
               });
