@@ -6,6 +6,7 @@ import type { PokemonObject } from '../../objects/pokemon.object';
 import { createTestingGame } from '../../testing/helpers';
 import {
   CANVAS_HEIGHT,
+  getCoordinatesForBonusSlot,
   getCoordinatesForMainboard,
   SHOP_TOP,
 } from './board-layout';
@@ -128,6 +129,20 @@ describe('moving Pokemon around', () => {
     expect(state.heldPokemon).toBeUndefined();
     expect(player.at(bench(0))).toBeUndefined();
     expect(player.gold).toBe(gold + player.getSellPrice('litwick'));
+  });
+
+  test('should move in and out of a bonus slot once it is open', () => {
+    const slot = getCoordinatesForBonusSlot(0);
+    drag(benchSlot(0), slot);
+    expect(position()).toEqual(benchSlot(0));
+
+    player.setLevel(9);
+    drag(benchSlot(0), slot);
+    expect(player.bonusSlots[0]?.name).toBe('litwick');
+    expect(position()).toEqual(slot);
+
+    drag(slot, benchSlot(3));
+    expect(player.at(bench(3))?.name).toBe('litwick');
   });
 
   test('should not move with clicks', () => {

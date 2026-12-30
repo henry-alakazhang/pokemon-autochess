@@ -1,5 +1,7 @@
+import { observer } from 'mobx-react-lite';
 import type { CSSProperties } from 'react';
 import { BENCH_SIZE, BOARD_WIDTH } from '../../../core/board-size';
+import type { GameState } from '../../../core/game-state';
 import {
   BONUS_SLOTS,
   CELL_WIDTH,
@@ -33,15 +35,19 @@ function box(
 
 const GRID_SIZE = BOARD_WIDTH * CELL_WIDTH;
 
-export function BoardBackdrop() {
+export const BoardBackdrop = observer(function BoardBackdrop({
+  state,
+}: {
+  state?: GameState;
+}) {
+  const openSlots = state?.viewedPlayer.bonusSlotCount ?? 0;
   return (
     <div className="board-backdrop">
       {/* put these first so they automatically go behind the mainboard */}
-      {/* TODO: drop board-box--closed from the active slots */}
       {BONUS_SLOTS.map((slot, i) => (
         <div
           key={i}
-          className="board-box board-box--bonus board-box--closed"
+          className={`board-box board-box--bonus ${i < openSlots ? '' : 'board-box--closed'}`}
           style={box(slot, CELL_WIDTH, CELL_WIDTH, BONUS_WALLPAPER)}
         />
       ))}
@@ -67,4 +73,4 @@ export function BoardBackdrop() {
       />
     </div>
   );
-}
+});

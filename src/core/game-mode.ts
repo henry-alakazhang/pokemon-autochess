@@ -24,24 +24,36 @@ export interface Level {
  * Even levels = new tier of Pokemon / significant shop odds change
  */
 export const DEFAULT_LEVELS: Level[] = [
+  // 2 EXP for 2->3 team size
   { teamSize: 2, expToLevel: 2, shopOdds: [0, 80, 20, 0, 0, 0] },
+  // 8 EXP for 3->4 team size
   { teamSize: 3, expToLevel: 2, shopOdds: [0, 75, 25, 0, 0, 0] },
   { teamSize: 3, expToLevel: 6, shopOdds: [0, 55, 30, 15, 0, 0] },
-  { teamSize: 4, expToLevel: 14, shopOdds: [0, 45, 35, 20, 0, 0] },
-  { teamSize: 4, expToLevel: 14, shopOdds: [0, 33, 40, 24, 3, 0] },
-  { teamSize: 5, expToLevel: 26, shopOdds: [0, 28, 36, 28, 8, 0] },
+  // 28 EXP for 4->5 team size
+  { teamSize: 4, expToLevel: 12, shopOdds: [0, 45, 35, 20, 0, 0] },
+  { teamSize: 4, expToLevel: 16, shopOdds: [0, 33, 40, 24, 3, 0] },
+  // 48 EXP for 5-> 6 team size
+  { teamSize: 5, expToLevel: 22, shopOdds: [0, 28, 36, 28, 8, 0] },
   { teamSize: 5, expToLevel: 26, shopOdds: [0, 21, 26, 35, 16, 2] },
-  { teamSize: 6, expToLevel: 36, shopOdds: [0, 17, 23, 33, 21, 6] },
-  { teamSize: 6, expToLevel: 54, shopOdds: [0, 10, 16, 26, 34, 14] },
+  // 68 EXP for 6->7 team size
+  { teamSize: 6, expToLevel: 32, shopOdds: [0, 17, 23, 33, 21, 6] },
+  { teamSize: 6, expToLevel: 36, shopOdds: [0, 10, 16, 26, 34, 14] },
+  // 60 EXP for 7-> 8 team size
   {
     teamSize: 6,
     bonusSlots: 1,
-    expToLevel: 44,
+    expToLevel: 28,
     shopOdds: [0, 8, 14, 25, 33, 20],
   },
   {
     teamSize: 6,
     bonusSlots: 1,
+    expToLevel: 32,
+    shopOdds: [0, 6, 12, 22, 32, 28],
+  },
+  {
+    teamSize: 6,
+    bonusSlots: 2,
     expToLevel: undefined,
     shopOdds: [0, 5, 10, 20, 30, 35],
   },
@@ -176,14 +188,15 @@ export function getHyperRollGameMode(): GameMode {
       { rounds: 1, damage: () => 5, autolevel: 2, gold: goldGainFunc(5) },
       { rounds: 2, damage: () => 10, autolevel: 3, gold: goldGainFunc(6) },
       { rounds: 2, damage: () => 10, autolevel: 4, gold: goldGainFunc(6) },
-      { rounds: 3, damage: () => 15, autolevel: 5, gold: goldGainFunc(7) },
+      { rounds: 3, damage: () => 10, autolevel: 5, gold: goldGainFunc(7) },
       { rounds: 3, damage: () => 15, autolevel: 6, gold: goldGainFunc(8) },
-      { rounds: 4, damage: () => 20, autolevel: 7, gold: goldGainFunc(8) },
-      { rounds: 4, damage: () => 20, autolevel: 8, gold: goldGainFunc(8) },
-      { rounds: 5, damage: () => 25, autolevel: 9, gold: goldGainFunc(9) },
-      { rounds: 5, damage: () => 25, autolevel: 10, gold: goldGainFunc(9) },
+      { rounds: 3, damage: () => 15, autolevel: 7, gold: goldGainFunc(8) },
+      { rounds: 3, damage: () => 15, autolevel: 8, gold: goldGainFunc(8) },
+      { rounds: 3, damage: () => 20, autolevel: 9, gold: goldGainFunc(9) },
+      { rounds: 3, damage: () => 20, autolevel: 10, gold: goldGainFunc(9) },
+      { rounds: 4, damage: () => 20, autolevel: 11, gold: goldGainFunc(10) },
       // last section is sudden death. 99 damage, no gold - game must end!
-      { rounds: 5, damage: () => 99, gold: () => 0 },
+      { rounds: 5, damage: () => 99, autolevel: 11, gold: () => 0 },
     ],
     levels: DEFAULT_LEVELS,
     shopPool: DEFAULT_SHOP_POOL,

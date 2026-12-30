@@ -16,6 +16,7 @@ import {
   CombatSceneData,
 } from './combat/combat.scene';
 import {
+  BONUS_SLOTS,
   CANVAS_HEIGHT,
   CANVAS_WIDTH,
   CELL_WIDTH,
@@ -102,6 +103,27 @@ export function getSideboardLocationForCoordinates({
   };
 }
 
+/** Returns the bonus slot for a graphical coordinate, even if that slot isn't open */
+function getBonusSlotForCoordinates({
+  x,
+  y,
+}: Coords): PokemonLocation | undefined {
+  const index = BONUS_SLOTS.findIndex(
+    (slot) =>
+      Math.abs(x - slot.x) <= CELL_WIDTH / 2 &&
+      Math.abs(y - slot.y) <= CELL_WIDTH / 2
+  );
+  return index === -1 ? undefined : { location: 'bonusSlot', index };
+}
+
+function getLocationForCoordinates(coords: Coords) {
+  return (
+    getMainboardLocationForCoordinates(coords) ||
+    getSideboardLocationForCoordinates(coords) ||
+    getBonusSlotForCoordinates(coords)
+  );
+}
+
 /** Returns whether a graphical coordinate is on the bar with the shop, which is where you sell */
 function isOverShop({ x, y }: Coords) {
   return x >= 0 && x < CANVAS_WIDTH && y >= SHOP_TOP && y < CANVAS_HEIGHT;
@@ -138,6 +160,7 @@ export class GameScene extends Phaser.Scene {
 
   /** A background for highlighting the valid regions to put Pokemon in */
   prepGridHighlight: Phaser.GameObjects.Shape;
+  bonusSlotHighlights: Phaser.GameObjects.Shape[];
 
   constructor() {
     super({
@@ -167,6 +190,11 @@ export class GameScene extends Phaser.Scene {
       .setOrigin(0.5, 0)
       .setZ(-1)
       .setVisible(false);
+    this.bonusSlotHighlights = BONUS_SLOTS.map(({ x, y }) =>
+      this.add
+        .rectangle(x, y, CELL_WIDTH, CELL_WIDTH, 0xffffff, 0.2)
+        .setVisible(false)
+    );
 
     this.playerViews.clear();
     state.players.forEach((player) => {
@@ -237,7 +265,13 @@ export class GameScene extends Phaser.Scene {
     this.players.forEach((player) => player.update());
 
     // show the places a Pokemon can go while it's being dragged
-    this.prepGridHighlight.setVisible(!!this.held?.dragging);
+    const dragging = !!this.held?.dragging;
+    this.prepGridHighlight.setVisible(dragging);
+    this.bonusSlotHighlights.forEach((highlight, index) =>
+      highlight.setVisible(
+        dragging && index < this.humanPlayer.model.bonusSlotCount
+      )
+    );
   }
 
   async startCombat() {
@@ -506,8 +540,7 @@ export class GameScene extends Phaser.Scene {
       return undefined;
     }
     return this.humanPlayer.getPokemonAtLocation(
-      getMainboardLocationForCoordinates(coords) ||
-        getSideboardLocationForCoordinates(coords)
+      getLocationForCoordinates(coords)
     );
   }
 
@@ -518,9 +551,7 @@ export class GameScene extends Phaser.Scene {
       return;
     }
 
-    const newLocation =
-      getMainboardLocationForCoordinates(coords) ||
-      getSideboardLocationForCoordinates(coords);
+    const newLocation = getLocationForCoordinates(coords);
     if (newLocation) {
       this.humanPlayer.movePokemon(pokemon, newLocation);
     }

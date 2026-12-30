@@ -120,7 +120,7 @@ export function GameScreen({ state, onProgress, onExit }: Props) {
         height={CANVAS_HEIGHT}
         centreY={GRID_Y}
       />
-      <BoardBackdrop />
+      <BoardBackdrop state={state} />
       <div
         ref={container}
         className="game-screen__canvas"

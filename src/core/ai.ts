@@ -31,18 +31,16 @@ function genericPrioritiseBoard(
   // Shortcut: For board size <= 2 just play strongest units.
   // ignore any specialised ordering logic as well.
   if (player.teamSize <= 2) {
-    return [...flatten(player.mainboard), ...player.sideboard]
-      .filter(isDefined)
-      .sort(
-        (a: OwnedPokemon, b: OwnedPokemon) =>
-          getPokemonStrength(pokemonData[b.name]) -
-          getPokemonStrength(pokemonData[a.name])
-      );
+    return player.allPokemon.sort(
+      (a: OwnedPokemon, b: OwnedPokemon) =>
+        getPokemonStrength(pokemonData[b.name]) -
+        getPokemonStrength(pokemonData[a.name])
+    );
   }
 
-  const allPokemon = [...flatten(player.mainboard), ...player.sideboard]
-    .filter(isDefined)
-    .sort(sortFn);
+  const allPokemon = player.allPokemon.sort(sortFn);
+  // The last picks go in the bonus slots
+  const maxPicks = player.teamSize + player.bonusSlotCount;
 
   // ==========================================================
   // STEP 1:
@@ -60,12 +58,12 @@ function genericPrioritiseBoard(
     }
 
     pokemonData[pokemon.name].categories.forEach((category) => {
-      // add 1 to the synergy, capping out at current max team size
+      // add 1 to the synergy, capping out at current max team size (plus bonus slots)
       // eg. if 3 units on board and have 4 of a synergy on bench,
       // the max possible count for that synergy is still 3
       allSynergies[category] = Math.min(
         (allSynergies[category] ?? 0) + 1,
-        player.teamSize
+        maxPicks
       );
     });
     deduplicatedPokemon.push(pokemon);
@@ -128,7 +126,7 @@ function genericPrioritiseBoard(
   //  2. Any units that boost the tier of a splash trait
   //  3. The strongest unit out of the rest
   // ==========================================================
-  while (currentBoard.length < player.teamSize) {
+  while (currentBoard.length < maxPicks) {
     if (deduplicatedPokemon.length === 0) {
       console.warn('Not enough deduplicated Pokemon to build a full board!');
       break;
@@ -214,13 +212,11 @@ function decideWant(
 ) {
   // count number of copies of each pokemon
   const totalCopies: { [k in PokemonName]?: number } = {};
-  [...flatten(player.mainboard), ...player.sideboard]
-    .filter(isDefined)
-    .forEach((pokemon) => {
-      const count = 3 ** (pokemonData[pokemon.name].stage - 1);
-      totalCopies[pokemonData[pokemon.name].base] =
-        (totalCopies[pokemonData[pokemon.name].base] ?? 0) + count;
-    });
+  player.allPokemon.forEach((pokemon) => {
+    const count = 3 ** (pokemonData[pokemon.name].stage - 1);
+    totalCopies[pokemonData[pokemon.name].base] =
+      (totalCopies[pokemonData[pokemon.name].base] ?? 0) + count;
+  });
 
   // find board Pokemon with a lot of copies: that's the reroll target
   const allBoardUnits = flatten(player.mainboard)
@@ -521,11 +517,17 @@ export function takeEnemyTurn(player: Player, strategy: AIStrategy) {
       for (const column of player.mainboard) {
         column.fill(undefined);
       }
+      player.bonusSlots.fill(undefined);
       player.sideboard.fill(undefined);
       const nextColumn = Array(BOARD_WIDTH).fill(0);
       order.forEach((unit, index) => {
-        if (index >= player.teamSize) {
-          player.sideboard[index - player.teamSize] = unit;
+        const { teamSize, bonusSlotCount } = player;
+        if (index >= teamSize + bonusSlotCount) {
+          player.sideboard[index - teamSize - bonusSlotCount] = unit;
+          return;
+        }
+        if (index >= teamSize) {
+          player.bonusSlots[index - teamSize] = unit;
           return;
         }
         const row =
