@@ -100,6 +100,19 @@
   --box-edge-shade: rgb(0 0 0 / 15%);
   --box-cell-line: rgb(0 0 0 / 20%);
 
+  /* HGSS bag */
+  --bag-fill: #e0a038;
+  --bag-band: #c88820;
+  --bag-band-dark: #b87008;
+  --bag-outline: #484848;
+  --bag-slot-empty: #f8e088;
+  --bag-slot-edge: #484848;
+  --bag-slot-light: #f8f8f8;
+  --bag-slot-shade: #b8b8b8;
+  --bag-info: #909098;
+  --bag-info-side: #505858;
+  --bag-info-edge: #303038;
+
   /* EXP bar */
   --exp-full: #00baf3;
   --exp-full-line: #00799a;

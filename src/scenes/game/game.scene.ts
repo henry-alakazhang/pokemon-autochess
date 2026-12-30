@@ -116,7 +116,8 @@ function getBonusSlotForCoordinates({
   return index === -1 ? undefined : { location: 'bonusSlot', index };
 }
 
-function getLocationForCoordinates(coords: Coords) {
+/** Returns the spot for a Pokemon at a graphical coordinate, or `undefined` if there isn't one */
+export function getLocationForCoordinates(coords: Coords) {
   return (
     getMainboardLocationForCoordinates(coords) ||
     getSideboardLocationForCoordinates(coords) ||

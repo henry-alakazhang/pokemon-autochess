@@ -164,14 +164,16 @@ export class PlayerObject extends Phaser.GameObjects.GameObject {
       if (existing.x !== position.x || existing.y !== position.y) {
         existing.setPosition(position.x, position.y);
       }
-      return existing;
+      return existing.setItem(unit.item);
     }
     const sprite = new PokemonObject({
       scene: this.scene,
       ...position,
       name: unit.name,
       side: this.isHumanPlayer ? 'player' : 'enemy',
-    }).setVisible(this.visible);
+    })
+      .setItem(unit.item)
+      .setVisible(this.visible);
     this.scene.add.existing(sprite);
     this.sprites.set(unit.id, sprite);
     return sprite;

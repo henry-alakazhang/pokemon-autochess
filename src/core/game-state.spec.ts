@@ -163,3 +163,10 @@ test('a fight tracks the opponent, the time left and the result until the next r
   game.advanceRound();
   expect(game.combat).toBeUndefined();
 });
+
+test('you start with one berry', () => {
+  const { players } = new GameState(getHyperRollGameMode());
+  expect(players.map((player) => player.items.length)).toEqual([
+    1, 0, 0, 0, 0, 0, 0, 0,
+  ]);
+});

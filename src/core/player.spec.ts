@@ -172,6 +172,42 @@ describe('Player', () => {
     }
   );
 
+  test('should equip items, and swap them with the bag', () => {
+    const player = createPlayer();
+    player.addPokemon('litwick');
+    const { id } = player.sideboard[0]!;
+    player.addItem('liechi-berry');
+    player.addItem('salac-berry');
+    player.equipItem(1, id);
+    expect(player.sideboard[0]?.item).toBe('salac-berry');
+    expect(player.items).toEqual(['liechi-berry']);
+    player.equipItem(0, id);
+    expect(player.sideboard[0]?.item).toBe('liechi-berry');
+    expect(player.items).toEqual(['salac-berry']);
+
+    player.movePokemon(id, board(0));
+    expect(player.at(board(0))?.item).toBe('liechi-berry');
+    player.sellPokemon(id);
+    expect(player.items).toEqual(['salac-berry', 'liechi-berry']);
+  });
+
+  test('should keep one item when evolving and return the rest to the bag', () => {
+    const player = createPlayer();
+    player.addPokemon('litwick');
+    player.addPokemon('litwick');
+    player.addItem('liechi-berry');
+    player.addItem('salac-berry');
+    player.equipItem(0, player.sideboard[0]!.id);
+    player.equipItem(0, player.sideboard[1]!.id);
+    player.addPokemon('litwick');
+    expect(player.allPokemon).toHaveLength(1);
+    expect(player.allPokemon[0]).toMatchObject({
+      name: 'lampent',
+      item: 'liechi-berry',
+    });
+    expect(player.items).toEqual(['salac-berry']);
+  });
+
   test('should only allow Pokemon in open bonus slots', () => {
     const player = createPlayer();
     player.addPokemon('litwick');

@@ -1,5 +1,6 @@
 import { makeAutoObservable, observable } from 'mobx';
-import { shuffle } from '../helpers';
+import { getRandomInArray, shuffle } from '../helpers';
+import { statBerryNames } from './data/item.model';
 import type { GameMode, NeutralRound } from './game-mode';
 import { Player } from './player';
 import { buyablePokemon, pokemonData, PokemonName } from './data/pokemon.model';
@@ -104,6 +105,7 @@ export class GameState {
       mode.shopPool
     );
     this.humanPlayer = new Player('You', mode, this.pool);
+    this.humanPlayer.addItem(getRandomInArray(statBerryNames));
     this.players = [this.humanPlayer];
     if (!mode.isPVE) {
       for (const name of getRandomNames(7)) {

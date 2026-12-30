@@ -135,7 +135,7 @@ export function GameScreen({ state, onProgress, onExit }: Props) {
           style={getCardStyle(card, readyGame)}
           onContextMenu={(event) => event.preventDefault()}
         >
-          <PokemonCard pokemon={card.pokemon} />
+          <PokemonCard pokemon={card.pokemon} item={card.item} />
         </div>
       )}
     </div>

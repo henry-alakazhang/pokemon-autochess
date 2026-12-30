@@ -5,6 +5,7 @@ import type { GameMode, Stage } from './game-mode';
 import type { ShopPool } from './shop-pool';
 import { type Category, getSynergyTier, synergyData } from './data/game.model';
 import type { PokemonName } from './data/pokemon.model';
+import type { ItemName } from './data/item.model';
 import { isDefined } from '../helpers';
 
 /** How much of its HP and best stat a Pokemon in a bonus slot gives to each Pokemon on the board */
@@ -13,6 +14,7 @@ const BONUS_STAT_SHARE = { 1: 0.1, 2: 0.15, 3: 0.2 };
 export interface OwnedPokemon {
   readonly id: number;
   readonly name: PokemonName;
+  item?: ItemName;
 }
 
 export type PokemonLocation =
@@ -45,6 +47,8 @@ export class Player {
   sideboard = Array<OwnedPokemon | undefined>(BENCH_SIZE).fill(undefined);
   /** Pokemon in here count for synergies, but not for the team size, and don't fight */
   bonusSlots = Array<OwnedPokemon | undefined>(MAX_BONUS_SLOTS).fill(undefined);
+  /** Items in the bag, not including the ones that Pokemon are holding */
+  items: ItemName[] = [];
   currentShop = Array<PokemonName | undefined>(5).fill(undefined);
   /** Set while the AI is working out this player's turn */
   takingTurn = false;
@@ -242,6 +246,22 @@ export class Player {
     this.put(from, target);
   }
 
+  addItem(name: ItemName) {
+    this.items.push(name);
+  }
+
+  /** Gives a Pokemon an item from the bag, and puts what it was holding back in the bag */
+  equipItem(index: number, pokemonId: number) {
+    const item = this.items[index];
+    const location = this.locate(pokemonId);
+    if (!item || !location) {
+      return;
+    }
+    const unit = this.at(location)!;
+    this.items.splice(index, 1, ...(unit.item ? [unit.item] : []));
+    unit.item = item;
+  }
+
   refreshShop() {
     this.currentShop = this.pool.reroll(this, this.currentShop);
   }
@@ -335,7 +355,11 @@ export class Player {
           this.put(slot, undefined);
         }
       }
-      unit = { id: unit.id + 1, name: evolution };
+      const [item, ...spareItems] = consumed
+        .map((other) => other.item)
+        .filter(isDefined);
+      this.items.push(...spareItems);
+      unit = { id: unit.id + 1, name: evolution, item };
       this.put(location, unit);
       evolutions.push({ consumed, result: unit, location });
     }
@@ -359,6 +383,9 @@ export class Player {
     const unit = this.at(location)!;
     this.gold += this.getSellPrice(unit.name);
     this.pool.returnToShop(unit.name);
+    if (unit.item) {
+      this.addItem(unit.item);
+    }
     this.put(location, undefined);
   }
 

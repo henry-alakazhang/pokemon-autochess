@@ -1,5 +1,6 @@
 import { Scene } from 'phaser';
 import { synergyData } from '../../../core/data/game.model';
+import { itemData } from '../../../core/data/item.model';
 import { PokemonName } from '../../../core/data/pokemon.model';
 import type { GameState } from '../../../core/game-state';
 import { flatten, generateId, isDefined } from '../../../helpers';
@@ -113,31 +114,36 @@ export class CombatScene extends Scene {
     };
 
     this.players.player.mainboard.forEach((col, x) =>
-      col.forEach(
-        (pokemon, y) =>
-          pokemon && this.addPokemon('player', { x, y }, pokemon.name)
-      )
+      col.forEach((pokemon, y) => {
+        if (pokemon) {
+          this.addPokemon('player', { x, y }, pokemon.name).item = pokemon.item;
+        }
+      })
     );
     this.players.enemy.mainboard.forEach((col, x) =>
-      col.forEach(
-        (pokemon, y) =>
-          pokemon &&
-          this.addPokemon(
-            'enemy',
-            {
-              x,
-              // flip Y coordinates for enemy teams
-              y: BOARD_WIDTH - 1 - y,
-            },
-            pokemon.name
-          )
-      )
+      col.forEach((pokemon, y) => {
+        if (pokemon) {
+          // flip Y coordinates for enemy teams
+          const coords = { x, y: BOARD_WIDTH - 1 - y };
+          this.addPokemon('enemy', coords, pokemon.name).item = pokemon.item;
+        }
+      })
     );
 
     // Before synergies, so it only goes to the team and not to anything they summon
-    mapPokemonCoords(this.board).forEach(({ pokemon }) =>
-      pokemon.addStats(this.players[pokemon.side].model.bonusStats)
-    );
+    mapPokemonCoords(this.board).forEach(({ pokemon }) => {
+      pokemon.addStats(this.players[pokemon.side].model.bonusStats);
+      if (pokemon.item) {
+        pokemon.addEffect(
+          {
+            ...itemData[pokemon.item].effect,
+            name: pokemon.item,
+            isNegative: false,
+          },
+          Infinity
+        );
+      }
+    });
 
     this.players.player.synergies.forEach((synergy) => {
       synergyData[synergy.category].onRoundStart?.({

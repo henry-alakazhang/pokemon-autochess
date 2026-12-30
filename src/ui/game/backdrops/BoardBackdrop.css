@@ -45,7 +45,14 @@
   transform: translateX(56px);
 }
 
-.board-backdrop__placeholder {
+/* Border from the HGSS bag */
+.board-backdrop__bag {
   position: absolute;
-  border: 2px dashed var(--box-outline);
+  border-radius: 4px;
+  background: var(--bag-fill);
+  box-shadow:
+    0 0 0 2px var(--bag-fill),
+    0 0 0 4px var(--bag-band),
+    0 0 0 6px var(--bag-band-dark),
+    0 0 0 8px var(--bag-outline);
 }
