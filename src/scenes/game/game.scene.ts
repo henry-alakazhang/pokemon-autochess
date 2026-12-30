@@ -439,7 +439,7 @@ export class GameScene extends Phaser.Scene {
     this.grabHand
       .setPosition(pokemon.x, pokemon.y + this.held.handOffset)
       .setVisible(true);
-    // Phaser only sees the pointer while it's over the canvas, and not under the HUD
+    // Use window events to keep track of it if it gets dragged past the canvas
     window.addEventListener('pointermove', this.onPointerMove);
     window.addEventListener('pointerup', this.onPointerUp);
     window.addEventListener('pointercancel', this.cancelDrag);
