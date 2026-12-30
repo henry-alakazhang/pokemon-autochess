@@ -304,6 +304,38 @@ describe('individual synergy effects', () => {
     });
   });
 
+  describe('dragon', () => {
+    const attack = (isAttack?: boolean) => {
+      scene = startTestingCombatScene(game, gameScene, {
+        player: createPlayer({
+          scene: gameScene,
+          board: [{ name: 'garchomp', location: { x: 0, y: 3 } }],
+          synergies: [['dragon', 3]],
+        }),
+        enemy: createPlayer({
+          scene: gameScene,
+          board: [{ name: 'blissey', location: { x: 0, y: 3 } }],
+        }),
+      });
+      const blissey = getPokemonInScene(scene, 'blissey');
+      scene.causeDamage(
+        getPokemonInScene(scene, 'garchomp'),
+        blissey,
+        { trueDamage: 100 },
+        { isAttack }
+      );
+      return blissey.maxHP - blissey.currentHP;
+    };
+
+    test('should boost damage from moves', () => {
+      expect(attack()).toBe(150);
+    });
+
+    test('should not boost basic attacks', () => {
+      expect(attack(true)).toBe(100);
+    });
+  });
+
   // TODO: implement calculateDamage tests
   describe.skip('flying', () => {});
 
