@@ -355,6 +355,12 @@ export class PokemonObject extends Phaser.Physics.Arcade.Sprite {
     this.cancellableEvents.push(event);
   }
 
+  removeCancellableEvent(timer: Phaser.Time.TimerEvent) {
+    this.cancellableEvents = this.cancellableEvents.filter(
+      (event) => event.timer !== timer
+    );
+  }
+
   showCard(x: number, y: number) {
     const request: PokemonCardRequest = {
       owner: this,
@@ -785,7 +791,9 @@ export class PokemonObject extends Phaser.Physics.Arcade.Sprite {
 
     // disabling statuses can interrupt stuff
     if (status === 'paralyse' || status === 'sleep') {
-      this.cancellableEvents.forEach((event) => {
+      const events = this.cancellableEvents;
+      this.cancellableEvents = [];
+      events.forEach((event) => {
         event.timer.remove();
         event.onCancel?.();
       });
