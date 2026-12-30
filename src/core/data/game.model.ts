@@ -1446,9 +1446,9 @@ After 10 seconds in combat, your Gimmighoul will use its move. Its effects upgra
     displayName: 'Wall: Wide Guard',
     description: `Walls have more of their better Defense. Half the bonus is shared with adjacent allies at round start.
 
-(2) - 20 to self, half to allies
-(4) - 50 to self
-(6) - 80 to self`,
+(2) - 40 to self, half to allies
+(4) - 100 to self
+(6) - 160 to self`,
     thresholds: [2, 4, 6],
     onRoundStart({ board, side, count }) {
       const tier = getSynergyTier(this, count);
@@ -1456,7 +1456,7 @@ After 10 seconds in combat, your Gimmighoul will use its move. Its effects upgra
         return;
       }
 
-      const boost = tier === 1 ? 20 : tier === 2 ? 50 : 80;
+      const boost = tier === 1 ? 40 : tier === 2 ? 100 : 160;
       board.forEach((col, x) =>
         col.forEach((pokemon, y) => {
           if (

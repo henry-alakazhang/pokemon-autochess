@@ -835,9 +835,9 @@ describe('individual synergy effects', () => {
 
   describe('wall', () => {
     test.each([
-      [2, 20],
-      [4, 50],
-      [6, 80],
+      [2, 40],
+      [4, 100],
+      [6, 160],
     ])(
       'at %i, should give %i to walls and half to adjacent allies',
       (count, boost) => {
