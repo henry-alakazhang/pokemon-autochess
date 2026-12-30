@@ -806,7 +806,7 @@ Poison stacks deal 1% of the target's HP at the end of each of their turns.
       if (
         attacker.side === side &&
         attacker.basePokemon.categories.includes('dragon') &&
-        flags.isAttack === false
+        !flags.isAttack
       ) {
         return baseAmount * 1.5;
       }
