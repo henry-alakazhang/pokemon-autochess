@@ -1423,8 +1423,8 @@ After 10 seconds in combat, your Gimmighoul will use its move. Its effects upgra
     description: `Bulky Attackers have more HP.
 
 (2) - 400 bonus HP
-(4) - 800 bonus HP
-(6) - 1300 bonus HP`,
+(4) - 700 bonus HP
+(6) - 1100 bonus HP`,
     thresholds: [2, 4, 6],
     onRoundStart({ board, side, count }) {
       const tier = getSynergyTier(this, count);
@@ -1432,7 +1432,7 @@ After 10 seconds in combat, your Gimmighoul will use its move. Its effects upgra
         return;
       }
 
-      const boost = tier === 1 ? 400 : tier === 2 ? 800 : 1300;
+      const boost = tier === 1 ? 400 : tier === 2 ? 700 : 1100;
       flatten(board)
         .filter(isDefined)
         .forEach((pokemon) => {
