@@ -75,7 +75,7 @@ export class CombatScene extends Scene {
 
   private timer: number;
 
-  private players: {
+  players: {
     player: PlayerObject;
     enemy: PlayerObject;
   };

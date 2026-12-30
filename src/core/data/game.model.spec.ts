@@ -337,7 +337,55 @@ describe('individual synergy effects', () => {
   });
 
   // TODO: implement calculateDamage tests
-  describe.skip('flying', () => {});
+  describe('flying', () => {
+    const setUp = (count: number) => {
+      scene = startTestingCombatScene(game, gameScene, {
+        player: createPlayer({
+          scene: gameScene,
+          board: [{ name: 'garchomp', location: { x: 0, y: 3 } }],
+          synergies: [['ground', 2]],
+        }),
+        enemy: createPlayer({
+          scene: gameScene,
+          board: [
+            { name: 'blissey', location: { x: 0, y: 3 } },
+            { name: 'chesnaught', location: { x: 1, y: 3 } },
+          ],
+          synergies: [['flying', count]],
+        }),
+      });
+      return {
+        garchomp: getPokemonInScene(scene, 'garchomp'),
+        blissey: getPokemonInScene(scene, 'blissey'),
+        chesnaught: getPokemonInScene(scene, 'chesnaught'),
+      };
+    };
+
+    test.each([
+      [2, 80],
+      [3, 70],
+      [4, 55],
+    ])(
+      'at %i, should let %i% of area damage through to the whole team',
+      (count, percent) => {
+        const { garchomp, blissey } = setUp(count);
+        scene.causeDamage(
+          garchomp,
+          blissey,
+          { trueDamage: 100 },
+          { isAOE: true, triggerEvents: false }
+        );
+        expect(blissey.maxHP - blissey.currentHP).toBe(percent);
+      }
+    );
+
+    test('should reduce splash from Ground, but not the hit itself', () => {
+      const { garchomp, blissey, chesnaught } = setUp(4);
+      scene.causeDamage(garchomp, blissey, { trueDamage: 400 });
+      expect(blissey.maxHP - blissey.currentHP).toBe(400);
+      expect(chesnaught.maxHP - chesnaught.currentHP).toBe(55);
+    });
+  });
 
   describe('grass', () => {
     test('should heal grass-types when dealing damage and deal damage to all enemies', async () => {

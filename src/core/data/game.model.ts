@@ -227,6 +227,9 @@ const awardSteelCoins = action(
   }
 );
 
+/** How much area damage gets through at each tier of Flying */
+const flyingMultipliers = [0.8, 0.7, 0.55];
+
 function applyPoisonStacks(target: PokemonObject, tier: number) {
   if (tier === 0) {
     return;
@@ -427,12 +430,12 @@ Lapras: +1 to Special Defense.`,
   flying: {
     category: 'flying',
     displayName: 'Flying: Sky Attack',
-    description: `Flying-type Pokemon take less damage from moves and attacks which hit an area.
+    description: `All your Pokemon take less damage from moves and attacks which hit an area.
 
 (2) - 20% less damage
-(4) - 35% less damage
-(6) - 50% less damage`,
-    thresholds: [2, 4, 6],
+(3) - 30% less damage
+(4) - 45% less damage`,
+    thresholds: [2, 3, 4],
     calculateDamage({
       defender,
       baseAmount,
@@ -445,14 +448,8 @@ Lapras: +1 to Special Defense.`,
         return baseAmount;
       }
 
-      const multiplier = tier === 1 ? 0.8 : tier === 2 ? 0.65 : 0.5;
-
-      if (
-        isAOE &&
-        defender.side === side &&
-        defender.basePokemon.categories.includes('flying')
-      ) {
-        return baseAmount * multiplier;
+      if (isAOE && defender.side === side) {
+        return baseAmount * flyingMultipliers[tier - 1];
       }
 
       return baseAmount;
@@ -613,6 +610,12 @@ Poison stacks deal 1% of the target's HP at the end of each of their turns.
       let splashPerc = tier === 1 ? 0.25 : tier === 2 ? 0.35 : 0.45;
       if (isAOE) {
         splashPerc *= 0.33;
+      const flying = scene.players[defender.side].synergies.find(
+        ({ category }) => category === 'flying'
+      );
+      if (flying?.tier) {
+        splashPerc *= flyingMultipliers[flying.tier - 1];
+      }
       }
 
       [
@@ -629,7 +632,7 @@ Poison stacks deal 1% of the target's HP at the end of each of their turns.
         .filter(isDefined)
         .forEach((adjacentPokemon) => {
           if (adjacentPokemon?.side === getOppositeSide(attacker.side)) {
-            // apply damage directly; no defense calcs, no synergy modifiers, no damage triggers
+            // apply damage directly; no defense calcs, no synergy modifiers (except Flying), no damage triggers
             adjacentPokemon.takeDamage(Math.round(damage * splashPerc));
           }
         });
