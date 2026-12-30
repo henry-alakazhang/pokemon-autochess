@@ -2,7 +2,14 @@ import { BENCH_SIZE, BOARD_WIDTH } from '../../core/board-size';
 import type { Coords } from './combat/combat.helpers';
 
 /*
- * Canvas layout, in canvas pixels:
+ * Canvas layout, in canvas pixels. The canvas covers the whole UI, so Pokemon can be dragged
+ * anywhere, but only the board area has anything in it otherwise:
+ *
+ *   header
+ *   synergies | board area | sidebar
+ *   shop
+ *
+ * Board area:
  *
  *   gap | mainboard | gap
  *   sideboard (full width)
@@ -10,6 +17,10 @@ import type { Coords } from './combat/combat.helpers';
  * The gaps beside the mainboard are one cell wide: bonus slots on the left, items on the right.
  */
 export const CELL_WIDTH = 64;
+
+export const CANVAS_WIDTH = 1000;
+export const HEADER_HEIGHT = 32;
+const SHOP_HEIGHT = 126;
 
 /** Thickness of a box's frame, which is drawn outside its cells */
 const FRAME = 8;
@@ -19,37 +30,41 @@ const TOP_MARGIN = 20;
 const BOX_GAP = 26;
 const GRID_SIZE = CELL_WIDTH * BOARD_WIDTH;
 const SIDEBOARD_WIDTH = CELL_WIDTH * BENCH_SIZE;
-const GRID_LEFT = MARGIN + (SIDEBOARD_WIDTH - GRID_SIZE) / 2;
+const GRID_LEFT = (CANVAS_WIDTH - GRID_SIZE) / 2;
+const GRID_TOP = HEADER_HEIGHT + TOP_MARGIN;
+const SIDEBOARD_LEFT = (CANVAS_WIDTH - SIDEBOARD_WIDTH) / 2;
 /** X-coordinate of the center of the grid */
 export const GRID_X = GRID_LEFT + GRID_SIZE / 2;
 /** Y-coordinate of the center of the grid */
-export const GRID_Y = TOP_MARGIN + GRID_SIZE / 2;
+export const GRID_Y = GRID_TOP + GRID_SIZE / 2;
 /** X-coordinate of the center of the sideboard */
-export const SIDEBOARD_X = MARGIN + SIDEBOARD_WIDTH / 2;
+export const SIDEBOARD_X = SIDEBOARD_LEFT + SIDEBOARD_WIDTH / 2;
 /** Y-coordinate of the center of the sideboard */
-export const SIDEBOARD_Y = TOP_MARGIN + GRID_SIZE + BOX_GAP + CELL_WIDTH / 2;
-export const CANVAS_WIDTH = MARGIN + SIDEBOARD_WIDTH + MARGIN;
+export const SIDEBOARD_Y = GRID_TOP + GRID_SIZE + BOX_GAP + CELL_WIDTH / 2;
+export const BOARD_AREA_WIDTH = MARGIN + SIDEBOARD_WIDTH + MARGIN;
 /** Leaves the same gap under the sideboard's frame as there is above it */
-export const CANVAS_HEIGHT = SIDEBOARD_Y + CELL_WIDTH / 2 + BOX_GAP - FRAME;
+export const BOARD_AREA_HEIGHT =
+  SIDEBOARD_Y + CELL_WIDTH / 2 + BOX_GAP - FRAME - HEADER_HEIGHT;
+export const CANVAS_HEIGHT = HEADER_HEIGHT + BOARD_AREA_HEIGHT + SHOP_HEIGHT;
 
 /** What shows of the left gap, as the mainboard's frame covers its inner edge */
 export const LEFT_GAP = {
-  left: MARGIN,
-  top: TOP_MARGIN,
-  width: GRID_LEFT - FRAME - MARGIN,
+  left: SIDEBOARD_LEFT,
+  top: GRID_TOP,
+  width: GRID_LEFT - FRAME - SIDEBOARD_LEFT,
   height: GRID_SIZE,
 };
 
 /** Bonus slots, from the bottom up. Neighbours share the frame between them. */
 export const BONUS_SLOTS = [0, 1].map((i) => ({
-  x: MARGIN + CELL_WIDTH / 2,
-  y: TOP_MARGIN + GRID_SIZE - CELL_WIDTH / 2 - i * (CELL_WIDTH + FRAME),
+  x: SIDEBOARD_LEFT + CELL_WIDTH / 2,
+  y: GRID_TOP + GRID_SIZE - CELL_WIDTH / 2 - i * (CELL_WIDTH + FRAME),
 }));
 
 const ITEM_TRAY_HEIGHT = 168;
 export const ITEM_TRAY = {
   left: GRID_LEFT + GRID_SIZE + FRAME,
-  top: TOP_MARGIN + GRID_SIZE - ITEM_TRAY_HEIGHT,
+  top: GRID_TOP + GRID_SIZE - ITEM_TRAY_HEIGHT,
   width: LEFT_GAP.width,
   height: ITEM_TRAY_HEIGHT,
 };

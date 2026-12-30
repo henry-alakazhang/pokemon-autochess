@@ -5,11 +5,14 @@
   position: absolute;
   inset: 0;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) var(--canvas-width) minmax(0, 1fr);
-  grid-template-rows: var(--header-height) var(--canvas-height) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) var(--board-area-width) minmax(0, 1fr);
+  grid-template-rows: var(--header-height) var(--board-area-height) minmax(
+      0,
+      1fr
+    );
   grid-template-areas:
     'header    header header'
-    'synergies canvas sidebar'
+    'synergies board  sidebar'
     'shop      shop   shop';
   pointer-events: none;
 }
@@ -54,7 +57,7 @@
 
 /* Over the opponent's half, which is empty until the fight starts */
 .game-hud__fight {
-  grid-area: canvas;
+  grid-area: board;
   justify-self: center;
   width: 192px;
   height: 52px;
@@ -64,7 +67,7 @@
 
 /* Under the result banner */
 .game-hud__exit {
-  grid-area: canvas;
+  grid-area: board;
   justify-self: center;
   width: 200px;
   margin-top: 260px;
@@ -73,7 +76,7 @@
 
 /* In the gap beside the mainboard's top right corner */
 .game-hud__timer {
-  grid-area: canvas;
+  grid-area: board;
   align-self: start;
   justify-self: end;
   margin: 12px 14px 0 0;
@@ -81,7 +84,7 @@
 
 /* Centred on the mainboard */
 .game-hud__result {
-  grid-area: canvas;
+  grid-area: board;
   place-self: center;
   transform: translateY(var(--board-offset-y));
 }

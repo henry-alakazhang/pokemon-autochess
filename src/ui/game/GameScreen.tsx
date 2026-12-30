@@ -3,9 +3,12 @@ import type { GameState } from '../../core/game-state';
 import { createGame } from '../../game';
 import { GameEvents, PokemonCardRequest } from '../../game.events';
 import {
+  BOARD_AREA_HEIGHT,
+  BOARD_AREA_WIDTH,
   CANVAS_HEIGHT,
   CANVAS_WIDTH,
   GRID_Y,
+  HEADER_HEIGHT,
 } from '../../scenes/game/board-layout';
 import { GameScene } from '../../scenes/game/game.scene';
 import { BoardBackdrop } from './backdrops/BoardBackdrop';
@@ -14,19 +17,14 @@ import { GameHud } from './GameHud';
 import './GameScreen.css';
 import { PokemonCard } from './pokemon-card/PokemonCard';
 
-const HEADER_HEIGHT = 32;
-const SHOP_HEIGHT = 126;
-const WIDTH = 1000;
-const HEIGHT = HEADER_HEIGHT + CANVAS_HEIGHT + SHOP_HEIGHT;
-
 const SIZES = {
-  width: WIDTH,
-  height: HEIGHT,
+  width: CANVAS_WIDTH,
+  height: CANVAS_HEIGHT,
   '--header-height': `${HEADER_HEIGHT}px`,
-  '--canvas-width': `${CANVAS_WIDTH}px`,
-  '--canvas-height': `${CANVAS_HEIGHT}px`,
-  // How far the mainboard's centre is below the centre of the canvas
-  '--board-offset-y': `${GRID_Y - CANVAS_HEIGHT / 2}px`,
+  '--board-area-width': `${BOARD_AREA_WIDTH}px`,
+  '--board-area-height': `${BOARD_AREA_HEIGHT}px`,
+  // How far the mainboard's centre is below the centre of the board area
+  '--board-offset-y': `${GRID_Y - HEADER_HEIGHT - BOARD_AREA_HEIGHT / 2}px`,
 } as CSSProperties;
 
 /** Size of the card, to keep it inside the window */
@@ -118,30 +116,26 @@ export function GameScreen({ state, onProgress, onExit }: Props) {
   return (
     <div className="game-screen" style={SIZES}>
       <HudBackdrop
-        width={WIDTH}
-        height={HEIGHT}
-        centreY={HEADER_HEIGHT + GRID_Y}
+        width={CANVAS_WIDTH}
+        height={CANVAS_HEIGHT}
+        centreY={GRID_Y}
       />
-      <div className="game-screen__stage">
-        <BoardBackdrop />
-        <div
-          ref={container}
-          className="game-screen__canvas"
-          onContextMenu={(event) => event.preventDefault()}
-          // Capture so this runs before Phaser, which may open a new card for the same click
-          onPointerDownCapture={() => setCard(undefined)}
-        />
-      </div>
+      <BoardBackdrop />
+      <div
+        ref={container}
+        className="game-screen__canvas"
+        onContextMenu={(event) => event.preventDefault()}
+        // Capture so this runs before Phaser, which may open a new card for the same click
+        onPointerDownCapture={() => setCard(undefined)}
+      />
       {state && <GameHud state={state} onExit={onExit} />}
       {state && card && readyGame && (
-        <div className="game-screen__stage game-screen__stage--overlay">
-          <div
-            className="game-screen__card"
-            style={getCardStyle(card, readyGame)}
-            onContextMenu={(event) => event.preventDefault()}
-          >
-            <PokemonCard pokemon={card.pokemon} />
-          </div>
+        <div
+          className="game-screen__card"
+          style={getCardStyle(card, readyGame)}
+          onContextMenu={(event) => event.preventDefault()}
+        >
+          <PokemonCard pokemon={card.pokemon} />
         </div>
       )}
     </div>
