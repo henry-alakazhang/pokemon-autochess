@@ -1420,7 +1420,7 @@ After 10 seconds in combat, your Gimmighoul will use its move. Its effects upgra
 
 (2) - 400 bonus HP
 (4) - 800 bonus HP
-(6) - 1500 bonus HP`,
+(6) - 1300 bonus HP`,
     thresholds: [2, 4, 6],
     onRoundStart({ board, side, count }) {
       const tier = getSynergyTier(this, count);
@@ -1428,7 +1428,7 @@ After 10 seconds in combat, your Gimmighoul will use its move. Its effects upgra
         return;
       }
 
-      const boost = tier === 1 ? 400 : tier === 2 ? 800 : 1500;
+      const boost = tier === 1 ? 400 : tier === 2 ? 800 : 1300;
       flatten(board)
         .filter(isDefined)
         .forEach((pokemon) => {
