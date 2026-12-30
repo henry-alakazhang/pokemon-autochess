@@ -1234,7 +1234,7 @@ const rawPokemonData = {
     evolution: 'volcarona-2',
   },
   'volcarona-2': {
-    ...getEvolution('larvesta', 2),
+    ...getEvolution('larvesta', 3),
     name: 'volcarona-2',
     displayName: 'Volcarona',
   },
@@ -1455,7 +1455,7 @@ const rawPokemonData = {
     evolution: 'exeggutor-2',
   },
   'exeggutor-2': {
-    ...getEvolution('exeggcute', 2),
+    ...getEvolution('exeggcute', 3),
     name: 'exeggutor-2',
     displayName: 'Exeggutor',
   },
