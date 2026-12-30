@@ -1,6 +1,7 @@
 import {
   Coords,
   getFurthestTarget,
+  getTurnDelay,
   inBounds,
 } from '../../../scenes/game/combat/combat.helpers';
 import { CombatScene } from '../../../scenes/game/combat/combat.scene';
@@ -62,14 +63,20 @@ export const magnetPull = {
     // paralyse
     target.addStatus('paralyse', 2000);
     // move if possible
-    if (moveCoords) {
+    if (moveCoords && target.currentHP > 0) {
       scene.movePokemon(targetCoords, moveCoords, () => {
-        // start attacking the pulled Pokemon
-        user.currentTarget = target;
         // reset pulled Pokemon's targetting
         target.currentTarget = undefined;
-        onComplete();
       });
+      // start attacking the pulled Pokemon
+      user.currentTarget = target;
+      // movePokemon doesn't call back if the target dies on the way
+      scene.time.addEvent({
+        delay: getTurnDelay(target.basePokemon) * 0.75,
+        callback: onComplete,
+      });
+    } else {
+      onComplete();
     }
   },
 } as const satisfies Move;

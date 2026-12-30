@@ -84,6 +84,7 @@ export const therianQuake = {
         needsEmpty: true,
       });
       if (!realTarget) {
+        onComplete();
         return;
       }
     }

@@ -912,7 +912,7 @@ export class CombatScene extends Scene {
     to: PokemonObject,
     config: ProjectileConfig,
     onHit: (projectile: Projectile) => void
-  ) {
+  ): Projectile {
     const projectileObj = this.add.existing(
       new Projectile(this, from.x, from.y, to, config)
     );
@@ -925,6 +925,7 @@ export class CombatScene extends Scene {
     projectileObj.on(Phaser.GameObjects.Events.DESTROY, () => {
       delete this.projectiles[projectileKey];
     });
+    return projectileObj;
   }
 
   getOverlappingUnits(
