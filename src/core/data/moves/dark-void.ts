@@ -43,9 +43,9 @@ export const darkVoid = {
         const targets = flatten(board)
           .filter(isDefined)
           .filter((pokemon) => pokemon.side === getOppositeSide(user.side))
-          // sort by max HP
+          // sort by highest current HP
           .sort(
-            (a: PokemonObject, b: PokemonObject) => a.currentHP - b.currentHP
+            (a: PokemonObject, b: PokemonObject) => b.currentHP - a.currentHP
           )
           // and pick the highest X targets
           .slice(0, numberOfTargets[user.basePokemon.stage - 1]);
