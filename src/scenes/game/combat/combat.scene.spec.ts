@@ -1,4 +1,11 @@
-import { afterEach, beforeEach, describe, expect, test } from '@jest/globals';
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  jest,
+  test,
+} from '@jest/globals';
 import { getHyperRollGameMode } from '../../../core/game-mode';
 import { GameState } from '../../../core/game-state';
 import { pokemonData } from '../../../core/data/pokemon.model';
@@ -88,5 +95,27 @@ describe('CombatScene', () => {
       -0.5
     );
     expect(getPokemonInScene(scene, 'gastly').statChanges[stat]).toBe(0);
+  });
+
+  test('should trigger effects on a Pokemon when it uses its move', () => {
+    const player = createPlayer({
+      scene: gameScene,
+      board: [{ name: 'abra', location: { x: 0, y: 3 } }],
+    });
+    const scene = startTestingCombatScene(game, gameScene, { player });
+    const abra = getPokemonInScene(scene, 'abra');
+    const onMoveUse = jest.fn();
+    abra.addEffect({ name: 'test', isNegative: false, onMoveUse }, Infinity);
+    abra.onMoveUse({
+      scene,
+      player,
+      board: scene.board,
+      user: abra,
+      selfCoords: { x: 0, y: 3 },
+    });
+    expect(onMoveUse).toHaveBeenCalledTimes(1);
+    expect(onMoveUse).toHaveBeenCalledWith(
+      expect.objectContaining({ self: abra, user: abra, stacks: 1 })
+    );
   });
 });

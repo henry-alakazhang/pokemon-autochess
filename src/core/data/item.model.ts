@@ -1,15 +1,14 @@
 import type {
   ModifiableStat,
-  PokemonObject,
+  PokemonEffect,
 } from '../../objects/pokemon.object';
-import type { Coords } from '../../scenes/game/combat/combat.helpers';
-import type { Effect } from './game.model';
 
 export interface Item {
   readonly name: ItemName;
   readonly displayName: string;
   readonly description: string;
-  readonly effect: Effect<{ self: PokemonObject; selfCoords: Coords }>;
+  // onRoundEnd only exists for synergies
+  readonly effect: Omit<PokemonEffect, 'onRoundEnd'>;
 }
 
 function createStatBerry<T extends string>(

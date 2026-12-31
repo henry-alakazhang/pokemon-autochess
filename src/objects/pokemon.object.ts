@@ -895,11 +895,19 @@ export class PokemonObject extends Phaser.Physics.Arcade.Sprite {
   // These trigger all effects that may be attached to the Pokemon
   // via move, status effects and (possibly other stuff?)
 
-  onMoveUse: NonNullable<EffectParams['onMoveUse']> = ({}) => {
+  onMoveUse: NonNullable<EffectParams['onMoveUse']> = ({ ...params }) => {
     // Cancel out PP reductions after using a move.
     if (this.status.ppReduction) {
       this.status.ppReduction = undefined;
     }
+
+    Object.values(this.effects).forEach(({ effect }) => {
+      effect.onMoveUse?.({
+        ...params,
+        self: this,
+        stacks: this.effects[effect.name]?.stacks ?? 0,
+      });
+    });
   };
 
   onHit: NonNullable<EffectParams['onHit']> = ({ ...params }) => {
