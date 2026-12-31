@@ -7,6 +7,8 @@ export interface Item {
   readonly name: ItemName;
   readonly displayName: string;
   readonly description: string;
+  /** The AI gives this item to Pokemon that have this as their best stat */
+  readonly bestStat?: ModifiableStat;
   // onRoundEnd only exists for synergies
   readonly effect: Omit<PokemonEffect, 'onRoundEnd'>;
 }
@@ -22,6 +24,7 @@ function createStatBerry<T extends string>(
     displayName,
     // TODO: placeholder text
     description: `+1 ${statName}`,
+    bestStat: stat,
     effect: {
       onRoundStart: ({ self }) => self.changeStats({ [stat]: +1 }),
     } satisfies Item['effect'],

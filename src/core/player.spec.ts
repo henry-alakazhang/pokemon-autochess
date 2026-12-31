@@ -310,6 +310,38 @@ describe('Player', () => {
     expect(player.gold).toBeGreaterThanOrEqual(0);
   });
 
+  test('should make the AI take free items and give them to Pokemon with a matching best stat', () => {
+    const mode = getHyperRollGameMode();
+    const pool = new ShopPool(
+      mode.levels.map((level) => level.shopOdds),
+      ['litwick'],
+      pokemonData
+    );
+    const player = new Player('Test', mode, pool);
+    player.gold = 0;
+    player.setLevel(4);
+    player.addPokemon('abra');
+    player.addPokemon('litwick');
+    player.itemShops[0].items = [
+      { name: 'liechi-berry', tier: 1 },
+      { name: 'petaya-berry', tier: 1 },
+      { name: 'salac-berry', tier: 1 },
+    ];
+    player.itemShops[1].items = [
+      { name: 'liechi-berry', tier: 1 },
+      { name: 'ganlon-berry', tier: 2 },
+      { name: 'apicot-berry', tier: 2 },
+    ];
+    takeEnemyTurn(player, getRandomAI());
+    expect(player.itemShops).toHaveLength(0);
+    expect(player.gold).toBe(0);
+    expect(player.items).toEqual([]);
+    expect(player.deployed.map((unit) => unit.item).sort()).toEqual([
+      'liechi-berry',
+      'petaya-berry',
+    ]);
+  });
+
   describe('EXP', () => {
     test('should set EXP defaults', () => {
       const player = createLevelablePlayer([8, 20]);
