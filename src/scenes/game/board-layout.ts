@@ -66,12 +66,18 @@ export const BONUS_SLOTS = Array.from({ length: MAX_BONUS_SLOTS }, (_, i) => ({
   y: GRID_TOP + GRID_SIZE - CELL_WIDTH / 2 - i * (CELL_WIDTH + FRAME),
 }));
 
-const ITEM_TRAY_HEIGHT = 168;
-export const ITEM_TRAY = {
+/** The slots in the item bag */
+export const ITEM_BAG = {
   left: GRID_LEFT + GRID_SIZE + FRAME,
-  top: GRID_TOP + GRID_SIZE - ITEM_TRAY_HEIGHT,
+  top: GRID_TOP + GRID_SIZE - 168,
   width: LEFT_GAP.width,
-  height: ITEM_TRAY_HEIGHT,
+  height: 168,
+};
+/** The bag itself, which goes under the mainboard's frame */
+export const ITEM_BAG_BOX = {
+  ...ITEM_BAG,
+  left: ITEM_BAG.left - 2 * FRAME,
+  width: ITEM_BAG.width + 2 * FRAME,
 };
 
 /**

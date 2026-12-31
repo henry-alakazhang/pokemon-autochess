@@ -5,6 +5,7 @@ import { ExpBar } from '../components/ExpBar';
 import { FightButton } from '../components/FightButton';
 import { MenuButton } from '../components/MenuButton';
 import { PokeballIcon } from '../components/PokeballIcon';
+import { ItemBag } from './bag/ItemBag';
 import './GameHud.css';
 import { CombatTimer } from './overlays/CombatTimer';
 import { ResultBanner } from './overlays/ResultBanner';
@@ -48,6 +49,8 @@ export const GameHud = observer(function GameHud({ state, onExit }: Props) {
           synergies={viewedPlayer.synergies}
         />
       </div>
+
+      <ItemBag state={state} />
 
       <aside className="game-hud__sidebar">
         <PlayerList state={state} />

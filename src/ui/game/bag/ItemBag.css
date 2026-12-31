@@ -1,0 +1,92 @@
+/*
+ * Based on the bag in HGSS
+ */
+.item-bag {
+  position: absolute;
+  pointer-events: auto;
+}
+
+.item-bag__slots {
+  display: grid;
+  grid-template-columns: repeat(2, 28px);
+  grid-auto-rows: 28px;
+  height: 100%;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+
+.item-bag__slot {
+  margin: 1px;
+  border: 1px dashed var(--bag-slot-empty);
+  border-radius: 4px;
+}
+
+.item-bag__item {
+  display: block;
+  box-sizing: border-box;
+  width: 26px;
+  height: 26px;
+  margin: -1px;
+  border: 1px solid var(--bag-slot-edge);
+  border-radius: 4px;
+  background: linear-gradient(
+    to bottom,
+    var(--bag-slot-light) 50%,
+    var(--bag-slot-shade) 50%
+  );
+  /* Icons are 30px with empty space around them */
+  object-fit: none;
+  image-rendering: pixelated;
+}
+
+.item-bag__item--usable {
+  cursor: grab;
+  touch-action: none;
+}
+
+/* Centred on the pointer */
+.item-bag__item--held {
+  position: fixed;
+  z-index: 10;
+  margin: -13px;
+  cursor: grabbing;
+}
+
+/* Same style as the text panel on the Pokemon card */
+.item-bag__info {
+  position: fixed;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  box-sizing: border-box;
+  width: 216px;
+  padding: 4px 6px;
+  border: 2px solid var(--summary-outline);
+  background-color: var(--summary-panel);
+  background-image:
+    linear-gradient(
+      to bottom,
+      var(--summary-panel-grid) 0 2px,
+      transparent 2px
+    ),
+    linear-gradient(to right, var(--summary-panel-grid) 0 2px, transparent 2px);
+  background-size: 32px 32px;
+  background-position: 20px 12px;
+  color: var(--summary-text);
+  text-shadow:
+    2px 0 var(--summary-text-shadow),
+    0 2px var(--summary-text-shadow),
+    2px 2px var(--summary-text-shadow);
+  font-family: var(--font-narrow);
+  font-size: 20px;
+  line-height: 24px;
+  -webkit-font-smoothing: none;
+  /* Opens above the pointer, like the Pokemon card */
+  transform: translateY(-100%);
+}
+
+.item-bag__info-icon {
+  flex: none;
+  image-rendering: pixelated;
+}

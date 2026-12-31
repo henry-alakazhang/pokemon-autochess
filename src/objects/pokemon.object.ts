@@ -1,5 +1,6 @@
 import { CELL_WIDTH } from '../scenes/game/board-layout';
 import { Effect } from '../core/data/game.model';
+import type { ItemName } from '../core/data/item.model';
 import { Pokemon, pokemonData, PokemonName } from '../core/data/pokemon.model';
 import {
   NEGATIVE_STATUS,
@@ -11,6 +12,9 @@ import { boundRange } from '../math.helpers';
 import { Coords, getTurnDelay } from '../scenes/game/combat/combat.helpers';
 import { GameEvents, PokemonCardRequest } from '../game.events';
 import { FloatingText } from './floating-text.object';
+
+/** Puts the held item in the bottom right of the cell, from the middle of the sprite */
+const ITEM_OFFSET = { x: 21, y: 24 };
 
 interface SpriteParams {
   readonly scene: Phaser.Scene;
@@ -53,7 +57,7 @@ type StatChange =
   | 6
   | 7
   | 8;
-type ModifiableStat =
+export type ModifiableStat =
   | 'attack'
   | 'defense'
   | 'specAttack'
@@ -106,6 +110,9 @@ export class PokemonObject extends Phaser.Physics.Arcade.Sprite {
   colorMatrix: Phaser.Display.ColorMatrix;
   blindIcon: Phaser.GameObjects.Image;
   sleepIcon: Phaser.GameObjects.Sprite;
+  /** Set this directly to have an item without showing it, like in combat */
+  item?: ItemName;
+  private itemIcon?: Phaser.GameObjects.Image;
   longPress: boolean;
 
   currentHP: number;
@@ -302,6 +309,7 @@ export class PokemonObject extends Phaser.Physics.Arcade.Sprite {
     if (this.bars) {
       this.bars.setPosition(x, y);
     }
+    this.itemIcon?.setPosition(x + ITEM_OFFSET.x, y + ITEM_OFFSET.y);
     return this;
   }
 
@@ -329,13 +337,36 @@ export class PokemonObject extends Phaser.Physics.Arcade.Sprite {
   setLifted(lifted: boolean) {
     this.outlineSprite.setDepth(lifted ? 3 : 0);
     this.bars.setDepth(lifted ? 4 : 1);
+    this.itemIcon?.setDepth(lifted ? 4 : 1);
     return this.setDepth(lifted ? 3 : 0);
   }
 
   setVisible(visible: boolean) {
     this.bars.setVisible(visible);
+    this.itemIcon?.setVisible(visible && !!this.item);
     this.outlineSprite.setVisible(visible && this.isOutlined);
     return super.setVisible(visible);
+  }
+
+  /** Changes the item it's holding and shows it. This doesn't apply the item's effects */
+  setItem(item?: ItemName) {
+    if (item === this.item) {
+      return this;
+    }
+    this.item = item;
+    if (item) {
+      if (!this.itemIcon) {
+        this.itemIcon = this.scene.add
+          .image(this.x + ITEM_OFFSET.x, this.y + ITEM_OFFSET.y, item)
+          .setDepth(1);
+        this.attach(this.itemIcon);
+      }
+      this.itemIcon.setTexture(item);
+    }
+    this.itemIcon?.setVisible(this.visible && !!item);
+    // An open card would still show the old item
+    this.scene.game.events.emit(GameEvents.HIDE_POKEMON_CARD, this);
+    return this;
   }
 
   /** Attaches a visible GameObject so it moves with the PokemonObject */
@@ -345,7 +376,7 @@ export class PokemonObject extends Phaser.Physics.Arcade.Sprite {
 
   /** Detaches an attached GameObject */
   detach(object: Phaser.GameObjects.Components.Visible) {
-    this.attachments = this.attachments.filter((item) => item === object);
+    this.attachments = this.attachments.filter((item) => item !== object);
   }
 
   addCancellableEvent(event: {
@@ -365,6 +396,7 @@ export class PokemonObject extends Phaser.Physics.Arcade.Sprite {
     const request: PokemonCardRequest = {
       owner: this,
       pokemon: this.basePokemon,
+      item: this.item,
       x: Math.round(x),
       y: Math.round(y),
     };
@@ -382,6 +414,7 @@ export class PokemonObject extends Phaser.Physics.Arcade.Sprite {
     ) {
       this.outlineSprite.destroy();
       this.bars.destroy();
+      this.itemIcon?.destroy();
     }
     super.destroy();
   }
@@ -870,11 +903,19 @@ export class PokemonObject extends Phaser.Physics.Arcade.Sprite {
   // These trigger all effects that may be attached to the Pokemon
   // via move, status effects and (possibly other stuff?)
 
-  onMoveUse: NonNullable<EffectParams['onMoveUse']> = ({}) => {
+  onMoveUse: NonNullable<EffectParams['onMoveUse']> = ({ ...params }) => {
     // Cancel out PP reductions after using a move.
     if (this.status.ppReduction) {
       this.status.ppReduction = undefined;
     }
+
+    Object.values(this.effects).forEach(({ effect }) => {
+      effect.onMoveUse?.({
+        ...params,
+        self: this,
+        stacks: this.effects[effect.name]?.stacks ?? 0,
+      });
+    });
   };
 
   onHit: NonNullable<EffectParams['onHit']> = ({ ...params }) => {

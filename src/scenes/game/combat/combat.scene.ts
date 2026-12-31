@@ -1,14 +1,12 @@
 import { Scene } from 'phaser';
 import { synergyData } from '../../../core/data/game.model';
+import { itemData, ItemName } from '../../../core/data/item.model';
 import { PokemonName } from '../../../core/data/pokemon.model';
 import type { GameState } from '../../../core/game-state';
 import { flatten, generateId, isDefined } from '../../../helpers';
 import { FloatingText } from '../../../objects/floating-text.object';
 import { PlayerObject } from '../../../objects/player.object';
-import {
-  PokemonAnimationType,
-  PokemonObject,
-} from '../../../objects/pokemon.object';
+import { PokemonObject } from '../../../objects/pokemon.object';
 import {
   Projectile,
   ProjectileConfig,
@@ -113,25 +111,20 @@ export class CombatScene extends Scene {
     };
 
     this.players.player.mainboard.forEach((col, x) =>
-      col.forEach(
-        (pokemon, y) =>
-          pokemon && this.addPokemon('player', { x, y }, pokemon.name)
-      )
+      col.forEach((pokemon, y) => {
+        if (pokemon) {
+          this.addPokemon('player', { x, y }, pokemon.name, pokemon.item);
+        }
+      })
     );
     this.players.enemy.mainboard.forEach((col, x) =>
-      col.forEach(
-        (pokemon, y) =>
-          pokemon &&
-          this.addPokemon(
-            'enemy',
-            {
-              x,
-              // flip Y coordinates for enemy teams
-              y: BOARD_WIDTH - 1 - y,
-            },
-            pokemon.name
-          )
-      )
+      col.forEach((pokemon, y) => {
+        if (pokemon) {
+          // flip Y coordinates for enemy teams
+          const coords = { x, y: BOARD_WIDTH - 1 - y };
+          this.addPokemon('enemy', coords, pokemon.name, pokemon.item);
+        }
+      })
     );
 
     // Before synergies, so it only goes to the team and not to anything they summon
@@ -300,7 +293,7 @@ export class CombatScene extends Scene {
     side: 'player' | 'enemy',
     { x, y }: Coords,
     name: PokemonName,
-    startingAnimation?: PokemonAnimationType
+    item?: ItemName
   ): PokemonObject {
     const coords = getCoordinatesForMainboard({ x, y });
     const pokemon = new PokemonObject({
@@ -311,6 +304,13 @@ export class CombatScene extends Scene {
     });
     this.physics.add.existing(this.add.existing(pokemon));
     pokemon.initPhysics();
+    if (item) {
+      pokemon.item = item;
+      pokemon.addEffect(
+        { ...itemData[item].effect, name: item, isNegative: false },
+        Infinity
+      );
+    }
     pokemon.on(
       PokemonObject.Events.Dead,
       () => {
@@ -355,9 +355,6 @@ export class CombatScene extends Scene {
       },
       this
     );
-    if (startingAnimation) {
-      pokemon.playAnimation(startingAnimation);
-    }
     this.board[x][y] = pokemon;
     // initialize damage graph
     this.damageGraph[side].dealt[`${pokemon.basePokemon.name}-${pokemon.id}`] =

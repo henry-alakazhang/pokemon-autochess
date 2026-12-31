@@ -1,3 +1,4 @@
+import { itemData, ItemName } from '../../../core/data/item.model';
 import type { Move } from '../../../core/data/move.model';
 import { getBonusStat } from '../../../core/data/pokemon.helpers';
 import type { Pokemon } from '../../../core/data/pokemon.model';
@@ -22,9 +23,10 @@ function getMoveType(move?: Move): 'physical' | 'special' | 'other' {
 
 interface Props {
   pokemon: Pokemon;
+  item?: ItemName;
 }
 
-export function PokemonCard({ pokemon }: Props) {
+export function PokemonCard({ pokemon, item }: Props) {
   const bonusStat = getBonusStat(pokemon);
   const stats: {
     label: string;
@@ -103,6 +105,14 @@ export function PokemonCard({ pokemon }: Props) {
             src={`assets/fx/${pokemon.basicAttack.stat === 'attack' ? 'damage-physical' : 'damage-special'}.png`}
           />
           {pokemon.basicAttack.range}
+          {item && (
+            <img
+              className="pokemon-card__item"
+              src={`assets/fx/items/${item}.png`}
+              alt={itemData[item].displayName}
+              title={`${itemData[item].displayName}: ${itemData[item].description}`}
+            />
+          )}
         </div>
       </div>
       <div className="pokemon-card__stats">

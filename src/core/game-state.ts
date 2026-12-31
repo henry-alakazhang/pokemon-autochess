@@ -1,9 +1,10 @@
 import { makeAutoObservable, observable } from 'mobx';
-import { shuffle } from '../helpers';
+import { getRandomInArray, shuffle } from '../helpers';
 import type { GameMode, NeutralRound } from './game-mode';
 import { Player } from './player';
 import { buyablePokemon, pokemonData, PokemonName } from './data/pokemon.model';
 import { ShopPool } from './shop-pool';
+import { itemData, ItemName } from './data/item.model';
 
 /** In debug mode, set `window.DEBUG_FORCE_SHOP` from the console to choose the shop contents */
 function getDebugShop(mode: GameMode): PokemonName[] | undefined {
@@ -104,6 +105,9 @@ export class GameState {
       mode.shopPool
     );
     this.humanPlayer = new Player('You', mode, this.pool);
+    this.humanPlayer.addItem(
+      getRandomInArray(Object.keys(itemData) as ItemName[])
+    );
     this.players = [this.humanPlayer];
     if (!mode.isPVE) {
       for (const name of getRandomNames(7)) {

@@ -7,7 +7,7 @@ import {
   CELL_WIDTH,
   GRID_X,
   GRID_Y,
-  ITEM_TRAY,
+  ITEM_BAG_BOX,
   SIDEBOARD_X,
   SIDEBOARD_Y,
 } from '../../../scenes/game/board-layout';
@@ -51,8 +51,7 @@ export const BoardBackdrop = observer(function BoardBackdrop({
           style={box(slot, CELL_WIDTH, CELL_WIDTH, BONUS_WALLPAPER)}
         />
       ))}
-      {/* TODO: items go here */}
-      <div className="board-backdrop__placeholder" style={ITEM_TRAY} />
+      <div className="board-backdrop__bag" style={ITEM_BAG_BOX} />
       <div
         className="board-box"
         style={box(

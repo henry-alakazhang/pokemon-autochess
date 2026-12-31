@@ -1,3 +1,4 @@
+import type { ItemName } from './core/data/item.model';
 import type { Pokemon } from './core/data/pokemon.model';
 
 /**
@@ -19,6 +20,7 @@ export interface PokemonCardRequest {
   /** The game object the card is for */
   readonly owner: object;
   readonly pokemon: Pokemon;
+  readonly item?: ItemName;
   /** Where to anchor the card, in canvas pixels */
   readonly x: number;
   readonly y: number;
