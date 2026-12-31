@@ -9,4 +9,14 @@ describe('game modes', () => {
       });
     });
   });
+
+  test('every level should give a team slot, a bonus slot or a PokeMart', () => {
+    DEFAULT_LEVELS.slice(1).forEach((level, i) => {
+      const previous = DEFAULT_LEVELS[i];
+      const newSlot =
+        level.teamSize > previous.teamSize ||
+        (level.bonusSlots ?? 0) > (previous.bonusSlots ?? 0);
+      expect(!!level.itemShop).toBe(!newSlot);
+    });
+  });
 });

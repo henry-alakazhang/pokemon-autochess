@@ -1,5 +1,6 @@
 import { Category, getSynergyTier, synergyData } from './data/game.model';
-import { getPokemonStrength } from './data/pokemon.helpers';
+import { itemData, type ItemName } from './data/item.model';
+import { getBonusStat, getPokemonStrength } from './data/pokemon.helpers';
 import { Pokemon, pokemonData, PokemonName } from './data/pokemon.model';
 import { flatten, getRandomInArray, isDefined } from '../helpers';
 import { BOARD_WIDTH } from './board-size';
@@ -505,15 +506,53 @@ export function getRandomAI(): AIStrategy {
   return getRandomInArray(hardForceStrategies);
 }
 
+function isGoodItem(item: ItemName, unit: OwnedPokemon) {
+  return itemData[item].bestStat === getBonusStat(pokemonData[unit.name]);
+}
+
+function equipItems(player: Player, team: readonly OwnedPokemon[]) {
+  for (const item of [...player.items]) {
+    const needsItem = team.filter((unit) => !unit.item);
+    const unit =
+      needsItem.find((other) => isGoodItem(item, other)) ?? needsItem[0];
+    if (!unit) {
+      return;
+    }
+    player.equipItem(player.items.indexOf(item), unit.id);
+  }
+}
+
+/**
+ * Takes the free item from each PokeMart, and gives items to Pokemon on the board.
+ * `team` should be in order of priority.
+ */
+function takeItems(player: Player, team: readonly OwnedPokemon[]) {
+  while (player.itemShop) {
+    const offers = player.itemShop.items;
+    const needsItem = team.filter((unit) => !unit.item);
+    const choice = needsItem
+      .map((unit) =>
+        offers.findIndex((offer) => offer && isGoodItem(offer.name, unit))
+      )
+      .find((index) => index !== -1);
+    player.buyItem(choice ?? 0);
+    player.leaveItemShop();
+    equipItems(player, team);
+  }
+  // There can be items in the bag from selling or evolving Pokemon
+  equipItems(player, team);
+}
+
 export function takeEnemyTurn(player: Player, strategy: AIStrategy) {
   runInAction(() => {
     player.refreshShop();
+    let order: OwnedPokemon[];
     do {
       for (const name of strategy.decideBuys(player)) {
         player.buyPokemon(player.currentShop.indexOf(name));
       }
 
-      const order = strategy.prioritiseBoard(player);
+      order = strategy.prioritiseBoard(player);
       for (const column of player.mainboard) {
         column.fill(undefined);
       }
@@ -549,5 +588,7 @@ export function takeEnemyTurn(player: Player, strategy: AIStrategy) {
         });
       }
     } while (strategy.decideReroll(player) && player.reroll());
+
+    takeItems(player, order.slice(0, player.teamSize));
   });
 }

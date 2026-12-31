@@ -310,6 +310,38 @@ describe('Player', () => {
     expect(player.gold).toBeGreaterThanOrEqual(0);
   });
 
+  test('should make the AI take free items and give them to Pokemon with a matching best stat', () => {
+    const mode = getHyperRollGameMode();
+    const pool = new ShopPool(
+      mode.levels.map((level) => level.shopOdds),
+      ['litwick'],
+      pokemonData
+    );
+    const player = new Player('Test', mode, pool);
+    player.gold = 0;
+    player.setLevel(4);
+    player.addPokemon('abra');
+    player.addPokemon('litwick');
+    player.itemShops[0].items = [
+      { name: 'liechi-berry', tier: 1 },
+      { name: 'petaya-berry', tier: 1 },
+      { name: 'salac-berry', tier: 1 },
+    ];
+    player.itemShops[1].items = [
+      { name: 'liechi-berry', tier: 1 },
+      { name: 'ganlon-berry', tier: 2 },
+      { name: 'apicot-berry', tier: 2 },
+    ];
+    takeEnemyTurn(player, getRandomAI());
+    expect(player.itemShops).toHaveLength(0);
+    expect(player.gold).toBe(0);
+    expect(player.items).toEqual([]);
+    expect(player.deployed.map((unit) => unit.item).sort()).toEqual([
+      'liechi-berry',
+      'petaya-berry',
+    ]);
+  });
+
   describe('EXP', () => {
     test('should set EXP defaults', () => {
       const player = createLevelablePlayer([8, 20]);
@@ -352,6 +384,52 @@ describe('Player', () => {
 
       // Should be out of gold
       expect(player.buyExp()).toBe(false);
+    });
+  });
+
+  describe('PokeMart', () => {
+    test('should open once for each level that has one, even when skipping levels', () => {
+      const player = createPlayer();
+      player.setLevel(3);
+      expect(player.itemShops).toHaveLength(1);
+      player.setLevel(3);
+      player.setLevel(6);
+      expect(
+        player.itemShops.map((shop) => shop.items.map((item) => item?.tier))
+      ).toEqual([
+        [1, 1, 1],
+        [1, 2, 2],
+        [2, 2, 3],
+      ]);
+      for (const { items } of player.itemShops) {
+        expect(new Set(items.map((item) => item?.name)).size).toBe(3);
+      }
+    });
+
+    test('should give one item for free and charge more for each one after', () => {
+      const player = createPlayer();
+      player.setLevel(4);
+      player.leaveItemShop();
+      expect(player.itemShops).toHaveLength(2);
+
+      const names = player.itemShop!.items.map((item) => item!.name);
+      player.gold = 8;
+      player.buyItem(0);
+      expect(player.gold).toBe(8);
+      player.buyItem(0);
+      player.buyItem(1);
+      expect(player.gold).toBe(5);
+      player.buyItem(2);
+      expect(player.gold).toBe(5);
+      expect(player.items).toEqual(names.slice(0, 2));
+
+      player.leaveItemShop();
+      expect(player.itemShops).toHaveLength(1);
+      player.gold = 4;
+      player.buyItem(0);
+      expect(player.gold).toBe(4);
+      player.buyItem(1);
+      expect(player.gold).toBe(0);
     });
   });
 });

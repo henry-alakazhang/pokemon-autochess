@@ -1,5 +1,6 @@
 import type { Coords } from '../scenes/game/combat/combat.helpers';
 import type { Player } from './player';
+import type { ItemTier } from './data/item.model';
 import type { Pokemon, PokemonName } from './data/pokemon.model';
 
 export interface Level {
@@ -14,6 +15,8 @@ export interface Level {
    * 6-element array to allow for direct indexing using Pokemon tier.
    **/
   readonly shopOdds: [0, number, number, number, number, number];
+  /** Tiers of the items in the PokeMart that opens on reaching this level */
+  readonly itemShop?: readonly ItemTier[];
 }
 
 /**
@@ -28,16 +31,36 @@ export const DEFAULT_LEVELS: Level[] = [
   { teamSize: 2, expToLevel: 2, shopOdds: [0, 80, 20, 0, 0, 0] },
   // 8 EXP for 3->4 team size
   { teamSize: 3, expToLevel: 2, shopOdds: [0, 75, 25, 0, 0, 0] },
-  { teamSize: 3, expToLevel: 6, shopOdds: [0, 55, 30, 15, 0, 0] },
+  {
+    teamSize: 3,
+    expToLevel: 6,
+    shopOdds: [0, 55, 30, 15, 0, 0],
+    itemShop: [1, 1, 1],
+  },
   // 28 EXP for 4->5 team size
   { teamSize: 4, expToLevel: 12, shopOdds: [0, 45, 35, 20, 0, 0] },
-  { teamSize: 4, expToLevel: 16, shopOdds: [0, 33, 40, 24, 3, 0] },
+  {
+    teamSize: 4,
+    expToLevel: 16,
+    shopOdds: [0, 33, 40, 24, 3, 0],
+    itemShop: [1, 2, 2],
+  },
   // 48 EXP for 5-> 6 team size
   { teamSize: 5, expToLevel: 22, shopOdds: [0, 28, 36, 28, 8, 0] },
-  { teamSize: 5, expToLevel: 26, shopOdds: [0, 21, 26, 35, 16, 2] },
+  {
+    teamSize: 5,
+    expToLevel: 26,
+    shopOdds: [0, 21, 26, 35, 16, 2],
+    itemShop: [2, 2, 3],
+  },
   // 68 EXP for 6->7 team size
   { teamSize: 6, expToLevel: 32, shopOdds: [0, 17, 23, 33, 21, 6] },
-  { teamSize: 6, expToLevel: 36, shopOdds: [0, 10, 16, 26, 34, 14] },
+  {
+    teamSize: 6,
+    expToLevel: 36,
+    shopOdds: [0, 10, 16, 26, 34, 14],
+    itemShop: [2, 3, 3],
+  },
   // 60 EXP for 7-> 8 team size
   {
     teamSize: 6,
@@ -50,6 +73,7 @@ export const DEFAULT_LEVELS: Level[] = [
     bonusSlots: 1,
     expToLevel: 32,
     shopOdds: [0, 6, 12, 22, 32, 28],
+    itemShop: [3, 3, 3],
   },
   {
     teamSize: 6,

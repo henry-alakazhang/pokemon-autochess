@@ -5,8 +5,13 @@ import type { GameMode, Stage } from './game-mode';
 import type { ShopPool } from './shop-pool';
 import { type Category, getSynergyTier, synergyData } from './data/game.model';
 import type { PokemonName } from './data/pokemon.model';
-import type { ItemName } from './data/item.model';
-import { isDefined } from '../helpers';
+import {
+  itemCosts,
+  itemPools,
+  type ItemName,
+  type ItemTier,
+} from './data/item.model';
+import { getRandomInArray, isDefined } from '../helpers';
 
 /** How much of its HP and best stat a Pokemon in a bonus slot gives to each Pokemon on the board */
 const BONUS_STAT_SHARE = { 1: 0.1, 2: 0.15, 3: 0.2 };
@@ -34,6 +39,12 @@ export interface Purchase {
   evolutions: Evolution[];
 }
 
+export interface ItemShop {
+  /** Items are removed as they're bought */
+  items: Array<{ name: ItemName; tier: ItemTier } | undefined>;
+  bought: number;
+}
+
 export class Player {
   hp = 100;
   gold: number;
@@ -49,6 +60,8 @@ export class Player {
   bonusSlots = Array<OwnedPokemon | undefined>(MAX_BONUS_SLOTS).fill(undefined);
   /** Items in the bag, not including the ones that Pokemon are holding */
   items: ItemName[] = [];
+  /** PokeMarts that are waiting to be visited. Only the first one is open */
+  itemShops: ItemShop[] = [];
   currentShop = Array<PokemonName | undefined>(5).fill(undefined);
   /** Set while the AI is working out this player's turn */
   takingTurn = false;
@@ -96,7 +109,12 @@ export class Player {
   }
 
   setLevel(level: number) {
-    this.level = Math.max(0, Math.min(level, this.mode.levels.length - 1));
+    const newLevel = Math.max(0, Math.min(level, this.mode.levels.length - 1));
+    while (this.level < newLevel) {
+      this.level++;
+      this.unlockItemShop();
+    }
+    this.level = newLevel;
   }
 
   setTakingTurn(takingTurn: boolean) {
@@ -262,6 +280,52 @@ export class Player {
     unit.item = item;
   }
 
+  private unlockItemShop() {
+    const tiers = this.mode.levels[this.level].itemShop;
+    if (!tiers) {
+      return;
+    }
+    const items: Array<{ name: ItemName; tier: ItemTier }> = [];
+    for (const tier of tiers) {
+      const choices = itemPools[tier].filter(
+        (name) => !items.some((item) => item.name === name)
+      );
+      items.push({ name: getRandomInArray(choices), tier });
+    }
+    this.itemShops.push({ items, bought: 0 });
+  }
+
+  get itemShop(): ItemShop | undefined {
+    return this.itemShops[0];
+  }
+
+  getItemCost(tier: ItemTier) {
+    return itemCosts[tier][this.itemShop?.bought ?? 0];
+  }
+
+  buyItem(index: number) {
+    const shop = this.itemShop;
+    const item = shop?.items[index];
+    if (!shop || !item) {
+      return;
+    }
+    const cost = this.getItemCost(item.tier);
+    if (this.gold < cost) {
+      return;
+    }
+    this.gold -= cost;
+    this.addItem(item.name);
+    shop.items[index] = undefined;
+    shop.bought++;
+  }
+
+  /** You can't leave without taking the free item */
+  leaveItemShop() {
+    if (this.itemShop?.bought) {
+      this.itemShops.shift();
+    }
+  }
+
   refreshShop() {
     this.currentShop = this.pool.reroll(this, this.currentShop);
   }
@@ -298,7 +362,7 @@ export class Player {
     // Trigger any required level up
     while (isDefined(this.expToLevel) && this.exp >= this.expToLevel) {
       this.exp -= this.expToLevel;
-      this.level = this.level + 1;
+      this.setLevel(this.level + 1);
       // this.expToLevel is a getter so it will be updated next loop
     }
   }
