@@ -9,6 +9,7 @@ import { ItemBag } from './bag/ItemBag';
 import './GameHud.css';
 import { CombatTimer } from './overlays/CombatTimer';
 import { ResultBanner } from './overlays/ResultBanner';
+import { ItemShop } from './shop/ItemShop';
 import { Shop, ShopOdds } from './shop/Shop';
 import { DamageChart } from './sidebars/DamageChart';
 import { NextCombat } from './sidebars/NextCombat';
@@ -121,19 +122,34 @@ export const GameHud = observer(function GameHud({ state, onExit }: Props) {
               <CornerButtonLabel text="Max level" />
             )) || <CornerButtonLabel text="Auto levels" />}
         </CornerButton>
-        <Shop state={state} />
-        <CornerButton
-          tone="run"
-          disabled={humanPlayer.gold < humanPlayer.rerollCost}
-          onClick={() => state.rerollShop()}
-        >
-          <CornerButtonLabel text="Refresh" />
-          <img src="assets/ui/reroll.png" alt="" />
-          <span className="game-hud__cost bw-text">
-            {humanPlayer.rerollCost}
-            <PokeballIcon />
-          </span>
-        </CornerButton>
+        {humanPlayer.itemShop ? (
+          <>
+            <ItemShop state={state} shop={humanPlayer.itemShop} />
+            <CornerButton
+              tone="run"
+              disabled={phase !== 'prep' || !humanPlayer.itemShop.bought}
+              onClick={() => humanPlayer.leaveItemShop()}
+            >
+              <CornerButtonLabel text="Exit" />
+            </CornerButton>
+          </>
+        ) : (
+          <>
+            <Shop state={state} />
+            <CornerButton
+              tone="run"
+              disabled={humanPlayer.gold < humanPlayer.rerollCost}
+              onClick={() => state.rerollShop()}
+            >
+              <CornerButtonLabel text="Refresh" />
+              <img src="assets/ui/reroll.png" alt="" />
+              <span className="game-hud__cost bw-text">
+                {humanPlayer.rerollCost}
+                <PokeballIcon />
+              </span>
+            </CornerButton>
+          </>
+        )}
         {heldPokemon && (
           <div className="game-hud__sell bw-text">
             Release for {humanPlayer.getSellPrice(heldPokemon)}

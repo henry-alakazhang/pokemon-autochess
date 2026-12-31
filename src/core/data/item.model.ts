@@ -64,3 +64,28 @@ const rawItemData = {
 /** Same trick as rawPokemonData: define the ItemName type based on the raw data entries */
 export type ItemName = keyof typeof rawItemData;
 export const itemData: { readonly [k in ItemName]: Item } = rawItemData;
+
+export type ItemTier = 1 | 2 | 3;
+
+const statBerries: ItemName[] = [
+  'liechi-berry',
+  'ganlon-berry',
+  'petaya-berry',
+  'apicot-berry',
+  'salac-berry',
+];
+
+/** Items that can show up in the PokeMart */
+// TODO: give each tier its own items
+export const itemPools: { readonly [tier in ItemTier]: readonly ItemName[] } = {
+  1: statBerries,
+  2: statBerries,
+  3: statBerries,
+};
+
+/** Cost of the first, second and third item bought from the same PokeMart */
+export const itemCosts: { readonly [tier in ItemTier]: readonly number[] } = {
+  1: [0, 3, 6],
+  2: [0, 4, 8],
+  3: [0, 5, 10],
+};

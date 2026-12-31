@@ -354,4 +354,50 @@ describe('Player', () => {
       expect(player.buyExp()).toBe(false);
     });
   });
+
+  describe('PokeMart', () => {
+    test('should open once for each level that has one, even when skipping levels', () => {
+      const player = createPlayer();
+      player.setLevel(3);
+      expect(player.itemShops).toHaveLength(1);
+      player.setLevel(3);
+      player.setLevel(6);
+      expect(
+        player.itemShops.map((shop) => shop.items.map((item) => item?.tier))
+      ).toEqual([
+        [1, 1, 1],
+        [1, 2, 2],
+        [2, 2, 3],
+      ]);
+      for (const { items } of player.itemShops) {
+        expect(new Set(items.map((item) => item?.name)).size).toBe(3);
+      }
+    });
+
+    test('should give one item for free and charge more for each one after', () => {
+      const player = createPlayer();
+      player.setLevel(4);
+      player.leaveItemShop();
+      expect(player.itemShops).toHaveLength(2);
+
+      const names = player.itemShop!.items.map((item) => item!.name);
+      player.gold = 8;
+      player.buyItem(0);
+      expect(player.gold).toBe(8);
+      player.buyItem(0);
+      player.buyItem(1);
+      expect(player.gold).toBe(5);
+      player.buyItem(2);
+      expect(player.gold).toBe(5);
+      expect(player.items).toEqual(names.slice(0, 2));
+
+      player.leaveItemShop();
+      expect(player.itemShops).toHaveLength(1);
+      player.gold = 4;
+      player.buyItem(0);
+      expect(player.gold).toBe(4);
+      player.buyItem(1);
+      expect(player.gold).toBe(0);
+    });
+  });
 });
