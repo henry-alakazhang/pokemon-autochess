@@ -16,7 +16,7 @@ import { HudBackdrop } from './backdrops/HudBackdrop';
 import { GameHud } from './GameHud';
 import './GameScreen.css';
 import { PokemonCard } from './pokemon-card/PokemonCard';
-import { DragArea } from './useDrag';
+import { CanvasArea } from './useDrag';
 
 const SIZES = {
   width: CANVAS_WIDTH,
@@ -130,9 +130,9 @@ export function GameScreen({ state, onProgress, onExit }: Props) {
         onPointerDownCapture={() => setCard(undefined)}
       />
       {state && (
-        <DragArea value={container}>
+        <CanvasArea value={container}>
           <GameHud state={state} onExit={onExit} />
-        </DragArea>
+        </CanvasArea>
       )}
       {state && card && readyGame && (
         <div

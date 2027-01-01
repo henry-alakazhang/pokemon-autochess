@@ -9,7 +9,7 @@ import {
 import { act } from 'react';
 import { createRoot, Root } from 'react-dom/client';
 import { CANVAS_HEIGHT, CANVAS_WIDTH } from '../../scenes/game/board-layout';
-import { DragArea, useDrag } from './useDrag';
+import { CanvasArea, useDrag } from './useDrag';
 
 const onDrop = jest.fn();
 const onClick = jest.fn();
@@ -30,9 +30,9 @@ describe('useDrag', () => {
       new DOMRect(100, 50, CANVAS_WIDTH / 2, CANVAS_HEIGHT / 2);
     act(() =>
       root.render(
-        <DragArea value={{ current: area }}>
+        <CanvasArea value={{ current: area }}>
           <Draggable disabled={disabled} />
-        </DragArea>
+        </CanvasArea>
       )
     );
     button = document.querySelector('button')!;

@@ -66,7 +66,7 @@ export class GameScene extends Phaser.Scene {
     readonly start: Coords;
     /** From the pointer to the middle of the sprite, so it doesn't jump when grabbed */
     readonly offset: Coords;
-    /** False until the pointer has moved by DRAG_DISTANCE */
+    /** Whether is currently being dragged */
     dragging: boolean;
     /** From the middle of the sprite to the bottom of the hand */
     readonly handOffset: number;

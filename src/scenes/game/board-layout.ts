@@ -104,10 +104,10 @@ export function getCoordinatesForMainboard({ x, y }: Coords): Coords {
   };
 }
 
-/** How far the pointer moves before it's a drag and not a click or long press, in canvas pixels */
+/** Minimum movement required to track something as a drag (canvas px) */
 export const DRAG_DISTANCE = 8;
 
-/** Converts a position in the window to canvas pixels, given where the canvas is in the window */
+/** Returns the cavas coords for a point on the window */
 export function getCanvasCoords(
   { clientX, clientY }: { clientX: number; clientY: number },
   canvas: DOMRect
@@ -176,7 +176,10 @@ export function getSideboardLocationForCoordinates({
   };
 }
 
-/** Returns the bonus slot for a graphical coordinate, even if that slot isn't open */
+/**
+ * Returns the bonus slot index for a graphical coordinate (assuming it's open),
+ * or `undefined` if the point isn't within the bonus slots
+ */
 function getBonusSlotForCoordinates({
   x,
   y,
@@ -198,7 +201,7 @@ export function getLocationForCoordinates(coords: Coords) {
   );
 }
 
-/** Returns whether a graphical coordinate is on the bar with the shop, which is where you sell */
+/** Returns whether a graphic coordinate is part of the shop / drop area */
 export function isOverShop({ x, y }: Coords) {
   return x >= 0 && x < CANVAS_WIDTH && y >= SHOP_TOP && y < CANVAS_HEIGHT;
 }

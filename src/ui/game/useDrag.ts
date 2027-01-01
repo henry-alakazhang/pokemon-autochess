@@ -13,15 +13,17 @@ import {
 import { DRAG_DISTANCE, getCanvasCoords } from '../../scenes/game/board-layout';
 import type { Coords } from '../../scenes/game/combat/combat.helpers';
 
-/** The element that covers the canvas, for working out where things are dropped on it */
-export const DragArea = createContext<RefObject<HTMLElement | null>>({
+/**
+ * Create a special marker component to wrap the canvas.
+ * Lets us track drag/drop state in canvas coords instead of window coords.
+ */
+export const CanvasArea = createContext<RefObject<HTMLElement | null>>({
   current: null,
 });
 
 interface Options {
-  /** Also lets go of anything that's being dragged */
   disabled?: boolean;
-  /** Called with the pointer position in canvas pixels */
+  /** Passed Canvas coords */
   onDrop: (point: Coords) => void;
 }
 
@@ -32,7 +34,7 @@ interface Options {
  * NOTE: Element needs a CSS position to show up properly
  */
 export function useDrag({ disabled = false, onDrop }: Options) {
-  const area = useContext(DragArea);
+  const area = useContext(CanvasArea);
   const start = useRef<Coords>(undefined);
   const wasDragged = useRef(false);
   const [offset, setOffset] = useState<Coords>();
@@ -86,6 +88,7 @@ export function useDrag({ disabled = false, onDrop }: Options) {
       const point = getPoint(event);
       const x = point.x - start.current.x;
       const y = point.y - start.current.y;
+      // Allow a small bit of breathing room to prevent drags from breaking clicks/long presses
       if (offset || Math.hypot(x, y) >= DRAG_DISTANCE) {
         wasDragged.current = true;
         setOffset({ x, y });
@@ -102,11 +105,11 @@ export function useDrag({ disabled = false, onDrop }: Options) {
       wasDragged.current = false;
       cancelDrag();
     },
-    // The browser's own image dragging would cancel ours
+    // Prevent browser default image drag
     onDragStart(event: MouseEvent) {
       event.preventDefault();
     },
-    // Letting go of a drag also counts as a click
+    // Letting go of a drag counts as a click
     onClickCapture(event: MouseEvent) {
       if (wasDragged.current) {
         wasDragged.current = false;
