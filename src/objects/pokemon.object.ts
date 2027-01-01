@@ -205,7 +205,9 @@ export class PokemonObject extends Phaser.Physics.Arcade.Sprite {
     pivot: number;
     /** Number of buffed attacks */
     fighting: number;
-  } = { sweeper: 0, revengeKiller: 0, pivot: 0, fighting: 0 };
+    /** Number of enemies KO'd */
+    dark: number;
+  } = { sweeper: 0, revengeKiller: 0, pivot: 0, fighting: 0, dark: 0 };
 
   attachments: Phaser.GameObjects.Components.Visible[] = [];
 

@@ -755,8 +755,75 @@ describe('individual synergy effects', () => {
   // TODO: write test - this one is complex.
   describe.skip('ghost', () => {});
 
-  // TODO: implement calculateDamage tests
-  describe.skip('dark', () => {});
+  describe('dark', () => {
+    const startFight = (
+      count: number,
+      playerBoard: Parameters<typeof createPlayer>[0]['board'],
+      enemyBoard: Parameters<typeof createPlayer>[0]['board']
+    ) => {
+      scene = startTestingCombatScene(game, gameScene, {
+        player: createPlayer({
+          scene: gameScene,
+          board: playerBoard,
+          synergies: [['dark', count]],
+        }),
+        enemy: createPlayer({ scene: gameScene, board: enemyBoard }),
+      });
+    };
+
+    const darkTeam = [
+      { name: 'sneasel', location: { x: 0, y: 5 } },
+      { name: 'zorua', location: { x: 1, y: 5 } },
+      { name: 'weedle', location: { x: 2, y: 5 } },
+    ] as const;
+    const victims = (['abra', 'weedle', 'gastly', 'geodude'] as const).map(
+      (name, x) => ({ name, location: { x, y: 5 } })
+    );
+
+    test.each([
+      [2, [0, 0, 0], [0, 0, 0]],
+      [3, [1, 2, 3], [0, 0, 1]],
+    ])('(%i) should boost Dark-types on each KO', (count, attack, others) => {
+      startFight(count, [...darkTeam], victims);
+      const darks = [scene.board[0][5]!, scene.board[1][5]!];
+      // Statuses count too, not just attacks
+      [0, 1, 2].forEach((kos) => {
+        scene.board[kos][0]!.takeDamage(99999);
+        darks.forEach(({ statChanges }) =>
+          expect(statChanges).toEqual({
+            attack: attack[kos],
+            specAttack: attack[kos],
+            defense: others[kos],
+            specDefense: others[kos],
+            speed: others[kos],
+          })
+        );
+      });
+      expect(scene.board[2][5]!.statChanges.attack).toBe(0);
+    });
+
+    test('should not boost when an ally is KOd', () => {
+      startFight(5, [...darkTeam], victims);
+      scene.board[2][5]!.takeDamage(99999);
+      expect(scene.board[0][5]!.statChanges.attack).toBe(0);
+    });
+
+    test.each([
+      [3, 0],
+      [5, 2],
+    ])('(%i) should steal +%i Speed from a KO', (count, stolen) => {
+      startFight(count, [...darkTeam], victims);
+      const enemy = scene.board[0][0]!;
+      enemy.changeStats({ speed: +2, defense: -1 });
+      enemy.takeDamage(99999);
+      enemy.takeDamage(99999);
+      expect(scene.board[0][5]!.statChanges).toMatchObject({
+        attack: 1,
+        speed: stolen,
+        defense: 0,
+      });
+    });
+  });
 
   test.each([
     [3, 30],
