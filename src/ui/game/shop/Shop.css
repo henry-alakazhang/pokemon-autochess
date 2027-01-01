@@ -10,6 +10,16 @@
   opacity: 0.5;
 }
 
+.shop .party-slot {
+  touch-action: none;
+}
+
+/* Over the board and the rest of the HUD */
+.shop .party-slot[data-dragging] {
+  z-index: 10;
+  cursor: grabbing;
+}
+
 .shop-odds {
   display: flex;
   gap: 6px;
