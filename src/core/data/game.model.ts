@@ -776,7 +776,7 @@ Poison stacks deal 1% of the target's HP at the end of each of their turns.
   bug: {
     category: 'bug',
     displayName: 'Bug: Swarm',
-    description: `Makes a copy of the least-evolved Bug-type Pokemon at the start of the round.
+    description: `Copies your least-evolved Bug-type Pokemon.
 
 (3) - One copy`,
     thresholds: [3],
