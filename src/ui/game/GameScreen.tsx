@@ -16,6 +16,7 @@ import { HudBackdrop } from './backdrops/HudBackdrop';
 import { GameHud } from './GameHud';
 import './GameScreen.css';
 import { PokemonCard } from './pokemon-card/PokemonCard';
+import { DragArea } from './useDrag';
 
 const SIZES = {
   width: CANVAS_WIDTH,
@@ -128,7 +129,11 @@ export function GameScreen({ state, onProgress, onExit }: Props) {
         // Capture so this runs before Phaser, which may open a new card for the same click
         onPointerDownCapture={() => setCard(undefined)}
       />
-      {state && <GameHud state={state} onExit={onExit} />}
+      {state && (
+        <DragArea value={container}>
+          <GameHud state={state} onExit={onExit} />
+        </DragArea>
+      )}
       {state && card && readyGame && (
         <div
           className="game-screen__card"

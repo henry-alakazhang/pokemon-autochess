@@ -1,14 +1,51 @@
 import { observer } from 'mobx-react-lite';
-import { PointerEvent, useEffect, useRef, useState } from 'react';
-import { itemData } from '../../../core/data/item.model';
+import { useEffect, useState } from 'react';
+import { itemData, ItemName } from '../../../core/data/item.model';
 import type { GameState } from '../../../core/game-state';
-import { ITEM_BAG } from '../../../scenes/game/board-layout';
-import { getLocationForCoordinates } from '../../../scenes/game/game.scene';
+import {
+  getLocationForCoordinates,
+  ITEM_BAG,
+} from '../../../scenes/game/board-layout';
+import type { Coords } from '../../../scenes/game/combat/combat.helpers';
+import { useDrag } from '../useDrag';
 import './ItemBag.css';
 
 const MIN_SLOTS = 12;
 
-interface HeldItem {
+interface BagItemProps {
+  name: ItemName;
+  canEquip: boolean;
+  onDrop: (point: Coords) => void;
+  /** Called with the pointer position in the window */
+  onShowInfo: (x: number, y: number) => void;
+}
+
+function BagItem({ name, canEquip, onDrop, onShowInfo }: BagItemProps) {
+  const { drag, dragProps, cancelDrag } = useDrag({
+    disabled: !canEquip,
+    onDrop,
+  });
+  return (
+    <img
+      className={`item-bag__item ${canEquip ? 'item-bag__item--usable' : ''} ${drag ? 'item-bag__item--held' : ''}`}
+      src={`assets/fx/items/${name}.png`}
+      alt={itemData[name].displayName}
+      style={
+        drag && {
+          left: drag.point.x - ITEM_BAG.left,
+          top: drag.point.y - ITEM_BAG.top,
+        }
+      }
+      {...dragProps}
+      onContextMenu={(event) => {
+        cancelDrag();
+        onShowInfo(event.clientX, event.clientY);
+      }}
+    />
+  );
+}
+
+interface ItemInfo {
   index: number;
   /** Pointer position in the window */
   x: number;
@@ -20,9 +57,7 @@ interface Props {
 }
 
 export const ItemBag = observer(function ItemBag({ state }: Props) {
-  const bag = useRef<HTMLDivElement>(null);
-  const [held, setHeld] = useState<HeldItem>();
-  const [info, setInfo] = useState<HeldItem>();
+  const [info, setInfo] = useState<ItemInfo>();
   const { humanPlayer, viewedPlayer, phase } = state;
   const { items } = humanPlayer;
   const canEquip = phase === 'prep' && viewedPlayer === humanPlayer;
@@ -38,25 +73,16 @@ export const ItemBag = observer(function ItemBag({ state }: Props) {
 
   const infoItem = info && items[info.index];
 
-  const drop = ({ clientX, clientY }: PointerEvent) => {
-    setHeld(undefined);
-    if (!held || !canEquip) {
-      return;
-    }
-    const { left, top } = bag.current!.getBoundingClientRect();
-    const location = getLocationForCoordinates({
-      x: clientX - left + ITEM_BAG.left,
-      y: clientY - top + ITEM_BAG.top,
-    });
+  const equip = (index: number, point: Coords) => {
+    const location = getLocationForCoordinates(point);
     const pokemon = location && humanPlayer.at(location);
     if (pokemon) {
-      humanPlayer.equipItem(held.index, pokemon.id);
+      humanPlayer.equipItem(index, pokemon.id);
     }
   };
 
   return (
     <div
-      ref={bag}
       className="item-bag"
       style={ITEM_BAG}
       onContextMenu={(event) => event.preventDefault()}
@@ -65,31 +91,11 @@ export const ItemBag = observer(function ItemBag({ state }: Props) {
         {Array.from({ length: Math.max(MIN_SLOTS, items.length) }, (_, i) => (
           <div key={i} className="item-bag__slot">
             {items[i] && (
-              <img
-                className={`item-bag__item ${canEquip ? 'item-bag__item--usable' : ''} ${held?.index === i ? 'item-bag__item--held' : ''}`}
-                src={`assets/fx/items/${items[i]}.png`}
-                alt={itemData[items[i]].displayName}
-                draggable={false}
-                style={
-                  held?.index === i ? { left: held.x, top: held.y } : undefined
-                }
-                onPointerDown={(event) => {
-                  if (event.button !== 0 || !canEquip) {
-                    return;
-                  }
-                  event.currentTarget.setPointerCapture(event.pointerId);
-                  setHeld({ index: i, x: event.clientX, y: event.clientY });
-                }}
-                onPointerMove={(event) =>
-                  held &&
-                  setHeld({ ...held, x: event.clientX, y: event.clientY })
-                }
-                onPointerUp={drop}
-                onPointerCancel={() => setHeld(undefined)}
-                onContextMenu={(event) => {
-                  setHeld(undefined);
-                  setInfo({ index: i, x: event.clientX, y: event.clientY });
-                }}
+              <BagItem
+                name={items[i]}
+                canEquip={canEquip}
+                onDrop={(point) => equip(i, point)}
+                onShowInfo={(x, y) => setInfo({ index: i, x, y })}
               />
             )}
           </div>

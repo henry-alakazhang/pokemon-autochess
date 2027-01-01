@@ -3,6 +3,7 @@ import {
   BOARD_WIDTH,
   MAX_BONUS_SLOTS,
 } from '../../core/board-size';
+import type { PokemonLocation } from '../../core/player';
 import type { Coords } from './combat/combat.helpers';
 
 /*
@@ -101,4 +102,103 @@ export function getCoordinatesForMainboard({ x, y }: Coords): Coords {
     x: GRID_X + (x - BOARD_WIDTH / 2 + 0.5) * CELL_WIDTH,
     y: GRID_Y + (y - BOARD_WIDTH / 2 + 0.5) * CELL_WIDTH + SPRITE_OFFSET_Y,
   };
+}
+
+/** How far the pointer moves before it's a drag and not a click or long press, in canvas pixels */
+export const DRAG_DISTANCE = 8;
+
+/** Converts a position in the window to canvas pixels, given where the canvas is in the window */
+export function getCanvasCoords(
+  { clientX, clientY }: { clientX: number; clientY: number },
+  canvas: DOMRect
+): Coords {
+  return {
+    x: ((clientX - canvas.left) * CANVAS_WIDTH) / canvas.width,
+    y: ((clientY - canvas.top) * CANVAS_HEIGHT) / canvas.height,
+  };
+}
+
+/**
+ * Returns the mainboard x and y coordinates for a graphical coordinate,
+ * or `undefined` if the point isn't on the grid
+ */
+export function getMainboardLocationForCoordinates({
+  x,
+  y,
+}: Coords): PokemonLocation | undefined {
+  // the distance to the top of the grid
+  const gridStartX = GRID_X - (CELL_WIDTH * BOARD_WIDTH) / 2;
+  // the distance to the left edge of the grid
+  const gridStartY = GRID_Y - (CELL_WIDTH * BOARD_WIDTH) / 2;
+  const gridx = (x - gridStartX) / CELL_WIDTH;
+  const gridy = (y - gridStartY) / CELL_WIDTH;
+
+  if (
+    gridx < 0 ||
+    gridx >= BOARD_WIDTH ||
+    gridy < Math.ceil(BOARD_WIDTH / 2) || // you can only put Pokemon in the bottom half of the grid
+    gridy >= BOARD_WIDTH
+  ) {
+    return undefined;
+  }
+
+  return {
+    location: 'mainboard' as const,
+    coords: {
+      x: Math.floor(gridx),
+      y: Math.floor(gridy),
+    },
+  };
+}
+
+/**
+ * Returns the sideboard index for a graphical coordinate,
+ * or `undefined` if the point isn't within the sideboard
+ */
+export function getSideboardLocationForCoordinates({
+  x,
+  y,
+}: Coords): PokemonLocation | undefined {
+  // the distance to the top of the sideboard
+  if (y < SIDEBOARD_Y - CELL_WIDTH / 2 || y > SIDEBOARD_Y + CELL_WIDTH / 2) {
+    return undefined;
+  }
+
+  // the distance to the left edge of the sideboard
+  const sideboardStartX = SIDEBOARD_X - (CELL_WIDTH * BENCH_SIZE) / 2;
+  const index = (x - sideboardStartX) / CELL_WIDTH;
+  if (index < 0 || index >= BENCH_SIZE) {
+    return undefined;
+  }
+  return {
+    location: 'sideboard' as const,
+    index: Math.floor(index),
+  };
+}
+
+/** Returns the bonus slot for a graphical coordinate, even if that slot isn't open */
+function getBonusSlotForCoordinates({
+  x,
+  y,
+}: Coords): PokemonLocation | undefined {
+  const index = BONUS_SLOTS.findIndex(
+    (slot) =>
+      Math.abs(x - slot.x) <= CELL_WIDTH / 2 &&
+      Math.abs(y - slot.y) <= CELL_WIDTH / 2
+  );
+  return index === -1 ? undefined : { location: 'bonusSlot', index };
+}
+
+/** Returns the spot for a Pokemon at a graphical coordinate, or `undefined` if there isn't one */
+export function getLocationForCoordinates(coords: Coords) {
+  return (
+    getMainboardLocationForCoordinates(coords) ||
+    getSideboardLocationForCoordinates(coords) ||
+    getBonusSlotForCoordinates(coords)
+  );
+}
+
+/** Returns whether a graphical coordinate is on the bar with the shop, which is where you sell */
+export function isOverShop({ x, y }: Coords) {
+  return x >= 0 && x < CANVAS_WIDTH && y >= SHOP_TOP && y < CANVAS_HEIGHT;
 }

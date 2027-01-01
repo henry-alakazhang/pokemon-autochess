@@ -44,9 +44,9 @@
   touch-action: none;
 }
 
-/* Centred on the pointer */
+/* Centred on the pointer, and relative to .item-bag so the slots don't clip it */
 .item-bag__item--held {
-  position: fixed;
+  position: absolute;
   z-index: 10;
   margin: -13px;
   cursor: grabbing;
