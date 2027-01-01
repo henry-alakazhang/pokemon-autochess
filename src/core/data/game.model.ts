@@ -20,7 +20,8 @@ import {
 } from '../../scenes/game/board-layout';
 import { BOARD_WIDTH } from '../board-size';
 import { GameScene } from '../../scenes/game/game.scene';
-import type { Player } from '../player';
+import type { OwnedPokemon, Player } from '../player';
+import type { PokemonName } from './pokemon.model';
 import { NEGATIVE_STATUS, Status } from './status.model';
 
 export const types = [
@@ -159,6 +160,24 @@ export interface Effect<ExtraConfig = unknown> {
   ) => number;
 }
 
+/** An extra unit that an effect puts on a player's board */
+export interface Spawn {
+  readonly name: PokemonName;
+  /** Goes as close to this Pokemon as possible when it first appears */
+  readonly near?: OwnedPokemon;
+}
+
+/** Model representing an effect that applies during prep, before there's a combat scene */
+export interface PrepEffect<ExtraConfig = unknown> {
+  /**
+   * Units to have on the board while the effect is active.
+   *
+   * This runs again whenever the player's Pokemon change, and units are added or removed to
+   * match. They're matched up by position in the array, so keep the order stable.
+   */
+  readonly getSpawns?: (config: { player: Player } & ExtraConfig) => Spawn[];
+}
+
 /**
  * Model representing the effects of a synergy.
  *
@@ -178,7 +197,8 @@ export type Synergy = {
   readonly thresholds: number[];
   /** If true, thresholds are exact matches (==) instead of minimum thresholds (>=) */
   readonly isExactThreshold?: boolean;
-} & Effect<{ count: number }>;
+} & Effect<{ count: number }> &
+  PrepEffect<{ count: number }>;
 
 export function getSynergyTier(synergy: Synergy, count: number) {
   const { thresholds, isExactThreshold } = synergy;
@@ -756,42 +776,31 @@ Poison stacks deal 1% of the target's HP at the end of each of their turns.
   bug: {
     category: 'bug',
     displayName: 'Bug: Swarm',
-    description: `Makes a copy of the least-evolved Bug-type Pokemon at the start of the round.
+    description: `Copies your least-evolved Bug-type Pokemon.
 
 (3) - One copy`,
     thresholds: [3],
-    onRoundStart({ scene, board, side, count }) {
-      const tier = getSynergyTier(this, count);
-      if (tier === 0) {
-        return;
+    getSpawns({ player, count }) {
+      if (getSynergyTier(this, count) === 0) {
+        return [];
       }
 
-      const pokemonToCopy = flatten(board)
-        .filter(isDefined)
-        // find all the Bug-types of the appropriate side
-        .filter(
-          (pokemon) =>
-            pokemon.side === side &&
-            pokemon.basePokemon.categories.includes('bug')
-        )
-        // and sort by star level, then tier
-        .sort((pokemonA, pokemonB) => {
-          const stageDiff =
-            pokemonA.basePokemon.stage - pokemonB.basePokemon.stage;
-          if (stageDiff) {
-            return stageDiff;
-          }
-          return pokemonA.basePokemon.tier - pokemonB.basePokemon.tier;
-        })[0];
-      const locationToCopy = scene.getBoardLocationForPokemon(pokemonToCopy);
-      if (!locationToCopy) {
-        return;
-      }
-      const placeToPut = getNearestEmpty(board, locationToCopy);
-      if (!placeToPut) {
-        return;
-      }
-      scene.addPokemon(side, placeToPut, pokemonToCopy.basePokemon.name);
+      const { pokemonData } = player.pool;
+      const [unit] = player.deployed
+        .filter(({ name }) => pokemonData[name].categories.includes('bug'))
+        // sort by lowest star level, then lowest tier, then whichever you got last
+        .sort((a, b) => {
+          const [pokemonA, pokemonB] = [
+            pokemonData[a.name],
+            pokemonData[b.name],
+          ];
+          return (
+            pokemonA.stage - pokemonB.stage ||
+            pokemonA.tier - pokemonB.tier ||
+            b.id - a.id
+          );
+        });
+      return unit ? [{ name: unit.name, near: unit }] : [];
     },
   },
   dragon: {

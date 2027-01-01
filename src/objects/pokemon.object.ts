@@ -1,6 +1,7 @@
 import { CELL_WIDTH } from '../scenes/game/board-layout';
-import { Effect } from '../core/data/game.model';
+import { Effect, PrepEffect } from '../core/data/game.model';
 import type { ItemName } from '../core/data/item.model';
+import type { OwnedPokemon } from '../core/player';
 import { Pokemon, pokemonData, PokemonName } from '../core/data/pokemon.model';
 import {
   NEGATIVE_STATUS,
@@ -23,6 +24,8 @@ interface SpriteParams {
   readonly name: PokemonName;
   readonly frame?: string | number;
   readonly side: 'player' | 'enemy';
+  /** An effect put it on the board during prep, so it's not one of the player's own Pokemon */
+  readonly isSpawned?: boolean;
 }
 
 /**
@@ -70,7 +73,11 @@ export type PokemonAnimationType = 'left' | 'right' | 'up' | 'down';
  * Effects that can be applied to individual Pokemon.
  * Requires extra fields for referencing self.
  */
-export type PokemonEffect = Effect<{ self: PokemonObject; selfCoords: Coords }>;
+export type PokemonEffect = Effect<{
+  self: PokemonObject;
+  selfCoords: Coords;
+}> &
+  PrepEffect<{ self: OwnedPokemon }>;
 /**
  * Effects with required params to trigger effects on Pokemon
  */
@@ -133,6 +140,7 @@ export class PokemonObject extends Phaser.Physics.Arcade.Sprite {
   /* some combat specific stuff */
   id: string;
   side: 'player' | 'enemy';
+  readonly isSpawned: boolean;
   // todo: remove and just use moveState for everything
   // alternative todo: use DataManager to store this
   // tradeoff for that is less type safety.
@@ -235,6 +243,7 @@ export class PokemonObject extends Phaser.Physics.Arcade.Sprite {
     }
 
     this.side = params.side;
+    this.isSpawned = params.isSpawned ?? false;
 
     this.outlineSprite = this.scene.add
       .sprite(this.x, this.y, this.texture.key, params.frame)
@@ -439,8 +448,9 @@ export class PokemonObject extends Phaser.Physics.Arcade.Sprite {
     this.bars.fillRect(left, top, barWidth, 10);
 
     // hp bar, inset by 1 pixel
-    const hpBarColor =
-      this.side === 'player'
+    const hpBarColor = this.isSpawned
+      ? 0x999999 // spawned: gray
+      : this.side === 'player'
         ? 0x32cd32 // player: green
         : 0xdc143c; // enemy: red
     this.bars.fillStyle(hpBarColor, 1);

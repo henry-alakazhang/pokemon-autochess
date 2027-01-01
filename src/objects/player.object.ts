@@ -171,6 +171,7 @@ export class PlayerObject extends Phaser.GameObjects.GameObject {
       ...position,
       name: unit.name,
       side: this.isHumanPlayer ? 'player' : 'enemy',
+      isSpawned: !!unit.spawnedBy,
     })
       .setItem(unit.item)
       .setVisible(this.visible);

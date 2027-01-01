@@ -1,10 +1,11 @@
-import { describe, expect, test } from '@jest/globals';
+import { describe, expect, jest, test } from '@jest/globals';
 import { reaction } from 'mobx';
 import { DEFAULT_EXP, getHyperRollGameMode } from './game-mode';
 import { ShopPool } from './shop-pool';
 import { getRandomAI, takeEnemyTurn } from './ai';
 import { Player, PokemonLocation } from './player';
-import { pokemonData } from './data/pokemon.model';
+import { itemData } from './data/item.model';
+import { pokemonData, PokemonName } from './data/pokemon.model';
 
 function createPlayer() {
   const mode = getHyperRollGameMode();
@@ -343,6 +344,185 @@ describe('Player', () => {
       'liechi-berry',
       'petaya-berry',
     ]);
+  });
+
+  describe('spawned units', () => {
+    /** Puts a team along the front row */
+    function createTeam(
+      names: PokemonName[],
+      data: typeof pokemonData = pokemonData
+    ) {
+      const pool = new ShopPool(
+        Array(10).fill([0, 0, 100, 0, 0, 0]),
+        ['litwick'],
+        data
+      );
+      const player = new Player('Test', getHyperRollGameMode(), pool);
+      player.level = 9;
+      names.forEach((name, x) => {
+        player.addPokemon(name);
+        player.movePokemon(player.sideboard[0]!.id, board(x));
+      });
+      return player;
+    }
+    const getSpawned = (player: Player) =>
+      player.mainboard.flat().filter((unit) => unit?.spawnedBy);
+    const bugs: PokemonName[] = ['larvesta', 'grubbin', 'weedle'];
+
+    test('should appear and disappear with the synergy', () => {
+      const player = createTeam(bugs.slice(0, 2));
+      expect(getSpawned(player)).toEqual([]);
+      player.addPokemon('weedle');
+      const { id } = player.sideboard[0]!;
+      player.movePokemon(id, board(2));
+      // Next to the weedle, on your own half
+      expect(getSpawned(player)).toMatchObject([{ name: 'weedle' }]);
+      expect(player.mainboard[2][4]?.spawnedBy).toBeDefined();
+
+      player.sellPokemon(id);
+      expect(getSpawned(player)).toEqual([]);
+    });
+
+    test.each<[string, PokemonName[], PokemonName]>([
+      ['the least evolved', ['volcarona', 'kakuna', 'grubbin'], 'grubbin'],
+      ['then the cheapest', ['grubbin', 'larvesta', 'kakuna'], 'grubbin'],
+      ['then the newest', ['volcarona', 'grubbin', 'weedle'], 'weedle'],
+      ['then the newest', ['volcarona', 'weedle', 'grubbin'], 'grubbin'],
+    ])('should copy %s Bug: %j', (_, team, expected) => {
+      expect(getSpawned(createTeam(team))).toMatchObject([{ name: expected }]);
+    });
+
+    test('should change in place when a different Pokemon gets copied', () => {
+      const player = createTeam(['charjabug', 'kakuna', 'larvesta']);
+      const [copy] = getSpawned(player);
+      expect(copy?.name).toBe('larvesta');
+      const spot: PokemonLocation = {
+        location: 'mainboard',
+        coords: { x: 5, y: 5 },
+      };
+      player.movePokemon(copy!.id, spot);
+      player.addPokemon('larvesta');
+      player.addPokemon('larvesta');
+      expect(player.at(board(2))?.name).toBe('volcarona');
+      expect(getSpawned(player)).toHaveLength(1);
+      expect(player.at(spot)?.name).toBe('kakuna');
+      expect(player.at(spot)?.spawnedBy).toBeDefined();
+    });
+
+    test('should not count as one of your Pokemon', () => {
+      const player = createTeam(bugs);
+      expect(player.deployed).toHaveLength(3);
+      expect(player.synergyMap.bug).toBe(3);
+      // Two of your own and the copy don't make a third
+      player.addPokemon('weedle');
+      expect(player.allPokemon.map(({ name }) => name)).not.toContain('kakuna');
+
+      const { id } = getSpawned(player)[0]!;
+      const { gold } = player;
+      player.addItem('salac-berry');
+      player.equipItem(0, id);
+      player.sellPokemon(id);
+      player.movePokemon(id, { location: 'sideboard', index: 5 });
+      player.movePokemon(id, { location: 'bonusSlot', index: 0 });
+      expect(player.items).toEqual(['salac-berry']);
+      expect(player.gold).toBe(gold);
+      expect(player.locate(id)?.location).toBe('mainboard');
+    });
+
+    test('should swap on the board, and make room for Pokemon from the bench', () => {
+      const player = createTeam(bugs);
+      const { id } = getSpawned(player)[0]!;
+      const from = player.locate(id)!;
+      player.movePokemon(id, board(0));
+      expect(player.at(from)?.name).toBe('larvesta');
+
+      player.addPokemon('litwick');
+      player.movePokemon(player.sideboard[0]!.id, board(0));
+      expect(player.at(board(0))?.name).toBe('litwick');
+      expect(player.sideboard[0]).toBeUndefined();
+      expect(getSpawned(player)).toMatchObject([{ id }]);
+
+      // Not if the team is full
+      for (const name of ['abra', 'seedot', 'heatran'] as const) {
+        player.addPokemon(name);
+      }
+      player.movePokemon(player.sideboard[0]!.id, board(4));
+      player.movePokemon(player.sideboard[1]!.id, board(5));
+      expect(player.canAddPokemonToMainboard()).toBe(false);
+      const spot = player.locate(id)!;
+      player.movePokemon(player.sideboard[2]!.id, spot);
+      expect(player.at(spot)?.id).toBe(id);
+      expect(player.sideboard[2]?.name).toBe('heatran');
+    });
+
+    test('should come from moves too, while that Pokemon is on the board', () => {
+      const player = createTeam(['abra'], {
+        ...pokemonData,
+        abra: {
+          ...pokemonData.abra,
+          move: {
+            type: 'passive',
+            displayName: '',
+            description: '',
+            getSpawns: ({ self }) => [{ name: self.name }],
+          },
+        },
+      });
+      expect(getSpawned(player)).toMatchObject([{ name: 'abra' }]);
+      expect(player.mainboard[0][4]?.spawnedBy).toBeDefined();
+      player.movePokemon(player.deployed[0].id, {
+        location: 'sideboard',
+        index: 0,
+      });
+      expect(getSpawned(player)).toEqual([]);
+    });
+
+    test('should come from held items too, alongside the ones from moves', () => {
+      const getSpawns = () => [{ name: 'litwick' as const }];
+      const replaced = jest.replaceProperty(itemData, 'salac-berry', {
+        ...itemData['salac-berry'],
+        effect: { getSpawns },
+      });
+      const player = createTeam(['abra', 'heatran'], {
+        ...pokemonData,
+        abra: {
+          ...pokemonData.abra,
+          move: {
+            type: 'passive',
+            displayName: '',
+            description: '',
+            getSpawns,
+          },
+        },
+      });
+      expect(getSpawned(player)).toHaveLength(1);
+
+      player.addItem('salac-berry');
+      player.addItem('liechi-berry');
+      const [{ id }] = player.deployed;
+      player.equipItem(0, id);
+      expect(getSpawned(player)).toHaveLength(2);
+
+      // Swapping it out puts it back in the bag
+      player.equipItem(0, id);
+      expect(player.items).toEqual(['salac-berry']);
+      expect(getSpawned(player)).toHaveLength(1);
+      replaced.restore();
+    });
+
+    test('should come back when the AI rearranges its team', () => {
+      const player = createTeam(bugs);
+      for (let i = 0; i < 3; i++) {
+        takeEnemyTurn(player, {
+          name: 'test',
+          decideBuys: () => [],
+          prioritiseBoard: ({ allPokemon }) => allPokemon,
+          decideReroll: () => false,
+        });
+        expect(player.deployed).toHaveLength(3);
+        expect(getSpawned(player)).toHaveLength(1);
+      }
+    });
   });
 
   describe('EXP', () => {

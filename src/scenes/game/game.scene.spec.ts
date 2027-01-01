@@ -131,6 +131,25 @@ describe('moving Pokemon around', () => {
     expect(player.gold).toBe(gold + player.getSellPrice('litwick'));
   });
 
+  test('should drag spawned units around the board without offering to sell them', () => {
+    player.level = 9;
+    (['weedle', 'larvesta', 'grubbin'] as const).forEach((name, x) => {
+      player.addPokemon(name);
+      player.movePokemon(player.at(bench(2))!.id, board(x, 5));
+    });
+    const copy = player.mainboard.flat().find((unit) => unit?.spawnedBy)!;
+    // Next to the grubbin
+    expect(player.at(board(2, 4))?.id).toBe(copy.id);
+    drag(cell(2, 4), cell(5, 3));
+    expect(player.at(board(5, 3))?.id).toBe(copy.id);
+
+    scene.pressAt(cell(5, 3));
+    scene.dragTo(shop);
+    expect(state.heldPokemon).toBeUndefined();
+    scene.releaseAt(shop);
+    expect(player.at(board(5, 3))?.id).toBe(copy.id);
+  });
+
   test('should move in and out of a bonus slot once it is open', () => {
     const slot = getCoordinatesForBonusSlot(0);
     drag(benchSlot(0), slot);

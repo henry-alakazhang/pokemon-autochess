@@ -717,111 +717,39 @@ describe('individual synergy effects', () => {
     });
   });
 
-  describe('bug', () => {
-    test('should copy the least evolved bug-type Pokemon at tier 1', async () => {
-      scene = startTestingCombatScene(game, gameScene, {
-        player: createPlayer({
-          scene: gameScene,
-          board: [
-            { name: 'weedle', location: { x: 0, y: 0 } },
-            { name: 'kakuna', location: { x: 1, y: 0 } },
-          ],
-          synergies: [['bug', 3]],
-        }),
+  test('Bug should send the copy from prep into combat', () => {
+    const createBugPlayer = () => {
+      const bugPlayer = createPlayer({ scene: gameScene, board: [] });
+      const { model } = bugPlayer;
+      model.level = 9;
+      (['weedle', 'larvesta', 'grubbin'] as const).forEach((name, x) => {
+        model.addPokemon(name);
+        model.movePokemon(model.sideboard[0]!.id, {
+          location: 'mainboard',
+          coords: { x: x * 2, y: 3 },
+        });
       });
-
-      const boardMons = mapPokemonCoords(scene.board).filter(
-        ({ pokemon }) => pokemon.side === 'player'
-      );
-
-      // There should be an extra Pokemon, which is a weedle
-      expect(boardMons.length).toBe(3);
-      expect(
-        boardMons.filter(({ pokemon }) => pokemon.name === 'weedle').length
-      ).toBe(2);
-      expect(
-        boardMons.filter(({ pokemon }) => pokemon.name === 'kakuna').length
-      ).toBe(1);
+      return bugPlayer;
+    };
+    const player = createBugPlayer();
+    const copy = player.model.mainboard.flat().find((unit) => unit?.spawnedBy)!;
+    player.model.movePokemon(copy.id, {
+      location: 'mainboard',
+      coords: { x: 5, y: 5 },
+    });
+    scene = startTestingCombatScene(game, gameScene, {
+      player,
+      enemy: createBugPlayer(),
     });
 
-    test('should prioritise lower-cost Pokemon over higher-cost ones', async () => {
-      scene = startTestingCombatScene(game, gameScene, {
-        player: createPlayer({
-          scene: gameScene,
-          board: [
-            { name: 'larvesta', location: { x: 0, y: 0 } }, // tier 3, stage 1
-            { name: 'grubbin', location: { x: 2, y: 0 } }, // tier 1, stage 1
-          ],
-          synergies: [['bug', 3]],
-        }),
-      });
-
-      const boardMons = mapPokemonCoords(scene.board).filter(
-        ({ pokemon }) => pokemon.side === 'player'
-      );
-      expect(boardMons.length).toBe(3);
+    for (const side of ['player', 'enemy']) {
       expect(
-        boardMons.filter(({ pokemon }) => pokemon.name === 'larvesta').length
-      ).toBe(1);
-      expect(
-        boardMons.filter(({ pokemon }) => pokemon.name === 'grubbin').length
-      ).toBe(2);
-    });
-
-    test('should not copy a non-bug type Pokemon', async () => {
-      scene = startTestingCombatScene(game, gameScene, {
-        player: createPlayer({
-          scene: gameScene,
-          board: [
-            { name: 'abra', location: { x: 0, y: 0 } }, // psychic type
-            { name: 'leavanny', location: { x: 1, y: 0 } }, // higher-evolved bug type
-          ],
-          synergies: [['bug', 3]],
-        }),
-      });
-
-      const boardMons = mapPokemonCoords(scene.board).filter(
-        ({ pokemon }) => pokemon.side === 'player'
-      );
-
-      expect(boardMons.length).toBe(3);
-      // Abra should not be copied
-      expect(
-        boardMons.filter(({ pokemon }) => pokemon.name === 'abra').length
-      ).toBe(1);
-      // But Leavanny should be
-      expect(
-        boardMons.filter(({ pokemon }) => pokemon.name === 'leavanny').length
-      ).toBe(2);
-    });
-
-    test('should not copy an enemy Pokemon', async () => {
-      scene = startTestingCombatScene(game, gameScene, {
-        player: createPlayer({
-          scene: gameScene,
-          board: [
-            { name: 'swadloon', location: { x: 0, y: 0 } }, // higher tier bug type
-          ],
-          synergies: [['bug', 3]],
-        }),
-        enemy: createPlayer({
-          scene: gameScene,
-          board: [{ name: 'weedle', location: { x: 0, y: 0 } }], // enemy bug type
-        }),
-      });
-
-      const boardMons = mapPokemonCoords(scene.board);
-
-      expect(boardMons.length).toBe(3);
-      // Swadloon should be copied
-      expect(
-        boardMons.filter(({ pokemon }) => pokemon.name === 'swadloon').length
-      ).toBe(2);
-      // Enemy weedle should not be copied.
-      expect(
-        boardMons.filter(({ pokemon }) => pokemon.name === 'weedle').length
-      ).toBe(1);
-    });
+        mapPokemonCoords(scene.board).filter(
+          ({ pokemon }) => pokemon.side === side
+        )
+      ).toHaveLength(4);
+    }
+    expect(scene.board[5][5]?.name).toBe('grubbin');
   });
 
   // TODO: write test - this one is complex.

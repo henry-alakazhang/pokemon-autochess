@@ -179,11 +179,13 @@ export class GameScene extends Phaser.Scene {
     this.players.forEach((player) => player.update());
 
     // show the places a Pokemon can go while it's being dragged
-    const dragging = !!this.held?.dragging;
-    this.prepGridHighlight.setVisible(dragging);
+    const held = this.held?.dragging ? this.held.pokemon : undefined;
+    this.prepGridHighlight.setVisible(!!held);
     this.bonusSlotHighlights.forEach((highlight, index) =>
       highlight.setVisible(
-        dragging && index < this.humanPlayer.model.bonusSlotCount
+        !!held &&
+          !held.isSpawned &&
+          index < this.humanPlayer.model.bonusSlotCount
       )
     );
   }
@@ -400,7 +402,9 @@ export class GameScene extends Phaser.Scene {
       held.dragging = true;
       held.pokemon.longPress = false;
       this.game.canvas.classList.add('dragging');
-      this.state.setHeldPokemon(held.pokemon.name);
+      if (!held.pokemon.isSpawned) {
+        this.state.setHeldPokemon(held.pokemon.name);
+      }
       this.game.events.emit(GameEvents.HIDE_POKEMON_CARD);
     }
     held.pokemon.setPosition(x + held.offset.x, y + held.offset.y);
