@@ -1,5 +1,6 @@
 import {
   createContext,
+  CSSProperties,
   MouseEvent,
   PointerEvent,
   RefObject,
@@ -17,36 +18,31 @@ export const DragArea = createContext<RefObject<HTMLElement | null>>({
   current: null,
 });
 
-interface Drag {
-  /** Where the pointer is */
-  point: Coords;
-  /** How far it's been dragged */
-  offset: Coords;
-}
-
 interface Options {
   /** Also lets go of anything that's being dragged */
   disabled?: boolean;
+  /** Called with the pointer position in canvas pixels */
   onDrop: (point: Coords) => void;
 }
 
 /**
- * Makes an element draggable. Spread `dragProps` on the element, and use `drag` to draw it
- * while it's being dragged. All positions are in canvas pixels.
+ * Makes an element draggable. Pass dragProps to the element.
+ * The location of the element is automatically handled by the hook.
  *
- * The element also needs `touch-action: none` to be dragged on a touchscreen.
+ * NOTE: Element needs a CSS position to show up properly
  */
 export function useDrag({ disabled = false, onDrop }: Options) {
   const area = useContext(DragArea);
   const start = useRef<Coords>(undefined);
   const wasDragged = useRef(false);
-  const [drag, setDrag] = useState<Drag>();
+  const [offset, setOffset] = useState<Coords>();
 
   const cancelDrag = useCallback(() => {
     start.current = undefined;
-    setDrag(undefined);
+    setOffset(undefined);
   }, []);
 
+  // automatically cancel drag when window is unfocused.
   useEffect(() => {
     if (disabled) {
       return;
@@ -61,7 +57,21 @@ export function useDrag({ disabled = false, onDrop }: Options) {
   const getPoint = (event: PointerEvent) =>
     getCanvasCoords(event, area.current!.getBoundingClientRect());
 
+  const style: CSSProperties = {
+    // Set touch-action: none to make this drag work for touchscreens
+    touchAction: disabled ? undefined : 'none',
+    ...(offset && {
+      // shift item based on how far it's been dragged
+      translate: `${offset.x}px ${offset.y}px`,
+      // pop it above everything else
+      zIndex: 10,
+      // show grabby hands
+      cursor: 'grabbing',
+    }),
+  };
+
   const dragProps = {
+    style,
     onPointerDown(event: PointerEvent) {
       wasDragged.current = false;
       if (event.button === 0 && !disabled) {
@@ -74,17 +84,15 @@ export function useDrag({ disabled = false, onDrop }: Options) {
         return;
       }
       const point = getPoint(event);
-      const offset = {
-        x: point.x - start.current.x,
-        y: point.y - start.current.y,
-      };
-      if (drag || Math.hypot(offset.x, offset.y) >= DRAG_DISTANCE) {
+      const x = point.x - start.current.x;
+      const y = point.y - start.current.y;
+      if (offset || Math.hypot(x, y) >= DRAG_DISTANCE) {
         wasDragged.current = true;
-        setDrag({ point, offset });
+        setOffset({ x, y });
       }
     },
     onPointerUp(event: PointerEvent) {
-      const isDropped = start.current && drag;
+      const isDropped = start.current && offset;
       cancelDrag();
       if (isDropped) {
         onDrop(getPoint(event));
@@ -107,5 +115,5 @@ export function useDrag({ disabled = false, onDrop }: Options) {
     },
   };
 
-  return { drag, dragProps, cancelDrag };
+  return { dragProps, cancelDrag };
 }

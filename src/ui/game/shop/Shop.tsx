@@ -22,7 +22,7 @@ interface ShopCardProps {
 
 function ShopCard({ name, owned, disabled, onBuy }: ShopCardProps) {
   const pokemon = pokemonData[name];
-  const { drag, dragProps } = useDrag({
+  const { dragProps } = useDrag({
     disabled,
     onDrop: (point) => {
       if (!isOverShop(point)) {
@@ -36,8 +36,6 @@ function ShopCard({ name, owned, disabled, onBuy }: ShopCardProps) {
       width={CARD_WIDTH}
       height={CARD_HEIGHT}
       selected={owned}
-      data-dragging={drag && true}
-      style={drag && { translate: `${drag.offset.x}px ${drag.offset.y}px` }}
       onClick={onBuy}
       {...dragProps}
     >

@@ -15,12 +15,8 @@ const onDrop = jest.fn();
 const onClick = jest.fn();
 
 function Draggable({ disabled }: { disabled?: boolean }) {
-  const { drag, dragProps } = useDrag({ disabled, onDrop });
-  return (
-    <button onClick={onClick} {...dragProps}>
-      {drag && `${drag.offset.x},${drag.offset.y}`}
-    </button>
-  );
+  const { dragProps } = useDrag({ disabled, onDrop });
+  return <button onClick={onClick} {...dragProps} />;
 }
 
 describe('useDrag', () => {
@@ -72,12 +68,12 @@ describe('useDrag', () => {
   test('should drop in canvas pixels, without clicking', () => {
     fire('pointerdown', 110, 60);
     fire('pointermove', 150, 90);
-    expect(button.textContent).toBe('80,60');
+    expect(button.style.translate).toBe('80px 60px');
     fire('pointerup', 150, 90);
     fire('click');
     expect(onDrop).toHaveBeenCalledWith({ x: 100, y: 80 });
     expect(onClick).not.toHaveBeenCalled();
-    expect(button.textContent).toBe('');
+    expect(button.style.translate).toBeFalsy();
 
     fire('click');
     expect(onClick).toHaveBeenCalledTimes(1);
@@ -103,7 +99,7 @@ describe('useDrag', () => {
     fire('pointerdown', 110, 60);
     fire('pointermove', 150, 90);
     interrupt();
-    expect(button.textContent).toBe('');
+    expect(button.style.translate).toBeFalsy();
     fire('pointermove', 160, 90);
     fire('pointerup', 160, 90);
     expect(onDrop).not.toHaveBeenCalled();

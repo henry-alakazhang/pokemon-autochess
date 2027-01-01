@@ -21,21 +21,15 @@ interface BagItemProps {
 }
 
 function BagItem({ name, canEquip, onDrop, onShowInfo }: BagItemProps) {
-  const { drag, dragProps, cancelDrag } = useDrag({
+  const { dragProps, cancelDrag } = useDrag({
     disabled: !canEquip,
     onDrop,
   });
   return (
     <img
-      className={`item-bag__item ${canEquip ? 'item-bag__item--usable' : ''} ${drag ? 'item-bag__item--held' : ''}`}
+      className={`item-bag__item ${canEquip ? 'item-bag__item--usable' : ''}`}
       src={`assets/fx/items/${name}.png`}
       alt={itemData[name].displayName}
-      style={
-        drag && {
-          left: drag.point.x - ITEM_BAG.left,
-          top: drag.point.y - ITEM_BAG.top,
-        }
-      }
       {...dragProps}
       onContextMenu={(event) => {
         cancelDrag();
