@@ -40,7 +40,7 @@ describe('CombatScene', () => {
       scene: gameScene,
       board: [{ name: 'gastly', location: { x: 0, y: 3 } }],
     });
-    player.model.setLevel(9);
+    player.model.level = 9;
     player.model.addPokemon('landorus');
     player.model.movePokemon(player.model.sideboard[0]!.id, {
       location: 'bonusSlot',

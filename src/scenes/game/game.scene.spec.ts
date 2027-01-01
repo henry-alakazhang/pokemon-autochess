@@ -136,7 +136,7 @@ describe('moving Pokemon around', () => {
     drag(benchSlot(0), slot);
     expect(position()).toEqual(benchSlot(0));
 
-    player.setLevel(9);
+    player.level = 9;
     drag(benchSlot(0), slot);
     expect(player.bonusSlots[0]?.name).toBe('litwick');
     expect(position()).toEqual(slot);

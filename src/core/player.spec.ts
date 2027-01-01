@@ -125,7 +125,7 @@ describe('Player', () => {
 
   test('should count bonus slots for synergies but not for the team size', () => {
     const player = createPlayer();
-    player.setLevel(9);
+    player.level = 9;
     player.addPokemon('litwick');
     const { id } = player.sideboard[0]!;
     player.movePokemon(id, { location: 'bonusSlot', index: 0 });
@@ -156,7 +156,7 @@ describe('Player', () => {
     'should share HP and the best stat of %s from a bonus slot',
     (name, share, stat) => {
       const player = createPlayer();
-      player.setLevel(9);
+      player.level = 9;
       const none = player.bonusStats;
       expect(Object.values(none).every((value) => value === 0)).toBe(true);
       player.addPokemon(name);
@@ -214,14 +214,14 @@ describe('Player', () => {
     const { id } = player.sideboard[0]!;
     player.movePokemon(id, { location: 'bonusSlot', index: 0 });
     expect(player.locate(id)?.location).toBe('sideboard');
-    player.setLevel(9);
+    player.level = 9;
     player.movePokemon(id, { location: 'bonusSlot', index: 1 });
     expect(player.locate(id)?.location).toBe('sideboard');
   });
 
   test('should evolve using a Pokemon in a bonus slot, and keep the slot', () => {
     const player = createPlayer();
-    player.setLevel(9);
+    player.level = 9;
     player.addPokemon('litwick');
     player.movePokemon(player.sideboard[0]!.id, {
       location: 'bonusSlot',
@@ -241,7 +241,7 @@ describe('Player', () => {
       pokemonData
     );
     const player = new Player('Test', mode, pool);
-    player.setLevel(9);
+    player.level = 9;
     player.gold = 0;
     const team = [
       'landorus',
@@ -319,7 +319,10 @@ describe('Player', () => {
     );
     const player = new Player('Test', mode, pool);
     player.gold = 0;
-    player.setLevel(4);
+    player.levelUp();
+    player.levelUp();
+    player.levelUp();
+    player.levelUp();
     player.addPokemon('abra');
     player.addPokemon('litwick');
     player.itemShops[0].items = [
@@ -388,12 +391,15 @@ describe('Player', () => {
   });
 
   describe('PokeMart', () => {
-    test('should open once for each level that has one, even when skipping levels', () => {
+    test('should open once for each level that has one', () => {
       const player = createPlayer();
-      player.setLevel(3);
+      player.levelUp();
+      player.levelUp();
+      player.levelUp();
       expect(player.itemShops).toHaveLength(1);
-      player.setLevel(3);
-      player.setLevel(6);
+      player.levelUp();
+      player.levelUp();
+      player.levelUp();
       expect(
         player.itemShops.map((shop) => shop.items.map((item) => item?.tier))
       ).toEqual([
@@ -408,7 +414,10 @@ describe('Player', () => {
 
     test('should give one item for free and charge more for each one after', () => {
       const player = createPlayer();
-      player.setLevel(4);
+      player.levelUp();
+      player.levelUp();
+      player.levelUp();
+      player.levelUp();
       player.leaveItemShop();
       expect(player.itemShops).toHaveLength(2);
 

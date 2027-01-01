@@ -108,13 +108,13 @@ export class Player {
     return this.expRates ? this.mode.levels[this.level].expToLevel : undefined;
   }
 
-  setLevel(level: number) {
-    const newLevel = Math.max(0, Math.min(level, this.mode.levels.length - 1));
-    while (this.level < newLevel) {
-      this.level++;
-      this.unlockItemShop();
+  levelUp() {
+    if (this.level >= this.mode.levels.length - 1) {
+      return;
     }
-    this.level = newLevel;
+
+    this.level++;
+    this.unlockItemShop();
   }
 
   setTakingTurn(takingTurn: boolean) {
@@ -362,7 +362,7 @@ export class Player {
     // Trigger any required level up
     while (isDefined(this.expToLevel) && this.exp >= this.expToLevel) {
       this.exp -= this.expToLevel;
-      this.setLevel(this.level + 1);
+      this.levelUp();
       // this.expToLevel is a getter so it will be updated next loop
     }
   }

@@ -248,7 +248,9 @@ export class GameState {
       const level = this.stage.autolevel;
       if (level !== undefined) {
         for (const player of this.players) {
-          player.setLevel(level);
+          while (player.level < level) {
+            player.levelUp();
+          }
         }
       }
     } else {
