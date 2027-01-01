@@ -110,27 +110,26 @@ export class CombatScene extends Scene {
       enemy: { dealt: {}, taken: {} },
     };
 
-    this.players.player.mainboard.forEach((col, x) =>
-      col.forEach((pokemon, y) => {
-        if (pokemon) {
-          this.addPokemon('player', { x, y }, pokemon.name, pokemon.item);
-        }
-      })
-    );
-    this.players.enemy.mainboard.forEach((col, x) =>
-      col.forEach((pokemon, y) => {
-        if (pokemon) {
-          // flip Y coordinates for enemy teams
-          const coords = { x, y: BOARD_WIDTH - 1 - y };
-          this.addPokemon('enemy', coords, pokemon.name, pokemon.item);
-        }
-      })
-    );
-
-    // Before synergies, so it only goes to the team and not to anything they summon
-    mapPokemonCoords(this.board).forEach(({ pokemon }) =>
-      pokemon.addStats(this.players[pokemon.side].model.bonusStats)
-    );
+    for (const side of ['player', 'enemy'] as const) {
+      const { model } = this.players[side];
+      model.mainboard.forEach((col, x) =>
+        col.forEach((unit, y) => {
+          if (!unit) {
+            return;
+          }
+          const pokemon = this.addPokemon(
+            side,
+            // flip Y coordinates for enemy teams
+            { x, y: side === 'player' ? y : BOARD_WIDTH - 1 - y },
+            unit.name,
+            unit.item
+          );
+          if (!unit.spawnedBy) {
+            pokemon.addStats(model.bonusStats);
+          }
+        })
+      );
+    }
 
     this.players.player.synergies.forEach((synergy) => {
       synergyData[synergy.category].onRoundStart?.({

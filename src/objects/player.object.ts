@@ -192,6 +192,13 @@ export class PlayerObject extends Phaser.GameObjects.GameObject {
     }
   }
 
+  /** Whether it was put on the board by an effect, and isn't one of the player's own Pokemon */
+  isSpawned(sprite: PokemonObject) {
+    const id = this.unitId(sprite);
+    const location = id === undefined ? undefined : this.model.locate(id);
+    return !!location && !!this.model.at(location)?.spawnedBy;
+  }
+
   movePokemon(sprite: PokemonObject, location: PokemonLocation) {
     const id = this.unitId(sprite);
     if (id === undefined) {

@@ -1,6 +1,7 @@
 import { CELL_WIDTH } from '../scenes/game/board-layout';
-import { Effect } from '../core/data/game.model';
+import { Effect, PrepEffect } from '../core/data/game.model';
 import type { ItemName } from '../core/data/item.model';
+import type { OwnedPokemon } from '../core/player';
 import { Pokemon, pokemonData, PokemonName } from '../core/data/pokemon.model';
 import {
   NEGATIVE_STATUS,
@@ -70,7 +71,11 @@ export type PokemonAnimationType = 'left' | 'right' | 'up' | 'down';
  * Effects that can be applied to individual Pokemon.
  * Requires extra fields for referencing self.
  */
-export type PokemonEffect = Effect<{ self: PokemonObject; selfCoords: Coords }>;
+export type PokemonEffect = Effect<{
+  self: PokemonObject;
+  selfCoords: Coords;
+}> &
+  PrepEffect<{ self: OwnedPokemon }>;
 /**
  * Effects with required params to trigger effects on Pokemon
  */

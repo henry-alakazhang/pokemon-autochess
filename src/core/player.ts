@@ -1,9 +1,14 @@
 import { getBonusStat } from './data/pokemon.helpers';
 import { BENCH_SIZE, BOARD_WIDTH, MAX_BONUS_SLOTS } from './board-size';
-import { computed, makeAutoObservable } from 'mobx';
+import { comparer, computed, makeAutoObservable, reaction } from 'mobx';
 import type { GameMode, Stage } from './game-mode';
 import type { ShopPool } from './shop-pool';
-import { type Category, getSynergyTier, synergyData } from './data/game.model';
+import {
+  type Category,
+  getSynergyTier,
+  type Spawn,
+  synergyData,
+} from './data/game.model';
 import type { PokemonName } from './data/pokemon.model';
 import {
   itemCosts,
@@ -20,6 +25,13 @@ export interface OwnedPokemon {
   readonly id: number;
   readonly name: PokemonName;
   item?: ItemName;
+  /**
+   * Which effect put this on the board, if it's not one of the player's own Pokemon.
+   *
+   * Spawned units can be moved around the board, but not sold, benched or given items. They
+   * don't count for evolutions, synergies or the team size.
+   */
+  readonly spawnedBy?: string;
 }
 
 export type PokemonLocation =
@@ -93,6 +105,13 @@ export class Player {
       onEvolution: false,
       synergyMap: computed.struct,
     });
+
+    // This also checks what's there already, as the AI clears its board before placing its team
+    reaction(
+      () => ({ wanted: this.spawns, current: this.spawnedUnits }),
+      () => this.updateSpawns(),
+      { equals: comparer.structural }
+    );
   }
 
   get teamSize() {
@@ -125,8 +144,91 @@ export class Player {
     this.gold += amount;
   }
 
+  /** The player's own Pokemon on the board */
   get deployed() {
-    return this.mainboard.flat().filter((unit) => unit !== undefined);
+    return this.mainboard
+      .flat()
+      .filter(isDefined)
+      .filter((unit) => !unit.spawnedBy);
+  }
+
+  private get spawnedUnits() {
+    return this.mainboard
+      .flat()
+      .filter(isDefined)
+      .filter((unit) => unit.spawnedBy);
+  }
+
+  /** The units that effects want on the board, by the ID of what's spawning them */
+  private get spawns() {
+    const { pokemonData } = this.pool;
+    const spawns: Record<string, Spawn> = {};
+    for (const { category, count } of this.synergies) {
+      synergyData[category]
+        .getSpawns?.({ player: this, count })
+        .forEach((spawn, index) => {
+          spawns[`${category}-${index}`] = spawn;
+        });
+    }
+    for (const unit of this.deployed) {
+      pokemonData[unit.name].move
+        ?.getSpawns?.({ player: this, self: unit })
+        .forEach((spawn, index) => {
+          spawns[`${unit.id}-${index}`] = { near: unit, ...spawn };
+        });
+    }
+    return spawns;
+  }
+
+  private updateSpawns() {
+    const { spawns } = this;
+    for (const unit of this.spawnedUnits) {
+      const wanted = spawns[unit.spawnedBy!];
+      if (wanted?.name !== unit.name) {
+        // If it's changed into something else, that goes in the same spot
+        this.put(
+          this.locate(unit.id)!,
+          wanted && this.createSpawn(unit.spawnedBy!, wanted)
+        );
+      }
+    }
+    const current = new Set(this.spawnedUnits.map((unit) => unit.spawnedBy));
+    for (const [spawnedBy, spawn] of Object.entries(spawns)) {
+      if (current.has(spawnedBy)) {
+        continue;
+      }
+      const near = spawn.near && this.locate(spawn.near.id);
+      this.putNearest(
+        near?.location === 'mainboard'
+          ? near.coords
+          : { x: BOARD_WIDTH / 2, y: BOARD_WIDTH / 2 },
+        this.createSpawn(spawnedBy, spawn)
+      );
+    }
+  }
+
+  private createSpawn(spawnedBy: string, { name }: Spawn): OwnedPokemon {
+    const id = this.nextId;
+    this.nextId++;
+    return { id, name, spawnedBy };
+  }
+
+  /** Puts a unit in the closest empty spot on the player's half of the board */
+  private putNearest({ x, y }: { x: number; y: number }, unit: OwnedPokemon) {
+    const [closest] = this.mainboard
+      .flatMap((column, col) => column.map((_, row) => ({ x: col, y: row })))
+      .filter(
+        (spot) => spot.y >= BOARD_WIDTH / 2 && !this.mainboard[spot.x][spot.y]
+      )
+      .sort(
+        (a, b) =>
+          Math.abs(a.x - x) +
+          Math.abs(a.y - y) -
+          (Math.abs(b.x - x) + Math.abs(b.y - y))
+      );
+    if (closest) {
+      this.put({ location: 'mainboard', coords: closest }, unit);
+    }
   }
 
   get allPokemon() {
@@ -251,16 +353,30 @@ export class Player {
     if (to.location === 'bonusSlot' && to.index >= this.bonusSlotCount) {
       return;
     }
+    const unit = this.at(from)!;
+    if (unit.spawnedBy && to.location !== 'mainboard') {
+      return;
+    }
     const target = this.at(to);
     if (
       from.location !== 'mainboard' &&
       to.location === 'mainboard' &&
-      !target &&
+      (!target || target.spawnedBy) &&
       !this.canAddPokemonToMainboard()
     ) {
       return;
     }
-    this.put(to, this.at(from));
+    this.put(to, unit);
+    if (
+      target?.spawnedBy &&
+      from.location !== 'mainboard' &&
+      to.location === 'mainboard'
+    ) {
+      // Spawned units can't swap off the board, so they move out of the way
+      this.put(from, undefined);
+      this.putNearest(to.coords, target);
+      return;
+    }
     this.put(from, target);
   }
 
@@ -276,6 +392,9 @@ export class Player {
       return;
     }
     const unit = this.at(location)!;
+    if (unit.spawnedBy) {
+      return;
+    }
     this.items.splice(index, 1, ...(unit.item ? [unit.item] : []));
     unit.item = item;
   }
@@ -445,6 +564,9 @@ export class Player {
       return;
     }
     const unit = this.at(location)!;
+    if (unit.spawnedBy) {
+      return;
+    }
     this.gold += this.getSellPrice(unit.name);
     this.pool.returnToShop(unit.name);
     if (unit.item) {

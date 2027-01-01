@@ -2,7 +2,7 @@ import { Category, getSynergyTier, synergyData } from './data/game.model';
 import { itemData, type ItemName } from './data/item.model';
 import { getBonusStat, getPokemonStrength } from './data/pokemon.helpers';
 import { Pokemon, pokemonData, PokemonName } from './data/pokemon.model';
-import { flatten, getRandomInArray, isDefined } from '../helpers';
+import { getRandomInArray, isDefined } from '../helpers';
 import { BOARD_WIDTH } from './board-size';
 import { Player, OwnedPokemon } from './player';
 import { runInAction } from 'mobx';
@@ -220,9 +220,9 @@ function decideWant(
   });
 
   // find board Pokemon with a lot of copies: that's the reroll target
-  const allBoardUnits = flatten(player.mainboard)
-    .filter(isDefined)
-    .map((pokemon) => pokemonData[pokemon.name].base);
+  const allBoardUnits = player.deployed.map(
+    (pokemon) => pokemonData[pokemon.name].base
+  );
   const rerollTarget = allBoardUnits.find(
     (pokemonName) =>
       (totalCopies[pokemonName] ?? 0) >= 3 &&
