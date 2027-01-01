@@ -1,9 +1,10 @@
-import { describe, expect, test } from '@jest/globals';
+import { describe, expect, jest, test } from '@jest/globals';
 import { reaction } from 'mobx';
 import { DEFAULT_EXP, getHyperRollGameMode } from './game-mode';
 import { ShopPool } from './shop-pool';
 import { getRandomAI, takeEnemyTurn } from './ai';
 import { Player, PokemonLocation } from './player';
+import { itemData } from './data/item.model';
 import { pokemonData, PokemonName } from './data/pokemon.model';
 
 function createPlayer() {
@@ -474,6 +475,39 @@ describe('Player', () => {
         index: 0,
       });
       expect(getSpawned(player)).toEqual([]);
+    });
+
+    test('should come from held items too, alongside the ones from moves', () => {
+      const getSpawns = () => [{ name: 'litwick' as const }];
+      const replaced = jest.replaceProperty(itemData, 'salac-berry', {
+        ...itemData['salac-berry'],
+        effect: { getSpawns },
+      });
+      const player = createTeam(['abra', 'heatran'], {
+        ...pokemonData,
+        abra: {
+          ...pokemonData.abra,
+          move: {
+            type: 'passive',
+            displayName: '',
+            description: '',
+            getSpawns,
+          },
+        },
+      });
+      expect(getSpawned(player)).toHaveLength(1);
+
+      player.addItem('salac-berry');
+      player.addItem('liechi-berry');
+      const [{ id }] = player.deployed;
+      player.equipItem(0, id);
+      expect(getSpawned(player)).toHaveLength(2);
+
+      // Swapping it out puts it back in the bag
+      player.equipItem(0, id);
+      expect(player.items).toEqual(['salac-berry']);
+      expect(getSpawned(player)).toHaveLength(1);
+      replaced.restore();
     });
 
     test('should come back when the AI rearranges its team', () => {

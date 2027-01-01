@@ -12,6 +12,7 @@ import {
 import type { PokemonName } from './data/pokemon.model';
 import {
   itemCosts,
+  itemData,
   itemPools,
   type ItemName,
   type ItemTier,
@@ -183,11 +184,17 @@ export class Player {
         });
     }
     for (const unit of this.deployed) {
-      pokemonData[unit.name].move
-        ?.getSpawns?.({ player: this, self: unit })
-        .forEach((spawn, index) => {
-          spawns[`${unit.id}-${index}`] = { near: unit, ...spawn };
-        });
+      const effects = {
+        move: pokemonData[unit.name].move,
+        item: unit.item && itemData[unit.item].effect,
+      };
+      for (const [source, effect] of Object.entries(effects)) {
+        effect
+          ?.getSpawns?.({ player: this, self: unit })
+          .forEach((spawn, index) => {
+            spawns[`${unit.id}-${source}-${index}`] = { near: unit, ...spawn };
+          });
+      }
     }
     return spawns;
   }
