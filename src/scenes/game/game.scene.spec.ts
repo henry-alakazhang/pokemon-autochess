@@ -138,9 +138,9 @@ describe('moving Pokemon around', () => {
       player.movePokemon(player.at(bench(2))!.id, board(x, 5));
     });
     const copy = player.mainboard.flat().find((unit) => unit?.spawnedBy)!;
-    const spot = player.locate(copy.id)!;
-    expect(spot.location).toBe('mainboard');
-    drag(cell(0, 4), cell(5, 3));
+    // Next to the grubbin
+    expect(player.at(board(2, 4))?.id).toBe(copy.id);
+    drag(cell(2, 4), cell(5, 3));
     expect(player.at(board(5, 3))?.id).toBe(copy.id);
 
     scene.pressAt(cell(5, 3));

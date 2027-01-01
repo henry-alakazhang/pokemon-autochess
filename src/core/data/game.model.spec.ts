@@ -749,7 +749,7 @@ describe('individual synergy effects', () => {
         )
       ).toHaveLength(4);
     }
-    expect(scene.board[5][5]?.name).toBe('weedle');
+    expect(scene.board[5][5]?.name).toBe('grubbin');
   });
 
   // TODO: write test - this one is complex.

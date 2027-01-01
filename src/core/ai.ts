@@ -4,7 +4,7 @@ import { getBonusStat, getPokemonStrength } from './data/pokemon.helpers';
 import { Pokemon, pokemonData, PokemonName } from './data/pokemon.model';
 import { getRandomInArray, isDefined } from '../helpers';
 import { BOARD_WIDTH } from './board-size';
-import { Player, OwnedPokemon } from './player';
+import { Player, RealPokemon } from './player';
 import { runInAction } from 'mobx';
 
 export interface AIStrategy {
@@ -12,11 +12,11 @@ export interface AIStrategy {
   /** Given a player (with access to the current shop), return the Pokemon to buy */
   readonly decideBuys: (player: Player) => PokemonName[];
   /** Given a player (with access to their main/sideboard), order the Pokemon by priority to place on board */
-  readonly prioritiseBoard: (player: Player) => OwnedPokemon[];
+  readonly prioritiseBoard: (player: Player) => RealPokemon[];
   /** Given a player (with access to their gold/board), decide whether to reroll the sholl or not */
   readonly decideReroll: (player: Player) => boolean;
   /** Given a player (with access to their main/sideboard), decide whether to sell any Pokemon */
-  readonly decideSells?: (player: Player) => OwnedPokemon[];
+  readonly decideSells?: (player: Player) => RealPokemon[];
 }
 
 /**
@@ -25,15 +25,15 @@ export interface AIStrategy {
  */
 function genericPrioritiseBoard(
   player: Player,
-  sortFn = (a: OwnedPokemon, b: OwnedPokemon) =>
+  sortFn = (a: RealPokemon, b: RealPokemon) =>
     getPokemonStrength(pokemonData[b.name]) -
     getPokemonStrength(pokemonData[a.name])
-): OwnedPokemon[] {
+): RealPokemon[] {
   // Shortcut: For board size <= 2 just play strongest units.
   // ignore any specialised ordering logic as well.
   if (player.teamSize <= 2) {
     return player.allPokemon.sort(
-      (a: OwnedPokemon, b: OwnedPokemon) =>
+      (a: RealPokemon, b: RealPokemon) =>
         getPokemonStrength(pokemonData[b.name]) -
         getPokemonStrength(pokemonData[a.name])
     );
@@ -50,8 +50,8 @@ function genericPrioritiseBoard(
   // ==========================================================
   const allSynergies: { [k in Category]?: number } = {};
   const seenPokemon: { [k in PokemonName]?: boolean } = {};
-  let deduplicatedPokemon: OwnedPokemon[] = [];
-  const duplicates: OwnedPokemon[] = [];
+  let deduplicatedPokemon: RealPokemon[] = [];
+  const duplicates: RealPokemon[] = [];
   allPokemon.forEach((pokemon) => {
     if (seenPokemon[pokemonData[pokemon.name].base]) {
       duplicates.push(pokemon);
@@ -75,10 +75,10 @@ function genericPrioritiseBoard(
   // STEP 2:
   // track a board and synergies we're building as we go
   // ==========================================================
-  const currentBoard: OwnedPokemon[] = [];
+  const currentBoard: RealPokemon[] = [];
   const currentSynergyCounts: { [k in Category]?: number } = {};
   /** Function that adds a Pokemon to the current board we're building */
-  const addToCurrentBoard = (pokemon: OwnedPokemon) => {
+  const addToCurrentBoard = (pokemon: RealPokemon) => {
     //  add to board
     currentBoard.push(pokemon);
     // remove from current working list
@@ -506,11 +506,11 @@ export function getRandomAI(): AIStrategy {
   return getRandomInArray(hardForceStrategies);
 }
 
-function isGoodItem(item: ItemName, unit: OwnedPokemon) {
+function isGoodItem(item: ItemName, unit: RealPokemon) {
   return itemData[item].bestStat === getBonusStat(pokemonData[unit.name]);
 }
 
-function equipItems(player: Player, team: readonly OwnedPokemon[]) {
+function equipItems(player: Player, team: readonly RealPokemon[]) {
   for (const item of [...player.items]) {
     const needsItem = team.filter((unit) => !unit.item);
     const unit =
@@ -526,7 +526,7 @@ function equipItems(player: Player, team: readonly OwnedPokemon[]) {
  * Takes the free item from each PokeMart, and gives items to Pokemon on the board.
  * `team` should be in order of priority.
  */
-function takeItems(player: Player, team: readonly OwnedPokemon[]) {
+function takeItems(player: Player, team: readonly RealPokemon[]) {
   while (player.itemShop) {
     const offers = player.itemShop.items;
     const needsItem = team.filter((unit) => !unit.item);
@@ -546,7 +546,7 @@ function takeItems(player: Player, team: readonly OwnedPokemon[]) {
 export function takeEnemyTurn(player: Player, strategy: AIStrategy) {
   runInAction(() => {
     player.refreshShop();
-    let order: OwnedPokemon[];
+    let order: RealPokemon[];
     do {
       for (const name of strategy.decideBuys(player)) {
         player.buyPokemon(player.currentShop.indexOf(name));

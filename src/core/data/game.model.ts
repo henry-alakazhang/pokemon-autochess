@@ -788,7 +788,7 @@ Poison stacks deal 1% of the target's HP at the end of each of their turns.
       const { pokemonData } = player.pool;
       const [unit] = player.deployed
         .filter(({ name }) => pokemonData[name].categories.includes('bug'))
-        // sort by star level, then tier, then whichever you got first
+        // sort by lowest star level, then lowest tier, then whichever you got last
         .sort((a, b) => {
           const [pokemonA, pokemonB] = [
             pokemonData[a.name],
@@ -797,7 +797,7 @@ Poison stacks deal 1% of the target's HP at the end of each of their turns.
           return (
             pokemonA.stage - pokemonB.stage ||
             pokemonA.tier - pokemonB.tier ||
-            a.id - b.id
+            b.id - a.id
           );
         });
       return unit ? [{ name: unit.name, near: unit }] : [];

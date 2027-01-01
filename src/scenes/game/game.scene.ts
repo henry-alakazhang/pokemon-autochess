@@ -184,7 +184,7 @@ export class GameScene extends Phaser.Scene {
     this.bonusSlotHighlights.forEach((highlight, index) =>
       highlight.setVisible(
         !!held &&
-          !this.humanPlayer.isSpawned(held) &&
+          !held.isSpawned &&
           index < this.humanPlayer.model.bonusSlotCount
       )
     );
@@ -402,7 +402,7 @@ export class GameScene extends Phaser.Scene {
       held.dragging = true;
       held.pokemon.longPress = false;
       this.game.canvas.classList.add('dragging');
-      if (!this.humanPlayer.isSpawned(held.pokemon)) {
+      if (!held.pokemon.isSpawned) {
         this.state.setHeldPokemon(held.pokemon.name);
       }
       this.game.events.emit(GameEvents.HIDE_POKEMON_CARD);

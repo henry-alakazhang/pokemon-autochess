@@ -24,6 +24,8 @@ interface SpriteParams {
   readonly name: PokemonName;
   readonly frame?: string | number;
   readonly side: 'player' | 'enemy';
+  /** An effect put it on the board during prep, so it's not one of the player's own Pokemon */
+  readonly isSpawned?: boolean;
 }
 
 /**
@@ -138,6 +140,7 @@ export class PokemonObject extends Phaser.Physics.Arcade.Sprite {
   /* some combat specific stuff */
   id: string;
   side: 'player' | 'enemy';
+  readonly isSpawned: boolean;
   // todo: remove and just use moveState for everything
   // alternative todo: use DataManager to store this
   // tradeoff for that is less type safety.
@@ -240,6 +243,7 @@ export class PokemonObject extends Phaser.Physics.Arcade.Sprite {
     }
 
     this.side = params.side;
+    this.isSpawned = params.isSpawned ?? false;
 
     this.outlineSprite = this.scene.add
       .sprite(this.x, this.y, this.texture.key, params.frame)
@@ -444,8 +448,9 @@ export class PokemonObject extends Phaser.Physics.Arcade.Sprite {
     this.bars.fillRect(left, top, barWidth, 10);
 
     // hp bar, inset by 1 pixel
-    const hpBarColor =
-      this.side === 'player'
+    const hpBarColor = this.isSpawned
+      ? 0x999999 // spawned: gray
+      : this.side === 'player'
         ? 0x32cd32 // player: green
         : 0xdc143c; // enemy: red
     this.bars.fillStyle(hpBarColor, 1);

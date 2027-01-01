@@ -26,12 +26,24 @@ export interface OwnedPokemon {
   readonly name: PokemonName;
   item?: ItemName;
   /**
-   * Which effect put this on the board, if it's not one of the player's own Pokemon.
+   * The ID of the effect that spawned this unit.
    *
-   * Spawned units can be moved around the board, but not sold, benched or given items. They
-   * don't count for evolutions, synergies or the team size.
+   * Spawned units can be moved around but not sold, benched, given items, etc,
+   * and they don't count towards synergies or other checks.
+   *
+   * Should be `undefined` for any real bought units.
    */
   readonly spawnedBy?: string;
+}
+
+export type RealPokemon = OwnedPokemon & { spawnedBy?: never };
+type SpawnedPokemon = OwnedPokemon & { spawnedBy: string };
+
+/**
+ * Returns whether a Pokemon is "real" ie. not spawned.
+ */
+function isRealPokemon(unit: OwnedPokemon): unit is RealPokemon {
+  return !isDefined(unit.spawnedBy);
 }
 
 export type PokemonLocation =
@@ -67,9 +79,9 @@ export class Player {
   mainboard = Array.from({ length: BOARD_WIDTH }, () =>
     Array<OwnedPokemon | undefined>(BOARD_WIDTH).fill(undefined)
   );
-  sideboard = Array<OwnedPokemon | undefined>(BENCH_SIZE).fill(undefined);
+  sideboard = Array<RealPokemon | undefined>(BENCH_SIZE).fill(undefined);
   /** Pokemon in here count for synergies, but not for the team size, and don't fight */
-  bonusSlots = Array<OwnedPokemon | undefined>(MAX_BONUS_SLOTS).fill(undefined);
+  bonusSlots = Array<RealPokemon | undefined>(MAX_BONUS_SLOTS).fill(undefined);
   /** Items in the bag, not including the ones that Pokemon are holding */
   items: ItemName[] = [];
   /** PokeMarts that are waiting to be visited. Only the first one is open */
@@ -106,7 +118,7 @@ export class Player {
       synergyMap: computed.struct,
     });
 
-    // This also checks what's there already, as the AI clears its board before placing its team
+    // Check and update spawned units every time the board changes
     reaction(
       () => ({ wanted: this.spawns, current: this.spawnedUnits }),
       () => this.updateSpawns(),
@@ -144,22 +156,22 @@ export class Player {
     this.gold += amount;
   }
 
-  /** The player's own Pokemon on the board */
-  get deployed() {
+  /**
+   * Units deployed by the player.
+   * Does not include spawned units.
+   **/
+  get deployed(): RealPokemon[] {
+    return this.mainboard.flat().filter(isDefined).filter(isRealPokemon);
+  }
+
+  private get spawnedUnits(): SpawnedPokemon[] {
     return this.mainboard
       .flat()
       .filter(isDefined)
-      .filter((unit) => !unit.spawnedBy);
+      .filter((unit): unit is SpawnedPokemon => isDefined(unit.spawnedBy));
   }
 
-  private get spawnedUnits() {
-    return this.mainboard
-      .flat()
-      .filter(isDefined)
-      .filter((unit) => unit.spawnedBy);
-  }
-
-  /** The units that effects want on the board, by the ID of what's spawning them */
+  /** All expected spawned units from all Effects that may affect the player. */
   private get spawns() {
     const { pokemonData } = this.pool;
     const spawns: Record<string, Spawn> = {};
@@ -183,12 +195,16 @@ export class Player {
   private updateSpawns() {
     const { spawns } = this;
     for (const unit of this.spawnedUnits) {
-      const wanted = spawns[unit.spawnedBy!];
-      if (wanted?.name !== unit.name) {
-        // If it's changed into something else, that goes in the same spot
+      const wanted = spawns[unit.spawnedBy];
+      // If it's changed into something else, that goes in the same spot
+      const currentLocation = this.locate(unit.id);
+      if (
+        wanted?.name !== unit.name &&
+        currentLocation?.location === 'mainboard'
+      ) {
         this.put(
-          this.locate(unit.id)!,
-          wanted && this.createSpawn(unit.spawnedBy!, wanted)
+          currentLocation,
+          wanted && this.createSpawn(unit.spawnedBy, wanted)
         );
       }
     }
@@ -213,7 +229,9 @@ export class Player {
     return { id, name, spawnedBy };
   }
 
-  /** Puts a unit in the closest empty spot on the player's half of the board */
+  /**
+   * Puts a unit in the closest empty spot on the player's board to the provided coords
+   **/
   private putNearest({ x, y }: { x: number; y: number }, unit: OwnedPokemon) {
     const [closest] = this.mainboard
       .flatMap((column, col) => column.map((_, row) => ({ x: col, y: row })))
@@ -316,16 +334,25 @@ export class Player {
     }
   }
 
+  private put(location: PokemonLocation, unit?: RealPokemon): void;
+  private put(
+    location: { location: 'mainboard'; coords: { x: number; y: number } },
+    unit?: OwnedPokemon
+  ): void;
   private put(location: PokemonLocation, unit?: OwnedPokemon) {
     switch (location.location) {
       case 'mainboard':
         this.mainboard[location.coords.x][location.coords.y] = unit;
         break;
       case 'sideboard':
-        this.sideboard[location.index] = unit;
+        if (!unit || isRealPokemon(unit)) {
+          this.sideboard[location.index] = unit;
+        }
         break;
       case 'bonusSlot':
-        this.bonusSlots[location.index] = unit;
+        if (!unit || isRealPokemon(unit)) {
+          this.bonusSlots[location.index] = unit;
+        }
         break;
     }
   }
@@ -354,30 +381,47 @@ export class Player {
       return;
     }
     const unit = this.at(from)!;
-    if (unit.spawnedBy && to.location !== 'mainboard') {
-      return;
-    }
     const target = this.at(to);
+
+    // Block moving any units to mainboard if board is full
+    // and we're not performing a swap.
     if (
       from.location !== 'mainboard' &&
       to.location === 'mainboard' &&
-      (!target || target.spawnedBy) &&
+      (!target || !isRealPokemon(target)) &&
       !this.canAddPokemonToMainboard()
     ) {
       return;
     }
-    this.put(to, unit);
-    if (
-      target?.spawnedBy &&
-      from.location !== 'mainboard' &&
-      to.location === 'mainboard'
-    ) {
-      // Spawned units can't swap off the board, so they move out of the way
-      this.put(from, undefined);
-      this.putNearest(to.coords, target);
+
+    // Move the unit
+    // This if/else structure is a bit weird but it satiates the overloads
+    if (isRealPokemon(unit)) {
+      // Allow moving normal units anywhere
+      this.put(to, unit);
+    } else if (to.location === 'mainboard') {
+      // Allow moving spawned units to mainboard
+      this.put(to, unit);
+    } else {
+      // Block moving spawned units anywhere else
       return;
     }
-    this.put(from, target);
+
+    // Fill in the old spot
+    if (!target || isRealPokemon(target)) {
+      // If there's no target or it's real, swap it.
+      this.put(from, target);
+    } else if (/* !isRealPokemon(target) && */ from.location === 'mainboard') {
+      // If there's a spawn target, swap it back (to mainboard only)
+      this.put(from, target);
+    } else if (
+      // Check is irrelevant because a spawned unit is always going to be mainboard
+      /* from.location !== 'mainboard' && */ to.location === 'mainboard'
+    ) {
+      // Otherwise push spawned unit out of the way
+      this.put(from, undefined);
+      this.putNearest(to.coords, target);
+    }
   }
 
   addItem(name: ItemName) {
@@ -392,7 +436,7 @@ export class Player {
       return;
     }
     const unit = this.at(location)!;
-    if (unit.spawnedBy) {
+    if (!isRealPokemon(unit)) {
       return;
     }
     this.items.splice(index, 1, ...(unit.item ? [unit.item] : []));
@@ -510,7 +554,7 @@ export class Player {
   addPokemon(name: PokemonName): Purchase | undefined {
     const index = this.sideboard.indexOf(undefined);
     const evolutions: Evolution[] = [];
-    let unit: OwnedPokemon = { id: this.nextId, name };
+    let unit: RealPokemon = { id: this.nextId, name };
     // A third copy can merge directly into the team even with a full bench.
     if (index !== -1) {
       this.sideboard[index] = unit;
@@ -564,7 +608,7 @@ export class Player {
       return;
     }
     const unit = this.at(location)!;
-    if (unit.spawnedBy) {
+    if (!isRealPokemon(unit)) {
       return;
     }
     this.gold += this.getSellPrice(unit.name);

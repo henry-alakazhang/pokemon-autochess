@@ -374,18 +374,25 @@ describe('Player', () => {
       player.addPokemon('weedle');
       const { id } = player.sideboard[0]!;
       player.movePokemon(id, board(2));
-      // The cheapest one, and weedle and grubbin cost the same so it's the older one
-      expect(getSpawned(player)).toMatchObject([{ name: 'grubbin' }]);
-      // Next to the grubbin, on your own half
-      expect(player.at(board(1))?.name).toBe('grubbin');
-      expect(player.mainboard[1][4]?.spawnedBy).toBeDefined();
+      // Next to the weedle, on your own half
+      expect(getSpawned(player)).toMatchObject([{ name: 'weedle' }]);
+      expect(player.mainboard[2][4]?.spawnedBy).toBeDefined();
 
       player.sellPokemon(id);
       expect(getSpawned(player)).toEqual([]);
     });
 
-    test('should copy the least evolved Pokemon, and change in place', () => {
-      const player = createTeam(['kakuna', 'charjabug', 'larvesta']);
+    test.each<[string, PokemonName[], PokemonName]>([
+      ['the least evolved', ['volcarona', 'kakuna', 'grubbin'], 'grubbin'],
+      ['then the cheapest', ['grubbin', 'larvesta', 'kakuna'], 'grubbin'],
+      ['then the newest', ['volcarona', 'grubbin', 'weedle'], 'weedle'],
+      ['then the newest', ['volcarona', 'weedle', 'grubbin'], 'grubbin'],
+    ])('should copy %s Bug: %j', (_, team, expected) => {
+      expect(getSpawned(createTeam(team))).toMatchObject([{ name: expected }]);
+    });
+
+    test('should change in place when a different Pokemon gets copied', () => {
+      const player = createTeam(['charjabug', 'kakuna', 'larvesta']);
       const [copy] = getSpawned(player);
       expect(copy?.name).toBe('larvesta');
       const spot: PokemonLocation = {
@@ -397,7 +404,8 @@ describe('Player', () => {
       player.addPokemon('larvesta');
       expect(player.at(board(2))?.name).toBe('volcarona');
       expect(getSpawned(player)).toHaveLength(1);
-      expect(player.at(spot)).toMatchObject({ name: 'kakuna' });
+      expect(player.at(spot)?.name).toBe('kakuna');
+      expect(player.at(spot)?.spawnedBy).toBeDefined();
     });
 
     test('should not count as one of your Pokemon', () => {
@@ -405,10 +413,8 @@ describe('Player', () => {
       expect(player.deployed).toHaveLength(3);
       expect(player.synergyMap.bug).toBe(3);
       // Two of your own and the copy don't make a third
-      player.addPokemon('grubbin');
-      expect(player.allPokemon.map(({ name }) => name)).not.toContain(
-        'charjabug'
-      );
+      player.addPokemon('weedle');
+      expect(player.allPokemon.map(({ name }) => name)).not.toContain('kakuna');
 
       const { id } = getSpawned(player)[0]!;
       const { gold } = player;
