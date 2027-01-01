@@ -2,8 +2,10 @@ import { observer } from 'mobx-react-lite';
 import { pokemonData, PokemonName } from '../../../core/data/pokemon.model';
 import type { GameState } from '../../../core/game-state';
 import { getBaseTexture } from '../../../helpers';
+import { isOverShop } from '../../../scenes/game/board-layout';
 import { PartySlot } from '../../components/PartySlot';
 import { PokeballIcon } from '../../components/PokeballIcon';
+import { useDrag } from '../useDrag';
 import './Shop.css';
 
 const TIERS = [1, 2, 3, 4, 5] as const;
@@ -14,17 +16,28 @@ interface ShopCardProps {
   name: PokemonName;
   /** The player already has one, so it gets the highlighted slot colour */
   owned: boolean;
+  disabled: boolean;
   onBuy: () => void;
 }
 
-function ShopCard({ name, owned, onBuy }: ShopCardProps) {
+function ShopCard({ name, owned, disabled, onBuy }: ShopCardProps) {
   const pokemon = pokemonData[name];
+  const { dragProps } = useDrag({
+    disabled,
+    onDrop: (point) => {
+      if (!isOverShop(point)) {
+        onBuy();
+      }
+    },
+  });
+
   return (
     <PartySlot
       width={CARD_WIDTH}
       height={CARD_HEIGHT}
       selected={owned}
       onClick={onBuy}
+      {...dragProps}
     >
       <span className="shop-card">
         <span className="shop-card__name">{pokemon.displayName}</span>
@@ -86,6 +99,7 @@ export const Shop = observer(function Shop({ state }: Props) {
             <ShopCard
               name={name}
               owned={owned.has(name)}
+              disabled={state.phase !== 'prep'}
               onBuy={() => player.buyPokemon(index)}
             />
           )}

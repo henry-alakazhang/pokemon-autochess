@@ -1,6 +1,6 @@
 import { autorun, reaction } from 'mobx';
 import { BENCH_SIZE, BOARD_WIDTH } from '../../core/board-size';
-import { Player, PokemonLocation } from '../../core/player';
+import { Player } from '../../core/player';
 import { synergyData } from '../../core/data/game.model';
 import type { GameState } from '../../core/game-state';
 import { GameEvents } from '../../game.events';
@@ -17,12 +17,12 @@ import {
 } from './combat/combat.scene';
 import {
   BONUS_SLOTS,
-  CANVAS_HEIGHT,
-  CANVAS_WIDTH,
   CELL_WIDTH,
+  DRAG_DISTANCE,
+  getLocationForCoordinates,
   GRID_X,
   GRID_Y,
-  SHOP_TOP,
+  isOverShop,
   SIDEBOARD_X,
   SIDEBOARD_Y,
   SPRITE_OFFSET_Y,
@@ -30,8 +30,6 @@ import {
 import { calculateBoardStrength } from './game.helpers';
 
 const CELL_COUNT = BENCH_SIZE;
-/** How far the pointer moves before it's a drag and not a click or long press, in canvas pixels */
-const DRAG_DISTANCE = 8;
 /** How far the hand reaches over the top of the held Pokemon's head */
 const HAND_OVERLAP = 10;
 
@@ -43,91 +41,6 @@ export function getCoordinatesForSideboardIndex(i: number): Coords {
     x: SIDEBOARD_X + CELL_WIDTH * (i - (CELL_COUNT - 1) / 2),
     y: SIDEBOARD_Y + SPRITE_OFFSET_Y,
   };
-}
-
-/**
- * Returns the mainboard x and y coordinates for a graphical coordinate,
- * or `undefined` if the point isn't on the grid
- */
-export function getMainboardLocationForCoordinates({
-  x,
-  y,
-}: Coords): PokemonLocation | undefined {
-  // the distance to the top of the grid
-  const gridStartX = GRID_X - (CELL_WIDTH * BOARD_WIDTH) / 2;
-  // the distance to the left edge of the grid
-  const gridStartY = GRID_Y - (CELL_WIDTH * BOARD_WIDTH) / 2;
-  const gridx = (x - gridStartX) / CELL_WIDTH;
-  const gridy = (y - gridStartY) / CELL_WIDTH;
-
-  if (
-    gridx < 0 ||
-    gridx >= BOARD_WIDTH ||
-    gridy < Math.ceil(BOARD_WIDTH / 2) || // you can only put Pokemon in the bottom half of the grid
-    gridy >= BOARD_WIDTH
-  ) {
-    return undefined;
-  }
-
-  return {
-    location: 'mainboard' as const,
-    coords: {
-      x: Math.floor(gridx),
-      y: Math.floor(gridy),
-    },
-  };
-}
-
-/**
- * Returns the sideboard index for a graphical coordinate,
- * or `undefined` if the point isn't within the sideboard
- */
-export function getSideboardLocationForCoordinates({
-  x,
-  y,
-}: Coords): PokemonLocation | undefined {
-  // the distance to the top of the sideboard
-  if (y < SIDEBOARD_Y - CELL_WIDTH / 2 || y > SIDEBOARD_Y + CELL_WIDTH / 2) {
-    return undefined;
-  }
-
-  // the distance to the left edge of the sideboard
-  const sideboardStartX = SIDEBOARD_X - (CELL_WIDTH * CELL_COUNT) / 2;
-  const index = (x - sideboardStartX) / CELL_WIDTH;
-  if (index < 0 || index >= CELL_COUNT) {
-    return undefined;
-  }
-  return {
-    location: 'sideboard' as const,
-    index: Math.floor(index),
-  };
-}
-
-/** Returns the bonus slot for a graphical coordinate, even if that slot isn't open */
-function getBonusSlotForCoordinates({
-  x,
-  y,
-}: Coords): PokemonLocation | undefined {
-  const index = BONUS_SLOTS.findIndex(
-    (slot) =>
-      Math.abs(x - slot.x) <= CELL_WIDTH / 2 &&
-      Math.abs(y - slot.y) <= CELL_WIDTH / 2
-  );
-  return index === -1 ? undefined : { location: 'bonusSlot', index };
-}
-
-/** Returns the spot for a Pokemon at a graphical coordinate, or `undefined` if there isn't one */
-export function getLocationForCoordinates(coords: Coords) {
-  return (
-    getMainboardLocationForCoordinates(coords) ||
-    getSideboardLocationForCoordinates(coords) ||
-    getBonusSlotForCoordinates(coords)
-  );
-}
-
-/** Returns whether a graphical coordinate is on the bar with the shop, which is where you sell */
-function isOverShop({ x, y }: Coords) {
-  return x >= 0 && x < CANVAS_WIDTH && y >= SHOP_TOP && y < CANVAS_HEIGHT;
 }
 
 export class GameScene extends Phaser.Scene {
@@ -153,7 +66,7 @@ export class GameScene extends Phaser.Scene {
     readonly start: Coords;
     /** From the pointer to the middle of the sprite, so it doesn't jump when grabbed */
     readonly offset: Coords;
-    /** False until the pointer has moved by DRAG_DISTANCE */
+    /** Whether is currently being dragged */
     dragging: boolean;
     /** From the middle of the sprite to the bottom of the hand */
     readonly handOffset: number;

@@ -10,9 +10,6 @@
   display: grid;
   grid-template-columns: repeat(2, 28px);
   grid-auto-rows: 28px;
-  height: 100%;
-  overflow-y: auto;
-  scrollbar-width: none;
 }
 
 .item-bag__slot {
@@ -22,6 +19,7 @@
 }
 
 .item-bag__item {
+  position: relative;
   display: block;
   box-sizing: border-box;
   width: 26px;
@@ -41,15 +39,6 @@
 
 .item-bag__item--usable {
   cursor: grab;
-  touch-action: none;
-}
-
-/* Centred on the pointer */
-.item-bag__item--held {
-  position: fixed;
-  z-index: 10;
-  margin: -13px;
-  cursor: grabbing;
 }
 
 /* Same style as the text panel on the Pokemon card */
