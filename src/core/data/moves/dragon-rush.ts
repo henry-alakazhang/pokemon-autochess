@@ -6,13 +6,25 @@ import {
   optimiseAOE,
 } from '../../../scenes/game/combat/combat.helpers';
 import { CombatBoard } from '../../../scenes/game/combat/combat.scene';
+import { BOARD_WIDTH } from '../../board-size';
 import { Move, MoveConfig } from '../move.model';
 
 /**
- * A wide line from user to target
+ * A 2-wide line from user to target. The second lane is on the side closer to the middle of the board.
  */
 const getAOE = (targetCoords: Coords, myCoords: Coords) => {
-  return interpolateLineAOE(myCoords, targetCoords, { width: 3 });
+  const isHorizontal =
+    Math.abs(targetCoords.x - myCoords.x) >=
+    Math.abs(targetCoords.y - myCoords.y);
+  // the combat board is square
+  const middle = BOARD_WIDTH / 2;
+  const offset = isHorizontal
+    ? { x: 0, y: myCoords.y < middle ? 1 : -1 }
+    : { x: myCoords.x < middle ? 1 : -1, y: 0 };
+  return interpolateLineAOE(myCoords, targetCoords).flatMap(({ x, y }) => [
+    { x, y },
+    { x: x + offset.x, y: y + offset.y },
+  ]);
 };
 
 const getTarget = (board: CombatBoard, user: Coords) => {
@@ -27,7 +39,7 @@ const getTarget = (board: CombatBoard, user: Coords) => {
 };
 
 const defenseStat = 'defense' as const;
-const damage = [500, 800, 1300];
+const damage = [400, 600, 1000];
 
 /**
  * Dragon Rush - Gible line's move
