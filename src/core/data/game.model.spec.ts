@@ -541,7 +541,7 @@ describe('individual synergy effects', () => {
   });
 
   describe('electric', () => {
-    /** Starts a fight with a conduit, a Pawmi next to it, and a Litwick 2 tiles away */
+    /** Starts a fight with a conduit, a Pawmi and Geodude next to it, and a Magnemite 2 tiles away */
     function startFight(electricCount: number) {
       scene = startTestingCombatScene(game, gameScene, {
         player: createPlayer({
@@ -549,7 +549,8 @@ describe('individual synergy effects', () => {
           board: [
             { name: 'conduit', location: { x: 0, y: 4 } },
             { name: 'pawmi', location: { x: 1, y: 3 } },
-            { name: 'litwick', location: { x: 2, y: 4 } },
+            { name: 'geodude', location: { x: 1, y: 5 } },
+            { name: 'magnemite', location: { x: 2, y: 4 } },
           ],
           synergies: [['electric', electricCount]],
         }),
@@ -557,7 +558,8 @@ describe('individual synergy effects', () => {
       return {
         conduit: getPokemonInScene(scene, 'conduit'),
         nearby: getPokemonInScene(scene, 'pawmi'),
-        faraway: getPokemonInScene(scene, 'litwick'),
+        notElectric: getPokemonInScene(scene, 'geodude'),
+        faraway: getPokemonInScene(scene, 'magnemite'),
       };
     }
 
@@ -575,7 +577,7 @@ describe('individual synergy effects', () => {
       [2, 1],
       [3, 2],
       [4, 3],
-    ])('with %i Electrics, nearby allies gain %i PP', (count, gained) => {
+    ])('with %i Electrics, a nearby Electric gains %i PP', (count, gained) => {
       const { nearby, faraway } = startFight(count);
       const before = { nearby: nearby.currentPP, faraway: faraway.currentPP };
       tick(scene, 2000);
@@ -595,14 +597,16 @@ describe('individual synergy effects', () => {
       expect(faraway.currentHP).toBe(100);
     });
 
-    test('a Pokemon that is not Electric gets no Speed or healing', () => {
-      const { nearby: pawmi, faraway: litwick } = startFight(2);
-      scene.removePokemon(pawmi);
-      scene.movePokemon({ x: 2, y: 4 }, { x: 1, y: 4 });
-      litwick.currentHP = 100;
-      finishMove(litwick);
-      expect(litwick.statChanges.speed).toBe(0);
-      expect(litwick.currentHP).toBe(100);
+    test('a Pokemon that is not Electric gets no PP, Speed or healing', () => {
+      const { notElectric: geodude } = startFight(2);
+      const startingPP = geodude.currentPP;
+      tick(scene, 2000);
+      expect(geodude.currentPP).toBe(startingPP);
+
+      geodude.currentHP = 100;
+      finishMove(geodude);
+      expect(geodude.statChanges.speed).toBe(0);
+      expect(geodude.currentHP).toBe(100);
     });
 
     test('destroying a conduit gives no Moxie boosts or Gimmighoul Coins', () => {

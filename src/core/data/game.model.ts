@@ -588,12 +588,16 @@ Poison stacks deal 1% of the target's HP at the end of each of their turns.
 (3) - 2 PP every 2 seconds, 15% heal.
 (4) - 3 PP every 2 seconds, 20% heal.`,
     thresholds: [2, 3, 4],
-    getSpawns({ count }) {
+    getSpawns({ player, count }) {
       if (getSynergyTier(this, count) === 0) {
         return [];
       }
 
-      return [{ name: 'conduit' }];
+      const { pokemonData } = player.pool;
+      const near = player.deployed.find(({ name }) =>
+        pokemonData[name].categories.includes('electric')
+      );
+      return [{ name: 'conduit', near }];
     },
     onTimer({ board, side, time, count }) {
       const tier = getSynergyTier(this, count);
@@ -601,9 +605,11 @@ Poison stacks deal 1% of the target's HP at the end of each of their turns.
         return;
       }
 
-      getUnitsNextToConduit(board, side).forEach((pokemon) =>
-        pokemon.addPP(tier)
-      );
+      getUnitsNextToConduit(board, side)
+        .filter(({ basePokemon }) =>
+          basePokemon.categories.includes('electric')
+        )
+        .forEach((pokemon) => pokemon.addPP(tier));
     },
     onMoveUse({ scene, board, user, count }) {
       const tier = getSynergyTier(this, count);
