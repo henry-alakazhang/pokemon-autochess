@@ -5,7 +5,13 @@ import {
   getOppositeSide,
 } from '../../../scenes/game/combat/combat.helpers';
 import { animations } from '../../animations';
-import { Move, MoveConfig } from '../move.model';
+import {
+  describeDamage,
+  getMoveDamage,
+  Move,
+  MoveConfig,
+  MoveDamage,
+} from '../move.model';
 
 const getAOE = (targetCoords: Coords, myCoords: Coords): Coords[] => {
   const dx = targetCoords.x - myCoords.x;
@@ -15,7 +21,10 @@ const getAOE = (targetCoords: Coords, myCoords: Coords): Coords[] => {
 };
 
 const defenseStat = 'defense' as const;
-const damage = [400, 700, 1400];
+const damage: MoveDamage = {
+  stat: 'attack',
+  ratio: 3.25,
+};
 
 /**
  * Stone Edge - Larvitar line's move
@@ -32,9 +41,7 @@ export const stoneEdge = {
   targetting: 'unit',
   defenseStat,
   get description() {
-    return `{{user}} pierces a single enemy with shards of stone, dealing ${damage.join(
-      '/'
-    )} damage and hitting any enemy directly behind. Deals 50% more damage if it only hits one enemy.`;
+    return `{{user}} pierces a single enemy with shards of stone, dealing ${describeDamage(damage)} damage and hitting any enemy directly behind. Deals 50% more damage if it only hits one enemy.`;
   },
   getAOE,
   use({
@@ -73,7 +80,7 @@ export const stoneEdge = {
               .filter(isDefined)
               .filter((pokemon) => pokemon.side === getOppositeSide(user.side));
 
-            const rawBaseDamage = damage[user.basePokemon.stage - 1];
+            const rawBaseDamage = getMoveDamage(user, damage);
             // deal more damage if there's only one target
             const realBaseDamage =
               targets.length === 1 ? rawBaseDamage * 1.5 : rawBaseDamage;

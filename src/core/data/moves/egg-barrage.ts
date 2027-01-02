@@ -1,9 +1,18 @@
 import { getNearestTarget } from '../../../scenes/game/combat/combat.helpers';
-import { Move, MoveConfig } from '../move.model';
+import {
+  describeDamage,
+  getMoveDamage,
+  Move,
+  MoveConfig,
+  MoveDamage,
+} from '../move.model';
 import * as Tweens from '../../tweens';
 
 const defenseStat = 'specDefense' as const;
-const damage = [140, 240, 380];
+const damage: MoveDamage = {
+  stat: 'specAttack',
+  ratio: 1.2,
+};
 
 /**
  * Egg Barrage - Exeggcute line's move
@@ -19,14 +28,12 @@ export const eggBarrage = {
   defenseStat,
   targetting: 'unit',
   get description() {
-    return `{{user}} rapidly fires 5 eggs at the nearest enemy, each dealing ${damage.join(
-      '/'
-    )} damage to the target and half to adjacent enemies.`;
+    return `{{user}} rapidly fires 5 eggs at the nearest enemy, each dealing ${describeDamage(damage)} damage to the target and half to adjacent enemies.`;
   },
   range: 99,
   async use({ scene, user, userCoords, onComplete }: MoveConfig<'unit'>) {
     user.addStatus('moveIsActive', 1000);
-    const baseDamage = damage[user.basePokemon.stage - 1];
+    const baseDamage = getMoveDamage(user, damage);
     const shootEgg = () => {
       // fetch latest board to include pokemon that died during attack
       const { board } = scene;

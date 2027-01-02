@@ -3,10 +3,19 @@ import {
   inBounds,
 } from '../../../scenes/game/combat/combat.helpers';
 import { getCoordinatesForMainboard } from '../../../scenes/game/board-layout';
-import { Move, MoveConfig } from '../move.model';
+import {
+  describeDamage,
+  getMoveDamage,
+  Move,
+  MoveConfig,
+  MoveDamage,
+} from '../move.model';
 
 const defenseStat = 'specDefense' as const;
-const damage = [350, 550, 900];
+const damage: MoveDamage = {
+  stat: 'specAttack',
+  ratio: 2.6,
+};
 
 /**
  * Shadow Ball - Gastly line's move
@@ -21,9 +30,7 @@ export const shadowBall = {
   defenseStat,
   targetting: 'unit',
   get description() {
-    return `{{user}} hurls a shadowy blob in a straight line, dealing ${damage.join(
-      '/'
-    )} damage to every enemy hit and sharply lowering their Sp. Defense for 8 seconds.`;
+    return `{{user}} hurls a shadowy blob in a straight line, dealing ${describeDamage(damage)} damage to every enemy hit and sharply lowering their Sp. Defense for 8 seconds.`;
   },
   range: 1,
   use({
@@ -75,7 +82,7 @@ export const shadowBall = {
                 user,
                 target,
                 {
-                  damage: damage[user.basePokemon.stage - 1],
+                  damage: getMoveDamage(user, damage),
                   defenseStat,
                 },
                 { isAOE: true }

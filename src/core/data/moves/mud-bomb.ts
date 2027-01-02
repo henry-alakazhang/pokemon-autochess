@@ -1,8 +1,17 @@
-import { Move, MoveConfig } from '../move.model';
+import {
+  describeDamage,
+  getMoveDamage,
+  Move,
+  MoveConfig,
+  MoveDamage,
+} from '../move.model';
 import * as Tweens from '../../tweens';
 
 const defenseStat = 'specDefense' as const;
-const damage = [200, 350, 650];
+const damage: MoveDamage = {
+  stat: 'specAttack',
+  ratio: 2.5,
+};
 
 /**
  * Mud Bomb - Mudkip line's move
@@ -18,9 +27,7 @@ export const mudBomb = {
   targetting: 'unit',
   defenseStat,
   get description() {
-    return `{{user}} launches a hard-packed mud ball at single enemy, dealing ${damage.join(
-      '/'
-    )} damage and slowing its Speed for 5 seconds. Adjacent enemies take half damage and aren't slowed.`;
+    return `{{user}} launches a hard-packed mud ball at single enemy, dealing ${describeDamage(damage)} damage and slowing its Speed for 5 seconds. Adjacent enemies take half damage and aren't slowed.`;
   },
   async use({
     scene,
@@ -30,7 +37,7 @@ export const mudBomb = {
     onComplete,
   }: MoveConfig<'unit'>) {
     await Tweens.hop(scene, { targets: [user] });
-    const baseDamage = damage[user.basePokemon.stage - 1];
+    const baseDamage = getMoveDamage(user, damage);
     // animation is a mud bomb dropping
     const bomb = scene.add.sprite(target.x, target.y - 70, 'mud-bomb');
     scene.add.tween({

@@ -5,6 +5,38 @@ import { CombatScene } from '../../scenes/game/combat/combat.scene';
 export type Move = ActiveMove<'ground'> | ActiveMove<'unit'> | PassiveMove;
 export type Targetting = 'ground' | 'unit';
 
+/** Damage that scales with one of the user's stats */
+export interface MoveDamage {
+  readonly stat: 'attack' | 'specAttack';
+  /** Multiplier on the stat, eg. 1.5 for 150% */
+  readonly ratio: number;
+  /** Extra damage that doesn't scale, for every stage or each one */
+  readonly flat?: number | readonly [number, number, number];
+}
+
+export function getMoveDamage(
+  { basePokemon }: Pick<PokemonObject, 'basePokemon'>,
+  { stat, ratio, flat = 0 }: MoveDamage
+): number {
+  const flatDamage =
+    typeof flat === 'number' ? flat : flat[basePokemon.stage - 1];
+  return ratio * basePokemon[stat] + flatDamage;
+}
+
+/** Formats damage for move descriptions, eg. 300% Attack + 0/0/360 */
+export function describeDamage(
+  { stat, ratio, flat }: MoveDamage,
+  multiplier = 1
+): string {
+  const percent = Number((ratio * multiplier * 100).toFixed(1));
+  const scaling = `${percent}% ${stat === 'attack' ? 'Attack' : 'Sp. Atk'}`;
+  if (!flat) {
+    return scaling;
+  }
+  const amounts = typeof flat === 'number' ? [flat] : flat;
+  return `${scaling} + ${amounts.map((amount) => amount * multiplier).join('/')}`;
+}
+
 export interface MoveConfig<T extends Targetting> {
   scene: CombatScene;
   board: (PokemonObject | undefined)[][];

@@ -1,9 +1,18 @@
 import { PokemonAnimationType } from '../../../objects/pokemon.object';
 import { getFacing } from '../../../scenes/game/combat/combat.helpers';
-import { Move, MoveConfig } from '../move.model';
+import {
+  describeDamage,
+  getMoveDamage,
+  Move,
+  MoveConfig,
+  MoveDamage,
+} from '../move.model';
 
 const defenseStat = 'defense' as const;
-const damage = [150, 250, 400];
+const damage: MoveDamage = {
+  stat: 'attack',
+  ratio: 1.25,
+};
 
 /**
  * Darkest Lariat - Litten line's move
@@ -19,13 +28,7 @@ export const darkestLariat = {
   targetting: 'unit',
   defenseStat,
   get description() {
-    return `{{user}} spins with both arms, hitting all adjacent enemies for ${damage.join(
-      '/'
-    )} physical damage, plus ${damage
-      .map((d) => d * 0.5)
-      .join('/')} damage that ignores defense. Heals for ${damage
-      .map((d) => d * 0.5)
-      .join('/')}`;
+    return `{{user}} spins with both arms, hitting all adjacent enemies for ${describeDamage(damage)} physical damage, plus ${describeDamage(damage, 0.5)} damage that ignores defense. Heals for ${describeDamage(damage, 0.5)}`;
   },
   use({
     scene,
@@ -53,7 +56,7 @@ export const darkestLariat = {
         user.playAnimation(directions[index]);
       },
       onComplete: () => {
-        user.heal(damage[user.basePokemon.stage - 1] * 0.5);
+        user.heal(getMoveDamage(user, damage) * 0.5);
         onComplete();
       },
     });
@@ -64,7 +67,7 @@ export const darkestLariat = {
       user,
       possibleTargets,
       {
-        damage: damage[user.basePokemon.stage - 1],
+        damage: getMoveDamage(user, damage),
         defenseStat,
       },
       config
@@ -74,7 +77,7 @@ export const darkestLariat = {
       user,
       possibleTargets,
       {
-        trueDamage: damage[user.basePokemon.stage - 1] * 0.5,
+        trueDamage: getMoveDamage(user, damage) * 0.5,
       },
       config
     );

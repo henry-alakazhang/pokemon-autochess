@@ -7,7 +7,13 @@ import {
 } from '../../../scenes/game/combat/combat.helpers';
 import { CombatBoard } from '../../../scenes/game/combat/combat.scene';
 import { BOARD_WIDTH } from '../../board-size';
-import { Move, MoveConfig } from '../move.model';
+import {
+  describeDamage,
+  getMoveDamage,
+  Move,
+  MoveConfig,
+  MoveDamage,
+} from '../move.model';
 
 /**
  * A 2-wide line from user to target. The second lane is on the side closer to the middle of the board.
@@ -39,7 +45,10 @@ const getTarget = (board: CombatBoard, user: Coords) => {
 };
 
 const defenseStat = 'defense' as const;
-const damage = [400, 600, 1000];
+const damage: MoveDamage = {
+  stat: 'attack',
+  ratio: 2.8,
+};
 
 /**
  * Dragon Rush - Gible line's move
@@ -54,9 +63,7 @@ export const dragonRush = {
   defenseStat,
   targetting: 'ground',
   get description() {
-    return `{{user}} charges, dashing behind the furthest enemy. It deals ${damage.join(
-      '/'
-    )} damage to every enemy it passes through.`;
+    return `{{user}} charges, dashing behind the furthest enemy. It deals ${describeDamage(damage)} damage to every enemy it passes through.`;
   },
   range: 99,
   getAOE,
@@ -104,7 +111,7 @@ export const dragonRush = {
         }
         scene.movePokemon(userCoords, realTarget, onComplete);
         scene.causeAOEDamage(user, getAOE(realTarget, userCoords), {
-          damage: damage[user.basePokemon.stage - 1],
+          damage: getMoveDamage(user, damage),
           defenseStat,
         });
         // reset target after movement

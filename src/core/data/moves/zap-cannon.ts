@@ -8,10 +8,19 @@ import {
 import { CombatBoard } from '../../../scenes/game/combat/combat.scene';
 import { getCoordinatesForMainboard } from '../../../scenes/game/board-layout';
 import { animations } from '../../animations';
-import { Move, MoveConfig } from '../move.model';
+import {
+  describeDamage,
+  getMoveDamage,
+  Move,
+  MoveConfig,
+  MoveDamage,
+} from '../move.model';
 
 const defenseStat = 'specDefense' as const;
-const damage = [450, 850, 1100];
+const damage: MoveDamage = {
+  stat: 'specAttack',
+  ratio: 3,
+};
 
 /**
  * A line from user to target.
@@ -43,9 +52,7 @@ export const zapCannon = {
   defenseStat,
   targetting: 'ground',
   get description() {
-    return `{{user}} charges for 1 second before zapping a straight line, dealing ${damage.join(
-      '/'
-    )} damage to every enemy hit.`;
+    return `{{user}} charges for 1 second before zapping a straight line, dealing ${describeDamage(damage)} damage to every enemy hit.`;
   },
   range: 99,
   getTarget,
@@ -98,7 +105,7 @@ export const zapCannon = {
         scene.time.addEvent({
           callback: () => {
             scene.causeAOEDamage(user, getAOE(userCoords, targetCoords), {
-              damage: damage[user.basePokemon.stage - 1],
+              damage: getMoveDamage(user, damage),
               defenseStat,
             });
           },

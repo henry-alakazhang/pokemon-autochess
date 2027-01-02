@@ -4,10 +4,20 @@ import {
   mapPokemonCoords,
 } from '../../../scenes/game/combat/combat.helpers';
 import { CombatBoard } from '../../../scenes/game/combat/combat.scene';
-import { Move, MoveConfig } from '../move.model';
+import {
+  describeDamage,
+  getMoveDamage,
+  Move,
+  MoveConfig,
+  MoveDamage,
+} from '../move.model';
 
 const defenseStat = 'defense' as const;
-const bonusDamage = [400, 550, 1400];
+const bonusDamage: MoveDamage = {
+  stat: 'attack',
+  ratio: 3,
+  flat: [0, 0, 360],
+};
 
 /**
  * Ice Shard - Weavile line's move
@@ -24,9 +34,7 @@ export const iceShard = {
   defenseStat,
   targetting: 'ground',
   get description() {
-    return `{{user}} dashes to the lowest-health enemy and attacks immediately for a guaranteed critical, plus ${bonusDamage.join(
-      '/'
-    )} damage.`;
+    return `{{user}} dashes to the lowest-health enemy and attacks immediately for a guaranteed critical, plus ${describeDamage(bonusDamage)} damage.`;
   },
   range: 100,
   getTarget(board: CombatBoard, myCoords: Coords): Coords | undefined {
@@ -95,7 +103,7 @@ export const iceShard = {
         scene.basicAttack(user, weakestPokemon, {
           onHit: () => {
             const action = {
-              damage: bonusDamage[user.basePokemon.stage - 1],
+              damage: getMoveDamage(user, bonusDamage),
               defenseStat,
             };
             scene.causeDamage(user, target, action);

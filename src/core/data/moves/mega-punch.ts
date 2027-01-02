@@ -3,10 +3,19 @@ import {
   getFacing,
   inBounds,
 } from '../../../scenes/game/combat/combat.helpers';
-import { Move, MoveConfig } from '../move.model';
+import {
+  describeDamage,
+  getMoveDamage,
+  Move,
+  MoveConfig,
+  MoveDamage,
+} from '../move.model';
 
 const defenseStat = 'defense' as const;
-const damage = [400, 750, 1400];
+const damage: MoveDamage = {
+  stat: 'attack',
+  ratio: 3.5,
+};
 
 /**
  * Mega Punch - Stufful line's unique move
@@ -22,9 +31,7 @@ export const megaPunch = {
   targetting: 'unit',
   defenseStat,
   get description() {
-    return `{{user}} winds up for a huge punch to a single enemy. It deals ${damage.join(
-      '/'
-    )} damage and knocks the target back. The target and any enemy behind it are stunned for 2 seconds, doubled if hit into a wall.`;
+    return `{{user}} winds up for a huge punch to a single enemy. It deals ${describeDamage(damage)} damage and knocks the target back. The target and any enemy behind it are stunned for 2 seconds, doubled if hit into a wall.`;
   },
   use({
     scene,
@@ -78,7 +85,7 @@ export const megaPunch = {
             });
 
             const damageConfig = {
-              damage: damage[user.basePokemon.stage - 1],
+              damage: getMoveDamage(user, damage),
               defenseStat,
             };
             scene.causeDamage(user, target, damageConfig);

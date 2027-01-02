@@ -3,10 +3,19 @@ import {
   getFacing,
   getTurnDelay,
 } from '../../../scenes/game/combat/combat.helpers';
-import { Move, MoveConfig } from '../move.model';
+import {
+  describeDamage,
+  getMoveDamage,
+  Move,
+  MoveConfig,
+  MoveDamage,
+} from '../move.model';
 
 const defenseStat = 'defense' as const;
-const damage = [400, 650, 1000];
+const damage: MoveDamage = {
+  stat: 'attack',
+  ratio: 3.75,
+};
 
 /**
  * Razor Leaf - Sewaddle line's move
@@ -22,7 +31,7 @@ export const razorLeaf = {
   defenseStat,
   targetting: 'unit',
   get description() {
-    return `{{user}} slashes a target for ${damage.join('/')} physical damage.
+    return `{{user}} slashes a target for ${describeDamage(damage)} physical damage.
   <br /><strong>Hazard: Sticky Web.</strong> Slows all enemies for 5/8 seconds at the start of combat.`;
   },
   range: 1,
@@ -35,7 +44,7 @@ export const razorLeaf = {
       ease: 'Power1',
       onYoyo: () => {
         scene.causeDamage(user, target, {
-          damage: damage[user.basePokemon.stage - 1],
+          damage: getMoveDamage(user, damage),
           defenseStat,
         });
       },

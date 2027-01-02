@@ -6,10 +6,19 @@ import {
 import { CombatBoard } from '../../../scenes/game/combat/combat.scene';
 import { getCoordinatesForMainboard } from '../../../scenes/game/board-layout';
 import { animations } from '../../animations';
-import { Move, MoveConfig } from '../move.model';
+import {
+  describeDamage,
+  getMoveDamage,
+  Move,
+  MoveConfig,
+  MoveDamage,
+} from '../move.model';
 
 const defenseStat = 'specDefense' as const;
-const damage = [240, 360, 640];
+const damage: MoveDamage = {
+  stat: 'specAttack',
+  ratio: 1.75,
+};
 const range = 5;
 
 /**
@@ -55,9 +64,7 @@ export const triAttack = {
   defenseStat,
   targetting: 'ground',
   get description() {
-    return `{{user}} flings a bomb at a single enemy that deals ${damage.join(
-      '/'
-    )} damage three times. The repeat explosions hit more enemies.`;
+    return `{{user}} flings a bomb at a single enemy that deals ${describeDamage(damage)} damage three times. The repeat explosions hit more enemies.`;
   },
   range,
   getTarget,
@@ -91,7 +98,7 @@ export const triAttack = {
 
             // explosion 1: single target
             scene.causeAOEDamage(user, [targetCoords], {
-              damage: damage[user.basePokemon.stage - 1],
+              damage: getMoveDamage(user, damage),
               defenseStat,
             });
 
@@ -107,7 +114,7 @@ export const triAttack = {
                   ease: Phaser.Math.Easing.Quadratic.In,
                   onComplete: () => {
                     scene.causeAOEDamage(user, getAOE(targetCoords), {
-                      damage: damage[user.basePokemon.stage - 1],
+                      damage: getMoveDamage(user, damage),
                       defenseStat,
                     });
                   },
@@ -128,7 +135,7 @@ export const triAttack = {
                   ease: Phaser.Math.Easing.Quadratic.In,
                   onComplete: () => {
                     scene.causeAOEDamage(user, getAOE(targetCoords), {
-                      damage: damage[user.basePokemon.stage - 1],
+                      damage: getMoveDamage(user, damage),
                       defenseStat,
                     });
                   },

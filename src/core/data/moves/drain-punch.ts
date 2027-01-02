@@ -1,8 +1,17 @@
 import { calculateDamage } from '../../../scenes/game/combat/combat.helpers';
-import { Move, MoveConfig } from '../move.model';
+import {
+  describeDamage,
+  getMoveDamage,
+  Move,
+  MoveConfig,
+  MoveDamage,
+} from '../move.model';
 
 const defenseStat = 'defense' as const;
-const bonusDamage = [150, 250, 400];
+const bonusDamage: MoveDamage = {
+  stat: 'attack',
+  ratio: 1,
+};
 
 /**
  * Drain Punch - Timburr line's move
@@ -17,9 +26,7 @@ export const drainPunch = {
   defenseStat,
   targetting: 'unit',
   get description() {
-    return `{{user}}'s next attack deals ${bonusDamage.join(
-      '/'
-    )} bonus physical damage and recovers {{user}}'s HP by half the bonus damage dealt.`;
+    return `{{user}}'s next attack deals ${describeDamage(bonusDamage)} bonus physical damage and recovers {{user}}'s HP by half the bonus damage dealt.`;
   },
   range: 1,
   use({ scene, user, target, onComplete }: MoveConfig<'unit'>) {
@@ -39,7 +46,7 @@ export const drainPunch = {
           });
 
         const action = {
-          damage: bonusDamage[user.basePokemon.stage - 1],
+          damage: getMoveDamage(user, bonusDamage),
           defenseStat,
         };
         scene.causeDamage(user, target, action);
