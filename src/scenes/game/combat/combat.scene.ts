@@ -313,26 +313,29 @@ export class CombatScene extends Scene {
     pokemon.on(
       PokemonObject.Events.Dead,
       () => {
-        this.players.player.synergies.forEach((synergy) => {
-          synergyData[synergy.category].onDeath?.({
-            scene: this,
-            player: this.players.player,
-            board: this.board,
-            pokemon,
-            side: 'player',
-            count: synergy.count,
+        // losing something like a conduit isn't a KO
+        if (!pokemon.basePokemon.inanimate) {
+          this.players.player.synergies.forEach((synergy) => {
+            synergyData[synergy.category].onDeath?.({
+              scene: this,
+              player: this.players.player,
+              board: this.board,
+              pokemon,
+              side: 'player',
+              count: synergy.count,
+            });
           });
-        });
-        this.players.enemy.synergies.forEach((synergy) => {
-          synergyData[synergy.category].onDeath?.({
-            scene: this,
-            player: this.players.enemy,
-            board: this.board,
-            pokemon,
-            side: 'enemy',
-            count: synergy.count,
+          this.players.enemy.synergies.forEach((synergy) => {
+            synergyData[synergy.category].onDeath?.({
+              scene: this,
+              player: this.players.enemy,
+              board: this.board,
+              pokemon,
+              side: 'enemy',
+              count: synergy.count,
+            });
           });
-        });
+        }
         mapPokemonCoords(this.board).forEach(
           ({ pokemon: otherMon, ...selfCoords }) => {
             otherMon.onDeath({
@@ -459,6 +462,11 @@ export class CombatScene extends Scene {
       pokemon,
       selfCoords: myCoords,
     });
+
+    if (pokemon.basePokemon.inanimate) {
+      this.setTurn(pokemon);
+      return;
+    }
 
     // use move if available, otherwise use basic attack
     const { basicAttack } = pokemon.basePokemon;

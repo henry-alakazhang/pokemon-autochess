@@ -7,27 +7,30 @@ import { Move, MoveConfig } from '../move.model';
 
 const defenseStat = 'defense' as const;
 const damage = [400, 650, 900];
+const cost = 10;
 
 /**
  * Double Shock - Pawmi line's move
  *
- * Deals heavy damage to a single target. User cannot gain PP for a while.
+ * Deals heavy damage to a single target, then switches to a faster/lighter version
  */
 export const doubleShock = {
   displayName: 'Double Shock',
   type: 'active',
-  cost: 10,
+  cost,
   startingPP: 4,
   defenseStat,
   targetting: 'unit',
   get description() {
     return `{{user}} discharges all the electricity from its body to blast a single target, dealing ${damage.join(
       '/'
-    )} damage. {{user}} cannot gain PP for 10 seconds.`;
+    )} damage. Its next cast becomes Half Shock, which costs half the PP and deals half the damage.`;
   },
   range: 1,
   use({ scene, user, target, onComplete }: MoveConfig<'unit'>) {
-    user.addStatus('moveIsActive', 10_000);
+    const isHalf = user.moveState === 'half';
+    user.moveState = isHalf ? 'full' : 'half';
+    user.baseMaxPP = isHalf ? cost : cost / 2;
 
     // animation: some sparks then a tackle
     const buzz = scene.add
@@ -43,7 +46,7 @@ export const doubleShock = {
         ease: 'Power1',
         onYoyo: () => {
           scene.causeDamage(user, target, {
-            damage: damage[user.basePokemon.stage - 1],
+            damage: damage[user.basePokemon.stage - 1] * (isHalf ? 0.5 : 1),
             defenseStat,
           });
           onComplete();

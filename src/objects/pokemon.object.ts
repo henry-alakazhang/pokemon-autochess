@@ -1,4 +1,4 @@
-import { CELL_WIDTH } from '../scenes/game/board-layout';
+import { CELL_WIDTH, SPRITE_OFFSET_Y } from '../scenes/game/board-layout';
 import { Effect, PrepEffect } from '../core/data/game.model';
 import type { ItemName } from '../core/data/item.model';
 import type { OwnedPokemon } from '../core/player';
@@ -120,12 +120,13 @@ export class PokemonObject extends Phaser.Physics.Arcade.Sprite {
   /** Set this directly to have an item without showing it, like in combat */
   item?: ItemName;
   private itemIcon?: Phaser.GameObjects.Image;
+  private rangeCircle?: Phaser.GameObjects.Arc;
   longPress: boolean;
 
   currentHP: number;
   maxHP: number;
   currentPP: number;
-  private baseMaxPP: number;
+  baseMaxPP: number;
   get maxPP(): number {
     return this.status.ppReduction
       ? Math.floor(this.baseMaxPP * 1.4)
@@ -254,6 +255,17 @@ export class PokemonObject extends Phaser.Physics.Arcade.Sprite {
       .setTintFill(0xffffff)
       .setVisible(false);
     this.attach(this.outlineSprite);
+    if (this.basePokemon.shownRange) {
+      this.rangeCircle = this.scene.add
+        .circle(
+          this.x,
+          this.y - SPRITE_OFFSET_Y,
+          (this.basePokemon.shownRange + 0.5) * CELL_WIDTH * 0.8
+        )
+        .setStrokeStyle(1, 0xffff00, 0.4)
+        .setDepth(-1);
+      this.attach(this.rangeCircle);
+    }
     this.blindIcon = this.scene.add
       .image(this.x, this.y - 20, 'blind')
       .setDepth(2)
@@ -321,6 +333,7 @@ export class PokemonObject extends Phaser.Physics.Arcade.Sprite {
       this.bars.setPosition(x, y);
     }
     this.itemIcon?.setPosition(x + ITEM_OFFSET.x, y + ITEM_OFFSET.y);
+    this.rangeCircle?.setPosition(x, y - SPRITE_OFFSET_Y);
     return this;
   }
 
@@ -355,6 +368,7 @@ export class PokemonObject extends Phaser.Physics.Arcade.Sprite {
   setVisible(visible: boolean) {
     this.bars.setVisible(visible);
     this.itemIcon?.setVisible(visible && !!this.item);
+    this.rangeCircle?.setVisible(visible);
     this.outlineSprite.setVisible(visible && this.isOutlined);
     return super.setVisible(visible);
   }
@@ -426,6 +440,7 @@ export class PokemonObject extends Phaser.Physics.Arcade.Sprite {
       this.outlineSprite.destroy();
       this.bars.destroy();
       this.itemIcon?.destroy();
+      this.rangeCircle?.destroy();
     }
     super.destroy();
   }

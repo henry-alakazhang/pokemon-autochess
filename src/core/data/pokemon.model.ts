@@ -87,6 +87,13 @@ export interface Pokemon {
   readonly speed: number;
   readonly basicAttack: Attack;
   readonly move?: Move;
+  /**
+   * Never moves or attacks, and destroying it doesn't count as a KO for synergies.
+   * It can still be attacked, and have statuses and effects
+   */
+  readonly inanimate?: boolean;
+  /** Shows a circle around it, for an effect that reaches this many tiles in each direction */
+  readonly shownRange?: number;
   readonly evolution?: PokemonName;
   /**
    * Stage 1 Pokemon that this evolves from
@@ -1821,6 +1828,34 @@ const rawPokemonData = {
     displayName: 'Gholdengo',
     // Only Gholdengo gets this version of the move.
     move: goodAsGold,
+  },
+  // Spawned by the Electric-type synergy. Not buyable.
+  conduit: {
+    name: 'conduit',
+    displayName: 'Conduit',
+    categories: [],
+    tier: 1,
+    maxHP: 600,
+    attack: 0,
+    defense: 40,
+    specAttack: 0,
+    specDefense: 40,
+    speed: 0,
+    basicAttack: {
+      range: 1,
+      stat: 'attack',
+      unusable: true,
+    },
+    inanimate: true,
+    shownRange: 1,
+    base: 'conduit',
+    move: {
+      displayName: 'Conduit',
+      type: 'passive',
+      description:
+        'Grants PP to nearby Electric-type Pokemon. When one of them uses a move, heal it and raise its Speed.',
+    },
+    stage: 2,
   },
 } as const;
 

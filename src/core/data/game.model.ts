@@ -7,17 +7,13 @@ import {
   getCenter,
   getDamageReduction,
   getFacing,
-  getGridDistance,
   getNearestEmpty,
   getOppositeSide,
   inBounds,
   mapPokemonCoords,
 } from '../../scenes/game/combat/combat.helpers';
 import { CombatScene } from '../../scenes/game/combat/combat.scene';
-import {
-  CELL_WIDTH,
-  getCoordinatesForMainboard,
-} from '../../scenes/game/board-layout';
+import { getCoordinatesForMainboard } from '../../scenes/game/board-layout';
 import { BOARD_WIDTH } from '../board-size';
 import { GameScene } from '../../scenes/game/game.scene';
 import type { OwnedPokemon, Player } from '../player';
@@ -285,6 +281,29 @@ function applyPoisonStacks(target: PokemonObject, tier: number) {
   target.addStatus('poison', 99999, (prev) =>
     Math.min((prev ?? 0) + tier, tier * 5)
   );
+}
+
+/**
+ * Used by electric synergy. Gets a side's conduit, and its Pokemon in the 8 tiles around it.
+ */
+function getConduit(board: CombatScene['board'], side: 'player' | 'enemy') {
+  const allies = mapPokemonCoords(board).filter(
+    ({ pokemon }) => pokemon.side === side
+  );
+  const conduit = allies.find(({ pokemon }) => pokemon.name === 'conduit');
+  if (!conduit) {
+    return undefined;
+  }
+
+  const nearby = allies
+    .filter(
+      (ally) =>
+        ally !== conduit &&
+        Math.abs(ally.x - conduit.x) <= 1 &&
+        Math.abs(ally.y - conduit.y) <= 1
+    )
+    .map(({ pokemon }) => pokemon);
+  return { conduit: conduit.pokemon, nearby };
 }
 
 export const synergyData: { [k in Category]: Synergy } = {
@@ -560,44 +579,65 @@ Poison stacks deal 1% of the target's HP at the end of each of their turns.
   },
   electric: {
     category: 'electric',
-    displayName: 'Electric: Motor Drive',
-    description: `Whenever an Electric-type Pokemon uses its move, it raises the Speed of other nearby allies.
+    displayName: 'Electric: Motor Engine',
+    description: `Summon a Conduit which can be placed on the board. During combat, the Conduit grants PP to nearby Electric-types over time. When an Electric-type uses its move next to the Conduit, it raises its Speed and heals some HP.
 
-(2) - within 1 tile
-(4) - within 2 tiles`,
-    thresholds: [2, 4],
+(2) - 1 PP every 2 seconds, 10% heal.
+(3) - 2 PP every 2 seconds, 15% heal.
+(4) - 3 PP every 2 seconds, 20% heal.`,
+    thresholds: [2, 3, 4],
+    getSpawns({ player, count }) {
+      if (getSynergyTier(this, count) === 0) {
+        return [];
+      }
+
+      const { pokemonData } = player.pool;
+      const near = player.deployed.find(({ name }) =>
+        pokemonData[name].categories.includes('electric')
+      );
+      return [{ name: 'conduit', near }];
+    },
+    onTimer({ board, side, time, count }) {
+      const tier = getSynergyTier(this, count);
+      if (tier === 0 || time % 2 !== 0) {
+        return;
+      }
+
+      getConduit(board, side)
+        ?.nearby.filter(({ basePokemon }) =>
+          basePokemon.categories.includes('electric')
+        )
+        .forEach((pokemon) => pokemon.addPP(tier));
+    },
     onMoveUse({ scene, board, user, count }) {
       const tier = getSynergyTier(this, count);
-      if (tier === 0) {
+      if (
+        tier === 0 ||
+        user.currentHP <= 0 ||
+        !user.basePokemon.categories.includes('electric')
+      ) {
         return;
       }
 
-      if (!user.basePokemon.categories.includes('electric')) {
+      const { conduit, nearby } = getConduit(board, user.side) ?? {};
+      if (!conduit || !nearby?.includes(user)) {
         return;
       }
 
-      const range = tier === 1 ? 1 : 2;
-
-      flatten(board)
-        .filter((pokemon) => pokemon?.side === user.side)
-        .filter(isDefined)
-        // FIXME: a visual distance is a bit hacky
-        .filter(
-          (pokemon) =>
-            pokemon !== user &&
-            Math.round(getGridDistance(pokemon, user) / CELL_WIDTH) <= range
-        )
-        .forEach((pokemon) => {
-          const cog = scene.add
-            .sprite(pokemon.x, pokemon.y, 'cog')
-            .play('cog')
-            .once(Phaser.Animations.Events.ANIMATION_COMPLETE, () => {
-              cog.destroy();
-            });
-          pokemon.changeStats({
-            speed: +1,
-          });
-        });
+      // animation: cog flies from the conduit to the user
+      const cog = scene.add.sprite(conduit.x, conduit.y, 'cog').play('cog');
+      scene.add.tween({
+        targets: [cog],
+        x: user.x,
+        y: user.y,
+        duration: 500,
+        onComplete: () => {
+          cog.destroy();
+        },
+      });
+      user.changeStats({ speed: +1 });
+      const healing = tier === 1 ? 0.1 : tier === 2 ? 0.15 : 0.2;
+      user.heal(user.maxHP * healing);
     },
   },
   ground: {
@@ -1014,7 +1054,11 @@ After 10 seconds in combat, your Gimmighoul will use its move. Its effects upgra
                 { damage, defenseStat: 'defense' },
                 { isAttack: false, triggerEvents: false }
               );
-              if (coins >= 150 && enemy.currentHP <= 0) {
+              if (
+                coins >= 150 &&
+                enemy.currentHP <= 0 &&
+                !enemy.basePokemon.inanimate
+              ) {
                 awardSteelCoins(player.model, tier, 25);
               }
             }

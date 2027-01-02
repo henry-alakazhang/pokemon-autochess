@@ -35,7 +35,7 @@ Pokemon Gen 9 Overworld sprites:
 Gen 5 font "Truth and Ideals" - bonzairob @ 3dPE
 Gen 5 PC box wallpapers - ripped by Barubary
 Gen 3 narrow font - from the pret/pokeemerald decompilation (https://github.com/pret/pokeemerald), with a few glyphs redrawn
-Item icons - from [PokeAPI/sprites](https://github.com/PokeAPI/sprites)
+Item icons and Substitute sprites - from [PokeAPI/sprites](https://github.com/PokeAPI/sprites)
 PC hand sprite - from the pret/pokeemerald decompilation (https://github.com/pret/pokeemerald)
 
 ## Running the game

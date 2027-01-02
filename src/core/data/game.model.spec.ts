@@ -25,6 +25,9 @@ import {
   synergyData,
 } from './game.model';
 import type { PlayerObject } from '../../objects/player.object';
+import type { PokemonObject } from '../../objects/pokemon.object';
+import { clone } from './moves/clone';
+import { doubleShock } from './moves/double-shock';
 import { pokemonData } from './pokemon.model';
 
 // Create a mock synergy with given threshold/exactness
@@ -537,7 +540,157 @@ describe('individual synergy effects', () => {
     });
   });
 
-  describe.skip('electric', () => {});
+  describe('electric', () => {
+    /** Starts a fight with a conduit, a Pawmi and Geodude next to it, and a Magnemite 2 tiles away */
+    function startFight(electricCount: number) {
+      scene = startTestingCombatScene(game, gameScene, {
+        player: createPlayer({
+          scene: gameScene,
+          board: [
+            { name: 'conduit', location: { x: 0, y: 4 } },
+            { name: 'pawmi', location: { x: 1, y: 3 } },
+            { name: 'geodude', location: { x: 1, y: 5 } },
+            { name: 'magnemite', location: { x: 2, y: 4 } },
+          ],
+          synergies: [['electric', electricCount]],
+        }),
+      });
+      return {
+        conduit: getPokemonInScene(scene, 'conduit'),
+        nearby: getPokemonInScene(scene, 'pawmi'),
+        notElectric: getPokemonInScene(scene, 'geodude'),
+        faraway: getPokemonInScene(scene, 'magnemite'),
+      };
+    }
+
+    function finishMove(user: PokemonObject) {
+      synergyData.electric.onMoveUse?.({
+        scene,
+        player: scene['players'].player,
+        board: scene.board,
+        user,
+        count: 2,
+      });
+    }
+
+    test.each([
+      [2, 1],
+      [3, 2],
+      [4, 3],
+    ])('with %i Electrics, a nearby Electric gains %i PP', (count, gained) => {
+      const { nearby, faraway } = startFight(count);
+      const before = { nearby: nearby.currentPP, faraway: faraway.currentPP };
+      tick(scene, 2000);
+      expect(nearby.currentPP).toBe(before.nearby + gained);
+      expect(faraway.currentPP).toBe(before.faraway);
+    });
+
+    test('using a move next to the conduit raises Speed and heals', () => {
+      const { nearby, faraway } = startFight(2);
+      for (const pokemon of [nearby, faraway]) {
+        pokemon.currentHP = 100;
+        finishMove(pokemon);
+      }
+      expect(nearby.statChanges.speed).toBe(1);
+      expect(nearby.currentHP).toBe(100 + nearby.maxHP * 0.1);
+      expect(faraway.statChanges.speed).toBe(0);
+      expect(faraway.currentHP).toBe(100);
+    });
+
+    test('a Pokemon that is not Electric gets no PP, Speed or healing', () => {
+      const { notElectric: geodude } = startFight(2);
+      const startingPP = geodude.currentPP;
+      tick(scene, 2000);
+      expect(geodude.currentPP).toBe(startingPP);
+
+      geodude.currentHP = 100;
+      finishMove(geodude);
+      expect(geodude.statChanges.speed).toBe(0);
+      expect(geodude.currentHP).toBe(100);
+    });
+
+    test('destroying a conduit gives no Moxie boosts or Gimmighoul Coins', () => {
+      const player = createPlayer({
+        scene: gameScene,
+        board: [{ name: 'sneasel', location: { x: 0, y: 5 } }],
+        synergies: [
+          ['dark', 3],
+          ['steel', 3],
+        ],
+      });
+      scene = startTestingCombatScene(game, gameScene, {
+        player,
+        enemy: createPlayer({
+          scene: gameScene,
+          board: [
+            { name: 'conduit', location: { x: 0, y: 5 } },
+            { name: 'weedle', location: { x: 1, y: 5 } },
+          ],
+        }),
+      });
+      const sneasel = getPokemonInScene(scene, 'sneasel');
+      const destroy = (name: 'conduit' | 'weedle') =>
+        getPokemonInScene(scene, name).takeDamage(99_999);
+
+      destroy('conduit');
+      expect(sneasel.statChanges.attack).toBe(0);
+      expect(player.model.synergyState.steel).toBe(0);
+
+      destroy('weedle');
+      expect(sneasel.statChanges.attack).toBe(1);
+      expect(player.model.synergyState.steel).toBe(5);
+    });
+
+    test('Speed stays after the conduit is destroyed, but moves do nothing more', () => {
+      const { conduit, nearby } = startFight(2);
+      finishMove(nearby);
+      scene.removePokemon(conduit);
+      finishMove(nearby);
+      expect(nearby.statChanges.speed).toBe(1);
+    });
+
+    test('the conduit never walks or attacks', () => {
+      const { conduit } = startFight(2);
+      const attack = jest.spyOn(scene, 'basicAttack');
+      scene.takeTurn(conduit);
+      scene.takeTurn(conduit);
+      expect(scene.board[0][4]).toBe(conduit);
+      expect(attack).not.toHaveBeenCalled();
+    });
+
+    test('Pawmi alternates between a full cost and a half cost move', () => {
+      const { nearby: pawmi } = startFight(2);
+      const target = getPokemonInScene(scene, 'neutral_only_rattata');
+      const costs = [pawmi.maxPP];
+      for (let i = 0; i < 2; i++) {
+        doubleShock.use({
+          scene,
+          board: scene.board,
+          user: pawmi,
+          userCoords: { x: 1, y: 3 },
+          target,
+          targetCoords: { x: 0, y: 2 },
+          onComplete: () => {},
+        });
+        costs.push(pawmi.maxPP);
+      }
+      expect(costs).toEqual([10, 5, 10]);
+    });
+
+    test("Mewtwo can't clone the conduit", () => {
+      scene = startTestingCombatScene(game, gameScene, {
+        player: createPlayer({
+          scene: gameScene,
+          board: [{ name: 'mewtwo', location: { x: 0, y: 3 } }],
+        }),
+        enemy: createPlayer({
+          scene: gameScene,
+          board: [{ name: 'conduit', location: { x: 0, y: 3 } }],
+        }),
+      });
+      expect(clone.getTarget(scene.board, { x: 0, y: 3 })).toBeUndefined();
+    });
+  });
 
   describe.skip('ground', () => {});
 

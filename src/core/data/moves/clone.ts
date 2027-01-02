@@ -26,7 +26,12 @@ export const clone = {
     )} bonus PP.`;
   },
   getTarget(board: CombatBoard, user: Coords) {
-    return getRandomTarget({ board, user, targetAllies: false });
+    return getRandomTarget({
+      board,
+      user,
+      targetAllies: false,
+      canTarget: ({ basePokemon }) => !basePokemon.inanimate,
+    });
   },
   use({
     scene,
