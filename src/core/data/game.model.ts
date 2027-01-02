@@ -284,21 +284,18 @@ function applyPoisonStacks(target: PokemonObject, tier: number) {
 }
 
 /**
- * Used by electric synergy. Gets a side's Pokemon in the 8 tiles around its conduit.
+ * Used by electric synergy. Gets a side's conduit, and its Pokemon in the 8 tiles around it.
  */
-function getUnitsNextToConduit(
-  board: CombatScene['board'],
-  side: 'player' | 'enemy'
-): PokemonObject[] {
+function getConduit(board: CombatScene['board'], side: 'player' | 'enemy') {
   const allies = mapPokemonCoords(board).filter(
     ({ pokemon }) => pokemon.side === side
   );
   const conduit = allies.find(({ pokemon }) => pokemon.name === 'conduit');
   if (!conduit) {
-    return [];
+    return undefined;
   }
 
-  return allies
+  const nearby = allies
     .filter(
       (ally) =>
         ally !== conduit &&
@@ -306,6 +303,7 @@ function getUnitsNextToConduit(
         Math.abs(ally.y - conduit.y) <= 1
     )
     .map(({ pokemon }) => pokemon);
+  return { conduit: conduit.pokemon, nearby };
 }
 
 export const synergyData: { [k in Category]: Synergy } = {
@@ -605,8 +603,8 @@ Poison stacks deal 1% of the target's HP at the end of each of their turns.
         return;
       }
 
-      getUnitsNextToConduit(board, side)
-        .filter(({ basePokemon }) =>
+      getConduit(board, side)
+        ?.nearby.filter(({ basePokemon }) =>
           basePokemon.categories.includes('electric')
         )
         .forEach((pokemon) => pokemon.addPP(tier));
@@ -616,18 +614,27 @@ Poison stacks deal 1% of the target's HP at the end of each of their turns.
       if (
         tier === 0 ||
         user.currentHP <= 0 ||
-        !user.basePokemon.categories.includes('electric') ||
-        !getUnitsNextToConduit(board, user.side).includes(user)
+        !user.basePokemon.categories.includes('electric')
       ) {
         return;
       }
 
-      const cog = scene.add
-        .sprite(user.x, user.y, 'cog')
-        .play('cog')
-        .once(Phaser.Animations.Events.ANIMATION_COMPLETE, () => {
+      const { conduit, nearby } = getConduit(board, user.side) ?? {};
+      if (!conduit || !nearby?.includes(user)) {
+        return;
+      }
+
+      // animation: cog flies from the conduit to the user
+      const cog = scene.add.sprite(conduit.x, conduit.y, 'cog').play('cog');
+      scene.add.tween({
+        targets: [cog],
+        x: user.x,
+        y: user.y,
+        duration: 500,
+        onComplete: () => {
           cog.destroy();
-        });
+        },
+      });
       user.changeStats({ speed: +1 });
       const healing = tier === 1 ? 0.1 : tier === 2 ? 0.15 : 0.2;
       user.heal(user.maxHP * healing);
