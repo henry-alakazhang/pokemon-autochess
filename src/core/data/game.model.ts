@@ -896,7 +896,7 @@ After 3 KOs, raises all their other stats as well.
         )
         .forEach((ally) => {
           ally.synergyState.dark++;
-          const boost = ally.synergyState.dark >= 3 ? +1 : 0;
+          const boost = ally.synergyState.dark === 3 ? +1 : 0;
           ally.changeStats({
             attack: +1,
             specAttack: +1,

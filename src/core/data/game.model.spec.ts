@@ -781,13 +781,13 @@ describe('individual synergy effects', () => {
     );
 
     test.each([
-      [2, [0, 0, 0], [0, 0, 0]],
-      [3, [1, 2, 3], [0, 0, 1]],
+      [2, [0, 0, 0, 0], [0, 0, 0, 0]],
+      [3, [1, 2, 3, 4], [0, 0, 1, 1]],
     ])('(%i) should boost Dark-types on each KO', (count, attack, others) => {
       startFight(count, [...darkTeam], victims);
       const darks = [scene.board[0][5]!, scene.board[1][5]!];
       // Statuses count too, not just attacks
-      [0, 1, 2].forEach((kos) => {
+      [0, 1, 2, 3].forEach((kos) => {
         scene.board[kos][0]!.takeDamage(99999);
         darks.forEach(({ statChanges }) =>
           expect(statChanges).toEqual({
