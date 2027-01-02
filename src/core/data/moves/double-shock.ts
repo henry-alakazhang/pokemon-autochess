@@ -3,11 +3,20 @@ import {
   getFacing,
   getTurnDelay,
 } from '../../../scenes/game/combat/combat.helpers';
-import { Move, MoveConfig } from '../move.model';
+import {
+  describeDamage,
+  getMoveDamage,
+  Move,
+  MoveConfig,
+  MoveDamage,
+} from '../move.model';
 
 const defenseStat = 'defense' as const;
-const damage = [400, 650, 900];
 const cost = 10;
+const damage: MoveDamage = {
+  stat: 'attack',
+  ratio: 3.25,
+};
 
 /**
  * Double Shock - Pawmi line's move
@@ -22,9 +31,7 @@ export const doubleShock = {
   defenseStat,
   targetting: 'unit',
   get description() {
-    return `{{user}} discharges all the electricity from its body to blast a single target, dealing ${damage.join(
-      '/'
-    )} damage. Its next cast becomes Half Shock, which costs half the PP and deals half the damage.`;
+    return `{{user}} discharges all the electricity from its body to blast a single target, dealing ${describeDamage(damage)} damage. Its next cast becomes Half Shock, which costs half the PP and deals half the damage.`;
   },
   range: 1,
   use({ scene, user, target, onComplete }: MoveConfig<'unit'>) {
@@ -46,7 +53,7 @@ export const doubleShock = {
         ease: 'Power1',
         onYoyo: () => {
           scene.causeDamage(user, target, {
-            damage: damage[user.basePokemon.stage - 1] * (isHalf ? 0.5 : 1),
+            damage: getMoveDamage(user, damage) * (isHalf ? 0.5 : 1),
             defenseStat,
           });
           onComplete();

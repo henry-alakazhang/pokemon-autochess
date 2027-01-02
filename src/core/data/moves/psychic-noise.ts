@@ -1,8 +1,17 @@
 import { inBounds } from '../../../scenes/game/combat/combat.helpers';
-import { Move, MoveConfig } from '../move.model';
+import {
+  describeDamage,
+  getMoveDamage,
+  Move,
+  MoveConfig,
+  MoveDamage,
+} from '../move.model';
 import * as Tweens from '../../tweens';
 
-const damage = [200, 340, 500];
+const damage: MoveDamage = {
+  stat: 'specAttack',
+  ratio: 1.5,
+};
 const defenseStat = 'specDefense' as const;
 
 /**
@@ -18,7 +27,7 @@ export const psychicNoise = {
   defenseStat,
   targetting: 'unit',
   range: 1,
-  description: `{{user}} emits an unpleasant psychic sound, dealing ${damage.join('/')} damage to a single enemy. This reduces the target and adjacent enemy's healing by 40% for 6 seconds.`,
+  description: `{{user}} emits an unpleasant psychic sound, dealing ${describeDamage(damage)} damage to a single enemy. This reduces the target and adjacent enemy's healing by 40% for 6 seconds.`,
   async use({
     scene,
     user,
@@ -34,7 +43,7 @@ export const psychicNoise = {
         dance.destroy();
 
         scene.causeDamage(user, target, {
-          damage: damage[user.basePokemon.stage - 1],
+          damage: getMoveDamage(user, damage),
           defenseStat,
         });
 

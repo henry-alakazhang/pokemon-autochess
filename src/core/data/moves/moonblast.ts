@@ -1,8 +1,17 @@
 import { Coords } from '../../../scenes/game/combat/combat.helpers';
-import { Move, MoveConfig } from '../move.model';
+import {
+  describeDamage,
+  getMoveDamage,
+  Move,
+  MoveConfig,
+  MoveDamage,
+} from '../move.model';
 import * as Tweens from '../../tweens';
 
-const damage = [500, 800, 1300];
+const damage: MoveDamage = {
+  stat: 'specAttack',
+  ratio: 3.6,
+};
 const defenseStat = 'specDefense' as const;
 
 const getAOE = ({ x, y }: Coords) => {
@@ -28,7 +37,7 @@ export const moonblast = {
   defenseStat,
   targetting: 'unit',
   range: 3,
-  description: `{{user}} attacks with a powerful blast of moonlight that deals ${damage.join('/')} special damage and lowers the target's Sp. Atk for 8 seconds. If the target's Sp. Atk is already lowered, the blast deals damage to all adjacent enemies instead.`,
+  description: `{{user}} attacks with a powerful blast of moonlight that deals ${describeDamage(damage)} special damage and lowers the target's Sp. Atk for 8 seconds. If the target's Sp. Atk is already lowered, the blast deals damage to all adjacent enemies instead.`,
   getAOE,
   async use({
     scene,
@@ -69,7 +78,7 @@ export const moonblast = {
       },
       () => {
         const action = {
-          damage: damage[user.basePokemon.stage - 1],
+          damage: getMoveDamage(user, damage),
           defenseStat,
         };
         if (target.statChanges.specAttack < 0) {

@@ -1,10 +1,19 @@
 import { getRandomInArray } from '../../../helpers';
 import { PokemonObject } from '../../../objects/pokemon.object';
 import { mapPokemonCoords } from '../../../scenes/game/combat/combat.helpers';
-import { Move, MoveConfig } from '../move.model';
+import {
+  describeDamage,
+  getMoveDamage,
+  Move,
+  MoveConfig,
+  MoveDamage,
+} from '../move.model';
 import * as Tweens from '../../tweens';
 
-const damage = [300, 500, 850];
+const damage: MoveDamage = {
+  stat: 'specAttack',
+  ratio: 3.5,
+};
 const healing = [150, 250, 425];
 const maxBounces = [4, 4, 6];
 const defenseStat = 'specDefense' as const;
@@ -22,7 +31,7 @@ export const strangeSteam = {
   defenseStat,
   targetting: 'unit',
   range: 3,
-  description: `{{user}} releases steam that bounces between random enemies and allies, dealing ${damage.join('/')} special damage to enemies and healing allies for ${healing.join('/')}. Hits up to ${maxBounces.join('/')} targets.`,
+  description: `{{user}} releases steam that bounces between random enemies and allies, dealing ${describeDamage(damage)} special damage to enemies and healing allies for ${healing.join('/')}. Hits up to ${maxBounces.join('/')} targets.`,
   async use({ scene, board, user, target, onComplete }: MoveConfig<'unit'>) {
     await Tweens.hop(scene, { targets: [user] });
 
@@ -45,7 +54,7 @@ export const strangeSteam = {
           currTarget.heal(healing[user.basePokemon.stage - 1]);
         } else {
           scene.causeDamage(user, currTarget, {
-            damage: damage[user.basePokemon.stage - 1],
+            damage: getMoveDamage(user, damage),
             defenseStat,
           });
         }

@@ -3,10 +3,19 @@ import {
   getFacing,
   getTurnDelay,
 } from '../../../scenes/game/combat/combat.helpers';
-import { Move, MoveConfig } from '../move.model';
+import {
+  describeDamage,
+  getMoveDamage,
+  Move,
+  MoveConfig,
+  MoveDamage,
+} from '../move.model';
 import * as Tweens from '../../tweens';
 
-const damage = [250, 400, 600];
+const damage: MoveDamage = {
+  stat: 'attack',
+  ratio: 1.8,
+};
 const defenseStat = 'defense' as const;
 
 /**
@@ -21,7 +30,7 @@ export const icicleCrash = {
   startingPP: 10,
   defenseStat: 'defense',
   get description() {
-    return `{{user}} smashes the target with a massive icicle, dealing ${damage.join('/')} physical damage and causing the target to flinch, reducing PP gain until their next move use.`;
+    return `{{user}} smashes the target with a massive icicle, dealing ${describeDamage(damage)} physical damage and causing the target to flinch, reducing PP gain until their next move use.`;
   },
   use({ scene, user, target, onComplete }: MoveConfig<'unit'>) {
     Tweens.hop(scene, {
@@ -35,7 +44,7 @@ export const icicleCrash = {
           ease: 'Power1',
           onYoyo: () => {
             const action = {
-              damage: damage[user.basePokemon.stage - 1],
+              damage: getMoveDamage(user, damage),
               defenseStat,
             };
 

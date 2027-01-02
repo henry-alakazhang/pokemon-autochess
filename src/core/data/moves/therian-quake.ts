@@ -9,7 +9,13 @@ import {
 import { CombatBoard } from '../../../scenes/game/combat/combat.scene';
 import { getCoordinatesForMainboard } from '../../../scenes/game/board-layout';
 import { animations } from '../../animations';
-import { Move, MoveConfig } from '../move.model';
+import {
+  describeDamage,
+  getMoveDamage,
+  Move,
+  MoveConfig,
+  MoveDamage,
+} from '../move.model';
 
 /**
  * A 2-radius "circle" AOE
@@ -33,7 +39,11 @@ const getAOE = ({ x, y }: Coords) => {
 };
 
 const defenseStat = 'defense' as const;
-const damage = [300, 500, 6450];
+const damage: MoveDamage = {
+  stat: 'attack',
+  ratio: 2.4,
+  flat: [0, 0, 4500],
+};
 
 /**
  * Therian Quake - Landorus's move
@@ -49,9 +59,7 @@ export const therianQuake = {
   defenseStat,
   targetting: 'ground',
   get description() {
-    return `{{user}} leaps into the air and transforms into its Therian Forme. Then it slams down, dealing ${damage.join(
-      '/'
-    )} damage to a large area and Intimidating them, lowering their Attack for 8 seconds. Does more damage when used in Therian Forme.`;
+    return `{{user}} leaps into the air and transforms into its Therian Forme. Then it slams down, dealing ${describeDamage(damage)} damage to a large area and Intimidating them, lowering their Attack for 8 seconds. Does more damage when used in Therian Forme.`;
   },
   range: 99,
   getTarget(board: CombatBoard, user: Coords) {
@@ -103,7 +111,7 @@ export const therianQuake = {
       {
         duration: getGridDistance(userCoords, landingCoords) * 200,
         onComplete: () => {
-          let baseDamage = damage[user.basePokemon.stage - 1];
+          let baseDamage = getMoveDamage(user, damage);
           if (user.texture.key === 'landorus') {
             // if not transformed yet, transform into Landorus Therian
             user.setTexture('landorus_therian');

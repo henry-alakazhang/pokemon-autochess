@@ -1,11 +1,21 @@
 import { Coords } from '../../../scenes/game/combat/combat.helpers';
 import { CombatScene } from '../../../scenes/game/combat/combat.scene';
-import { Move, MoveConfig } from '../move.model';
+import {
+  describeDamage,
+  getMoveDamage,
+  Move,
+  MoveConfig,
+  MoveDamage,
+} from '../move.model';
 import { createDamageReductionEffect } from '../status.model';
 import * as Tweens from '../../tweens';
 
 const defenseStat = 'specDefense' as const;
-const damage = [150, 200, 300];
+const damage: MoveDamage = {
+  stat: 'specAttack',
+  ratio: 1,
+  flat: 40,
+};
 const percentReflect = [15, 25, 776];
 
 /**
@@ -22,9 +32,7 @@ export const shellTrap = {
   targetting: 'ground',
   defenseStat,
   get description() {
-    return `{{user}} shields itself, reducing all incoming damage by 40% for 6 seconds. When hit by an attack, {{user}} erupts to deal ${damage.join(
-      '/'
-    )} damage plus ${percentReflect.join(
+    return `{{user}} shields itself, reducing all incoming damage by 40% for 6 seconds. When hit by an attack, {{user}} erupts to deal ${describeDamage(damage)} damage plus ${percentReflect.join(
       '/'
     )}% of the damage taken to all adjacent enemies.`;
   },
@@ -82,7 +90,7 @@ export const shellTrap = {
                   possibleTargets,
                   {
                     damage:
-                      damage[self.basePokemon.stage - 1] +
+                      getMoveDamage(self, damage) +
                       amountTaken *
                         (percentReflect[self.basePokemon.stage - 1] / 100),
                     defenseStat,

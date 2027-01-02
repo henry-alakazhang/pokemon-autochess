@@ -1,11 +1,20 @@
 import { isDefined } from '../../../helpers';
 import { Coords, inBounds } from '../../../scenes/game/combat/combat.helpers';
 import { CombatScene } from '../../../scenes/game/combat/combat.scene';
-import { Move, MoveConfig } from '../move.model';
+import {
+  describeDamage,
+  getMoveDamage,
+  Move,
+  MoveConfig,
+  MoveDamage,
+} from '../move.model';
 import * as Tweens from '../../tweens';
 
 const defenseStat = 'defense' as const;
-const damage = [300, 500, 1000];
+const damage: MoveDamage = {
+  stat: 'attack',
+  ratio: 2.5,
+};
 const movePowerBoost = [30, 50, 874];
 
 /**
@@ -22,9 +31,7 @@ export const powerSpot = {
   targetting: 'ground',
   defenseStat,
   get description() {
-    return `{{user}} summons a circle of ancient power around it. It deals ${damage.join(
-      '/'
-    )} damage to each adjacent enemy and raises the power of each adjacent ally's moves by ${movePowerBoost.join(
+    return `{{user}} summons a circle of ancient power around it. It deals ${describeDamage(damage)} damage to each adjacent enemy and raises the power of each adjacent ally's moves by ${movePowerBoost.join(
       '/'
     )}% for 6 seconds.`;
   },
@@ -105,7 +112,7 @@ export const powerSpot = {
           user,
           target,
           {
-            damage: damage[user.basePokemon.stage - 1],
+            damage: getMoveDamage(user, damage),
             defenseStat,
           },
           { isAOE: true }

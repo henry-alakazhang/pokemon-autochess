@@ -1,6 +1,12 @@
 import { isDefined } from '../../../helpers';
 import { Coords, inBounds } from '../../../scenes/game/combat/combat.helpers';
-import { Move, MoveConfig } from '../move.model';
+import {
+  describeDamage,
+  getMoveDamage,
+  Move,
+  MoveConfig,
+  MoveDamage,
+} from '../move.model';
 import * as Tweens from '../../tweens';
 
 /**
@@ -52,7 +58,11 @@ const getAOE = (targetCoords: Coords, myCoords: Coords) => {
 };
 
 const defenseStat = 'specDefense' as const;
-const damage = [400, 850, 1700];
+const damage: MoveDamage = {
+  stat: 'specAttack',
+  ratio: 4.75,
+  flat: [0, 160, 460],
+};
 
 /**
  * Surf - Lapras's move
@@ -67,9 +77,7 @@ export const surf = {
   defenseStat,
   targetting: 'unit',
   get description() {
-    return `{{user}} sends forth a wave of water, dealing ${damage.join(
-      '/'
-    )} damage to enemies in front of and beside it, knocking them back and stunning them for 1.5 seconds.`;
+    return `{{user}} sends forth a wave of water, dealing ${describeDamage(damage)} damage to enemies in front of and beside it, knocking them back and stunning them for 1.5 seconds.`;
   },
   range: 1,
   getAOE,
@@ -113,7 +121,7 @@ export const surf = {
           user,
           validTarget,
           {
-            damage: damage[user.basePokemon.stage - 1],
+            damage: getMoveDamage(user, damage),
             defenseStat,
           },
           { isAOE: true }
