@@ -936,23 +936,25 @@ describe('getFacing', () => {
 
 describe('defense', () => {
   test.each([
+    [-64, -0.25],
     [0, 0],
-    [100, 0.5],
-    [200, 0.67],
+    [64, 0.25],
+    [128, 0.5],
+    [256, 0.75],
   ])('%i defense blocks %f of damage', (defense, reduction) => {
     expect(getDamageReduction(defense)).toBe(reduction);
   });
 
   test('does not reduce true damage', () => {
     const defender = {
-      basePokemon: { defense: 100, specDefense: 100 },
+      basePokemon: { defense: 128, specDefense: 128 },
     } as PokemonObject;
     expect(
       calculateDamage(playerMock, defender, {
         damage: 100,
         defenseStat: 'defense',
       })
-    ).toBe(77);
+    ).toBe(52);
     expect(calculateDamage(playerMock, defender, { trueDamage: 100 })).toBe(
       100
     );

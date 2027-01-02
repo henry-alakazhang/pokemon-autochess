@@ -514,23 +514,25 @@ export interface DamageConfig {
   readonly canCrit?: boolean;
 }
 
+/** The defense stat that blocks half of all damage */
+const HALF_DAMAGE_DEFENSE = 128;
+
 /**
  * Returns the % damage reduction provided by a defense stat.
  *
- * The formula is the same as League/TFT
- * * 50 base defense provides 33% reduction
- * * 100 base defense provides 50% reduction
- * * 200 base defense provides 67% reduction
+ * * 0 base defense provides no reduction, and negative defense takes extra damage
+ * * 64 base defense provides 25% reduction
+ * * 128 base defense provides 50% reduction
+ * * 256 base defense provides 75% reduction
  *
- * This seems like diminishing returns, but it's actually linear in effective HP
- * Every point of base defense provides 1% more effective HP
+ * It's linear up to 128. After that, damage is divided by defense like in Pokemon,
+ * so 25% more defense is always 25% more effective HP.
  */
 export function getDamageReduction(defense: number) {
-  return Math.round((100 * defense) / (100 + defense)) / 100;
+  return defense <= HALF_DAMAGE_DEFENSE
+    ? defense / (2 * HALF_DAMAGE_DEFENSE)
+    : 1 - HALF_DAMAGE_DEFENSE / (2 * defense);
 }
-
-/** Makes up for how much damage defenses block, so fights don't drag on */
-const DAMAGE_MULTIPLIER = 1.5;
 
 export function calculateDamage(
   attacker: PokemonObject,
@@ -553,7 +555,5 @@ export function calculateDamage(
   const defenseReduction = getDamageReduction(defenseValue);
 
   // Minimum damage is 2. Apparently.
-  return Math.round(
-    baseDamage * DAMAGE_MULTIPLIER * (1 - defenseReduction) + 2
-  );
+  return Math.round(baseDamage * (1 - defenseReduction) + 2);
 }
