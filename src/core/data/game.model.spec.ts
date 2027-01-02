@@ -541,13 +541,13 @@ describe('individual synergy effects', () => {
   });
 
   describe('electric', () => {
-    /** Starts a fight with a pylon, a Pawmi next to it, and a Litwick 2 tiles away */
+    /** Starts a fight with a conduit, a Pawmi next to it, and a Litwick 2 tiles away */
     function startFight(electricCount: number) {
       scene = startTestingCombatScene(game, gameScene, {
         player: createPlayer({
           scene: gameScene,
           board: [
-            { name: 'pylon', location: { x: 0, y: 4 } },
+            { name: 'conduit', location: { x: 0, y: 4 } },
             { name: 'pawmi', location: { x: 1, y: 3 } },
             { name: 'litwick', location: { x: 2, y: 4 } },
           ],
@@ -555,7 +555,7 @@ describe('individual synergy effects', () => {
         }),
       });
       return {
-        pylon: getPokemonInScene(scene, 'pylon'),
+        conduit: getPokemonInScene(scene, 'conduit'),
         nearby: getPokemonInScene(scene, 'pawmi'),
         faraway: getPokemonInScene(scene, 'litwick'),
       };
@@ -583,7 +583,7 @@ describe('individual synergy effects', () => {
       expect(faraway.currentPP).toBe(before.faraway);
     });
 
-    test('using a move next to the pylon raises Speed and heals', () => {
+    test('using a move next to the conduit raises Speed and heals', () => {
       const { nearby, faraway } = startFight(2);
       for (const pokemon of [nearby, faraway]) {
         pokemon.currentHP = 100;
@@ -605,7 +605,7 @@ describe('individual synergy effects', () => {
       expect(litwick.currentHP).toBe(100);
     });
 
-    test('destroying a pylon gives no Moxie boosts or Gimmighoul Coins', () => {
+    test('destroying a conduit gives no Moxie boosts or Gimmighoul Coins', () => {
       const player = createPlayer({
         scene: gameScene,
         board: [{ name: 'sneasel', location: { x: 0, y: 5 } }],
@@ -619,16 +619,16 @@ describe('individual synergy effects', () => {
         enemy: createPlayer({
           scene: gameScene,
           board: [
-            { name: 'pylon', location: { x: 0, y: 5 } },
+            { name: 'conduit', location: { x: 0, y: 5 } },
             { name: 'weedle', location: { x: 1, y: 5 } },
           ],
         }),
       });
       const sneasel = getPokemonInScene(scene, 'sneasel');
-      const destroy = (name: 'pylon' | 'weedle') =>
+      const destroy = (name: 'conduit' | 'weedle') =>
         getPokemonInScene(scene, name).takeDamage(99_999);
 
-      destroy('pylon');
+      destroy('conduit');
       expect(sneasel.statChanges.attack).toBe(0);
       expect(player.model.synergyState.steel).toBe(0);
 
@@ -637,20 +637,20 @@ describe('individual synergy effects', () => {
       expect(player.model.synergyState.steel).toBe(5);
     });
 
-    test('Speed stays after the pylon is destroyed, but moves do nothing more', () => {
-      const { pylon, nearby } = startFight(2);
+    test('Speed stays after the conduit is destroyed, but moves do nothing more', () => {
+      const { conduit, nearby } = startFight(2);
       finishMove(nearby);
-      scene.removePokemon(pylon);
+      scene.removePokemon(conduit);
       finishMove(nearby);
       expect(nearby.statChanges.speed).toBe(1);
     });
 
-    test('the pylon never walks or attacks', () => {
-      const { pylon } = startFight(2);
+    test('the conduit never walks or attacks', () => {
+      const { conduit } = startFight(2);
       const attack = jest.spyOn(scene, 'basicAttack');
-      scene.takeTurn(pylon);
-      scene.takeTurn(pylon);
-      expect(scene.board[0][4]).toBe(pylon);
+      scene.takeTurn(conduit);
+      scene.takeTurn(conduit);
+      expect(scene.board[0][4]).toBe(conduit);
       expect(attack).not.toHaveBeenCalled();
     });
 
@@ -673,7 +673,7 @@ describe('individual synergy effects', () => {
       expect(costs).toEqual([10, 5, 10]);
     });
 
-    test("Mewtwo can't clone the pylon", () => {
+    test("Mewtwo can't clone the conduit", () => {
       scene = startTestingCombatScene(game, gameScene, {
         player: createPlayer({
           scene: gameScene,
@@ -681,7 +681,7 @@ describe('individual synergy effects', () => {
         }),
         enemy: createPlayer({
           scene: gameScene,
-          board: [{ name: 'pylon', location: { x: 0, y: 3 } }],
+          board: [{ name: 'conduit', location: { x: 0, y: 3 } }],
         }),
       });
       expect(clone.getTarget(scene.board, { x: 0, y: 3 })).toBeUndefined();

@@ -313,7 +313,7 @@ export class CombatScene extends Scene {
     pokemon.on(
       PokemonObject.Events.Dead,
       () => {
-        // losing something like a pylon isn't a KO
+        // losing something like a conduit isn't a KO
         if (!pokemon.basePokemon.inanimate) {
           this.players.player.synergies.forEach((synergy) => {
             synergyData[synergy.category].onDeath?.({

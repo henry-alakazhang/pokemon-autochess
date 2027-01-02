@@ -1828,16 +1828,16 @@ const rawPokemonData = {
     move: goodAsGold,
   },
   // Spawned by the Electric-type synergy. Not buyable.
-  pylon: {
-    name: 'pylon',
-    displayName: 'PLACEHOLDER',
+  conduit: {
+    name: 'conduit',
+    displayName: 'Conduit',
     categories: [],
     tier: 1,
     maxHP: 600,
     attack: 0,
-    defense: 50,
+    defense: 40,
     specAttack: 0,
-    specDefense: 50,
+    specDefense: 40,
     speed: 0,
     basicAttack: {
       range: 1,
@@ -1845,7 +1845,13 @@ const rawPokemonData = {
       unusable: true,
     },
     inanimate: true,
-    base: 'pylon',
+    base: 'conduit',
+    move: {
+      displayName: 'Conduit',
+      type: 'passive',
+      description:
+        'Grants PP to nearby Electric-type Pokemon. When one of them uses a move, heal it and raise its Speed.',
+    },
     stage: 2,
   },
 } as const;

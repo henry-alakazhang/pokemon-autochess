@@ -383,11 +383,11 @@ describe('Player', () => {
       expect(getSpawned(player)).toEqual([]);
     });
 
-    test('Electric should always have one pylon, next to an Electric', () => {
+    test('Electric should always have one conduit, next to an Electric', () => {
       const electrics: PokemonName[] = ['magnemite', 'pawmi', 'rotom_wash'];
       const player = createTeam(electrics);
-      expect(getSpawned(player)).toMatchObject([{ name: 'pylon' }]);
-      expect(player.mainboard[0][4]?.name).toBe('pylon');
+      expect(getSpawned(player)).toMatchObject([{ name: 'conduit' }]);
+      expect(player.mainboard[0][4]?.name).toBe('conduit');
       expect(player.synergyMap.electric).toBe(3);
     });
 

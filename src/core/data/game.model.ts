@@ -283,25 +283,27 @@ function applyPoisonStacks(target: PokemonObject, tier: number) {
   );
 }
 
-/** Gets a side's Pokemon in the 8 tiles around its pylon */
-function getUnitsNextToPylon(
+/**
+ * Used by electric synergy. Gets a side's Pokemon in the 8 tiles around its conduit.
+ */
+function getUnitsNextToConduit(
   board: CombatScene['board'],
   side: 'player' | 'enemy'
 ): PokemonObject[] {
   const allies = mapPokemonCoords(board).filter(
     ({ pokemon }) => pokemon.side === side
   );
-  const pylon = allies.find(({ pokemon }) => pokemon.name === 'pylon');
-  if (!pylon) {
+  const conduit = allies.find(({ pokemon }) => pokemon.name === 'conduit');
+  if (!conduit) {
     return [];
   }
 
   return allies
     .filter(
       (ally) =>
-        ally !== pylon &&
-        Math.abs(ally.x - pylon.x) <= 1 &&
-        Math.abs(ally.y - pylon.y) <= 1
+        ally !== conduit &&
+        Math.abs(ally.x - conduit.x) <= 1 &&
+        Math.abs(ally.y - conduit.y) <= 1
     )
     .map(({ pokemon }) => pokemon);
 }
@@ -579,23 +581,19 @@ Poison stacks deal 1% of the target's HP at the end of each of their turns.
   },
   electric: {
     category: 'electric',
-    displayName: 'Electric: PLACEHOLDER',
-    description: `PLACEHOLDER
+    displayName: 'Electric: Motor Engine',
+    description: `Summon a Conduit which can be placed on the board. During combat, the Conduit grants PP to nearby Electric-types over time. When an Electric-type uses its move next to the Conduit, it raises its Speed and heals some HP.
 
-(2) - PLACEHOLDER
-(3) - PLACEHOLDER
-(4) - PLACEHOLDER`,
+(2) - 1 PP every 2 seconds, 10% heal.
+(3) - 2 PP every 2 seconds, 15% heal.
+(4) - 3 PP every 2 seconds, 20% heal.`,
     thresholds: [2, 3, 4],
-    getSpawns({ player, count }) {
+    getSpawns({ count }) {
       if (getSynergyTier(this, count) === 0) {
         return [];
       }
 
-      const { pokemonData } = player.pool;
-      const near = player.deployed.find(({ name }) =>
-        pokemonData[name].categories.includes('electric')
-      );
-      return [{ name: 'pylon', near }];
+      return [{ name: 'conduit' }];
     },
     onTimer({ board, side, time, count }) {
       const tier = getSynergyTier(this, count);
@@ -603,7 +601,7 @@ Poison stacks deal 1% of the target's HP at the end of each of their turns.
         return;
       }
 
-      getUnitsNextToPylon(board, side).forEach((pokemon) =>
+      getUnitsNextToConduit(board, side).forEach((pokemon) =>
         pokemon.addPP(tier)
       );
     },
@@ -613,7 +611,7 @@ Poison stacks deal 1% of the target's HP at the end of each of their turns.
         tier === 0 ||
         user.currentHP <= 0 ||
         !user.basePokemon.categories.includes('electric') ||
-        !getUnitsNextToPylon(board, user.side).includes(user)
+        !getUnitsNextToConduit(board, user.side).includes(user)
       ) {
         return;
       }

@@ -12,8 +12,7 @@ const cost = 10;
 /**
  * Double Shock - Pawmi line's move
  *
- * Deals heavy damage to a single target.
- * Every second use is Half Shock, which costs and deals half as much.
+ * Deals heavy damage to a single target, then switches to a faster/lighter version
  */
 export const doubleShock = {
   displayName: 'Double Shock',
@@ -25,7 +24,7 @@ export const doubleShock = {
   get description() {
     return `{{user}} discharges all the electricity from its body to blast a single target, dealing ${damage.join(
       '/'
-    )} damage. PLACEHOLDER (Half Shock)`;
+    )} damage. Its next cast becomes Half Shock, which costs half the PP and deals half the damage.`;
   },
   range: 1,
   use({ scene, user, target, onComplete }: MoveConfig<'unit'>) {
