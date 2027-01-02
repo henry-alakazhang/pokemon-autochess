@@ -1,7 +1,9 @@
 import { describe, expect, test } from '@jest/globals';
 import { PokemonObject } from '../../../objects/pokemon.object';
 import {
+  calculateDamage,
   Coords,
+  getDamageReduction,
   getFacing,
   getNearestTarget,
   optimiseAOE,
@@ -928,6 +930,31 @@ describe('getFacing', () => {
   test('should return something valid at a full diagonal', () => {
     expect(['up', 'down', 'left', 'right']).toContain(
       getFacing({ x: 0, y: 0 }, { x: 1, y: 1 })
+    );
+  });
+});
+
+describe('defense', () => {
+  test.each([
+    [0, 0],
+    [100, 0.5],
+    [200, 0.67],
+  ])('%i defense blocks %f of damage', (defense, reduction) => {
+    expect(getDamageReduction(defense)).toBe(reduction);
+  });
+
+  test('does not reduce true damage', () => {
+    const defender = {
+      basePokemon: { defense: 100, specDefense: 100 },
+    } as PokemonObject;
+    expect(
+      calculateDamage(playerMock, defender, {
+        damage: 100,
+        defenseStat: 'defense',
+      })
+    ).toBe(77);
+    expect(calculateDamage(playerMock, defender, { trueDamage: 100 })).toBe(
+      100
     );
   });
 });

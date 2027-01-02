@@ -941,31 +941,33 @@ const basePokemonData = {
   },
 } as const;
 
+/** How much HP and attacks multiply by with each evolution */
+export const HP_GROWTH = 1.8;
+export const ATTACK_GROWTH = 1.5;
+
 /**
  * Returns the evolution of a Pokemon, with its stats scaled based on the evolution stage.
  */
 function getEvolution(pokemon: keyof typeof basePokemonData, stage: 1 | 2 | 3) {
   const basePokemon = basePokemonData[pokemon];
-  // maxHP and damage scale with Pokemon level
-  // stage 1 =x2=> stage 2 =x2=> stage 3
-  let multi = 1;
-  if (stage === 2) {
-    multi = 2;
-  }
-  if (stage === 3) {
-    multi = 4;
-  }
+  const evolutions = stage - 1;
 
   return {
     ...basePokemon,
     base: pokemon,
     // effectively sqrt(baseHP) * 100, but rounded to nearest 50
     // most pokemon max HP will range from 700 (50 base HP) to 1000 (100 base HP)
-    maxHP: Math.ceil(2 * Math.sqrt(basePokemon.maxHP) - 1) * 50 * multi,
+    maxHP: Math.round(
+      Math.ceil(2 * Math.sqrt(basePokemon.maxHP) - 1) *
+        50 *
+        HP_GROWTH ** evolutions
+    ),
     // just the raw base attack / specAttack stats
     // most range from 70 to 120
-    attack: basePokemon.attack * multi,
-    specAttack: basePokemon.specAttack * multi,
+    attack: Math.round(basePokemon.attack * ATTACK_GROWTH ** evolutions),
+    specAttack: Math.round(
+      basePokemon.specAttack * ATTACK_GROWTH ** evolutions
+    ),
     stage,
   };
 }

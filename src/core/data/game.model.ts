@@ -1313,8 +1313,8 @@ After 10 seconds in combat, your Gimmighoul will use its move. Its effects upgra
     displayName: 'Wallbreaker: Infiltrator',
     description: `Wallbreakers ignore some Defenses when they deal damage.
 
-(2) - Ignore 40% of Defenses
-(4) - Ignore 80% of Defenses`,
+(2) - Ignore 20% of Defenses
+(4) - Ignore 40% of Defenses`,
     thresholds: [2, 4],
     calculateDamage({
       attacker,
@@ -1337,7 +1337,7 @@ After 10 seconds in combat, your Gimmighoul will use its move. Its effects upgra
       }
 
       // actual defense stat used after ignoring some
-      const useDefense = tier === 1 ? 0.6 : 0.2;
+      const useDefense = tier === 1 ? 0.8 : 0.6;
 
       // FIXME: This needs to know which defense stat was targetted
       // For now we guess based on attacker and attack type.
