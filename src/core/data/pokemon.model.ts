@@ -92,6 +92,8 @@ export interface Pokemon {
    * It can still be attacked, and have statuses and effects
    */
   readonly inanimate?: boolean;
+  /** Shows a circle around it, for an effect that reaches this many tiles in each direction */
+  readonly shownRange?: number;
   readonly evolution?: PokemonName;
   /**
    * Stage 1 Pokemon that this evolves from
@@ -1845,6 +1847,7 @@ const rawPokemonData = {
       unusable: true,
     },
     inanimate: true,
+    shownRange: 1,
     base: 'conduit',
     move: {
       displayName: 'Conduit',
