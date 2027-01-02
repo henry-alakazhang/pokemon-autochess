@@ -383,6 +383,14 @@ describe('Player', () => {
       expect(getSpawned(player)).toEqual([]);
     });
 
+    test('Electric should always have one pylon, next to an Electric', () => {
+      const electrics: PokemonName[] = ['magnemite', 'pawmi', 'rotom_wash'];
+      const player = createTeam(electrics);
+      expect(getSpawned(player)).toMatchObject([{ name: 'pylon' }]);
+      expect(player.mainboard[0][4]?.name).toBe('pylon');
+      expect(player.synergyMap.electric).toBe(3);
+    });
+
     test.each<[string, PokemonName[], PokemonName]>([
       ['the least evolved', ['volcarona', 'kakuna', 'grubbin'], 'grubbin'],
       ['then the cheapest', ['grubbin', 'larvesta', 'kakuna'], 'grubbin'],

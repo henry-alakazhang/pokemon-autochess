@@ -407,10 +407,12 @@ export function getRandomTarget({
   board,
   user,
   targetAllies,
+  canTarget = () => true,
 }: {
   board: CombatScene['board'];
   user: Coords;
   targetAllies?: boolean;
+  canTarget?: (pokemon: PokemonObject) => boolean;
 }): Coords | undefined {
   const userSide = board[user.x][user.y]?.side;
   if (!userSide) {
@@ -419,7 +421,7 @@ export function getRandomTarget({
   const targetSide = targetAllies ? userSide : getOppositeSide(userSide);
 
   const possibleTargets = mapPokemonCoords(board).filter(
-    ({ pokemon }) => pokemon?.side === targetSide
+    ({ pokemon }) => pokemon?.side === targetSide && canTarget(pokemon)
   );
 
   if (possibleTargets.length === 0) {

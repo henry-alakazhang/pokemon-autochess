@@ -125,7 +125,7 @@ export class PokemonObject extends Phaser.Physics.Arcade.Sprite {
   currentHP: number;
   maxHP: number;
   currentPP: number;
-  private baseMaxPP: number;
+  baseMaxPP: number;
   get maxPP(): number {
     return this.status.ppReduction
       ? Math.floor(this.baseMaxPP * 1.4)

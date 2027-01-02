@@ -87,6 +87,11 @@ export interface Pokemon {
   readonly speed: number;
   readonly basicAttack: Attack;
   readonly move?: Move;
+  /**
+   * Never moves or attacks, and destroying it doesn't count as a KO for synergies.
+   * It can still be attacked, and have statuses and effects
+   */
+  readonly inanimate?: boolean;
   readonly evolution?: PokemonName;
   /**
    * Stage 1 Pokemon that this evolves from
@@ -1821,6 +1826,27 @@ const rawPokemonData = {
     displayName: 'Gholdengo',
     // Only Gholdengo gets this version of the move.
     move: goodAsGold,
+  },
+  // Spawned by the Electric-type synergy. Not buyable.
+  pylon: {
+    name: 'pylon',
+    displayName: 'PLACEHOLDER',
+    categories: [],
+    tier: 1,
+    maxHP: 600,
+    attack: 0,
+    defense: 50,
+    specAttack: 0,
+    specDefense: 50,
+    speed: 0,
+    basicAttack: {
+      range: 1,
+      stat: 'attack',
+      unusable: true,
+    },
+    inanimate: true,
+    base: 'pylon',
+    stage: 2,
   },
 } as const;
 
