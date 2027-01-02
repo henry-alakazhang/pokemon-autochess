@@ -875,9 +875,11 @@ At 4 stacks of Curse, consume them to deal damage and Blind the target for 1 sec
   dark: {
     category: 'dark',
     displayName: 'Dark: Moxie',
-    description: `When an enemy is KO'd, Dark-types get +1 Atk and Sp. Atk. After 3 KOs, they get +1 to other stats too.
+    description: `Every time an enemy is KO'd, raise the Atk and Sp. Atk of all Dark-types.
 
-(3) - Gain boosts on KO
+After 3 KOs, raises all their other stats as well.
+
+(3) - Raise stats by one stage
 (5) - Also steal buffs on KO`,
     thresholds: [3, 5],
     onDeath({ board, pokemon, side, count }) {
