@@ -1,6 +1,10 @@
 import { observer } from 'mobx-react-lite';
 import { useEffect, useState } from 'react';
-import { itemData, ItemName } from '../../../core/data/item.model';
+import {
+  describeItemStats,
+  itemData,
+  ItemName,
+} from '../../../core/data/item.model';
 import type { GameState } from '../../../core/game-state';
 import {
   getLocationForCoordinates,
@@ -104,6 +108,8 @@ export const ItemBag = observer(function ItemBag({ state }: Props) {
           />
           <div>
             {itemData[infoItem].displayName}
+            <br />
+            {describeItemStats(infoItem)}
             <br />
             {itemData[infoItem].description}
           </div>

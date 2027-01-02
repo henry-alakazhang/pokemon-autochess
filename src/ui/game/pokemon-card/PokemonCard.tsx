@@ -1,4 +1,8 @@
-import { itemData, ItemName } from '../../../core/data/item.model';
+import {
+  describeItemStats,
+  itemData,
+  ItemName,
+} from '../../../core/data/item.model';
 import type { Move } from '../../../core/data/move.model';
 import { getBonusStat } from '../../../core/data/pokemon.helpers';
 import type { Pokemon } from '../../../core/data/pokemon.model';
@@ -110,7 +114,7 @@ export function PokemonCard({ pokemon, item }: Props) {
               className="pokemon-card__item"
               src={`assets/fx/items/${item}.png`}
               alt={itemData[item].displayName}
-              title={`${itemData[item].displayName}: ${itemData[item].description}`}
+              title={`${itemData[item].displayName}\n${describeItemStats(item, pokemon.stage)}\n${itemData[item].description}`}
             />
           )}
         </div>

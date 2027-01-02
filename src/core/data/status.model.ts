@@ -24,6 +24,8 @@ export type Status =
   | 'ppReduction'
   | 'healReduction'
   | 'curse'
+  /** enemies go for someone else if they can */
+  | 'ignored'
   /** the user can't gain PP because their move is active right now */
   | 'moveIsActive';
 

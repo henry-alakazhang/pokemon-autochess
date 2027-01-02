@@ -67,6 +67,11 @@ export type ModifiableStat =
   | 'specDefense'
   | 'speed';
 
+/** Flat amounts to add to a Pokemon's stats */
+export type FlatStats = {
+  [k in ModifiableStat | 'maxHP' | 'ppPerSecond']?: number;
+};
+
 export type PokemonAnimationType = 'left' | 'right' | 'up' | 'down';
 
 /**
@@ -137,6 +142,12 @@ export class PokemonObject extends Phaser.Physics.Arcade.Sprite {
   evasion = 0;
   critRate = 0;
   critDamage = 1.5;
+  /** Moves that hit this defense can crit. Normally only basic attacks can. */
+  moveCritStat?: 'defense' | 'specDefense';
+  /** PP gained every second */
+  ppPerSecond = 0;
+  /** Multiplier on all PP gained */
+  ppGain = 1;
 
   /* some combat specific stuff */
   id: string;
@@ -147,6 +158,8 @@ export class PokemonObject extends Phaser.Physics.Arcade.Sprite {
   // tradeoff for that is less type safety.
   consecutiveAttacks = 0;
   moveState: string | number;
+  /** Whatever the held item needs to keep track of */
+  itemState = 0;
   currentTarget?: PokemonObject;
 
   /** Basic (negative) status effects */
@@ -685,7 +698,10 @@ export class PokemonObject extends Phaser.Physics.Arcade.Sprite {
     }
 
     if (this.currentPP < this.maxPP) {
-      this.currentPP = Math.min(this.maxPP, this.currentPP + amount);
+      this.currentPP = Math.min(
+        this.maxPP,
+        this.currentPP + amount * this.ppGain
+      );
     }
     return this;
   }
@@ -745,19 +761,14 @@ export class PokemonObject extends Phaser.Physics.Arcade.Sprite {
     specAttack = 0,
     specDefense = 0,
     speed = 0,
-  }: {
-    maxHP?: number;
-    attack?: number;
-    defense?: number;
-    specAttack?: number;
-    specDefense?: number;
-    speed?: number;
-  }) {
+    ppPerSecond = 0,
+  }: FlatStats) {
     this.flatStatChanges.attack += attack;
     this.flatStatChanges.defense += defense;
     this.flatStatChanges.specAttack += specAttack;
     this.flatStatChanges.specDefense += specDefense;
     this.flatStatChanges.speed += speed;
+    this.ppPerSecond += ppPerSecond;
 
     // update max and current HP immediately
     this.maxHP += maxHP;
@@ -1003,6 +1014,9 @@ export class PokemonObject extends Phaser.Physics.Arcade.Sprite {
   };
 
   onTimer: NonNullable<EffectParams['onTimer']> = ({ ...params }) => {
+    if (this.ppPerSecond) {
+      this.addPP(this.ppPerSecond).redrawBars();
+    }
     this.basePokemon.move?.onTimer?.({
       ...params,
       self: this,

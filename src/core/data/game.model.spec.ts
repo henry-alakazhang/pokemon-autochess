@@ -979,6 +979,7 @@ describe('individual synergy effects', () => {
             attacker,
             defender,
             baseAmount: 100,
+            distance: 1,
             flags: { isAttack: true, isAOE: false },
             side: 'player',
             count: 2,

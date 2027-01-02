@@ -150,6 +150,8 @@ export interface Effect<ExtraConfig = unknown> {
       attacker: PokemonObject;
       defender: PokemonObject;
       baseAmount: number;
+      /** Tiles between the attacker and defender, or 0 if one is off the board */
+      distance: number;
       flags: { isAttack?: boolean; isAOE?: boolean };
       side: 'player' | 'enemy';
     } & ExtraConfig

@@ -534,6 +534,15 @@ export function getDamageReduction(defense: number) {
     : 1 - HALF_DAMAGE_DEFENSE / (2 * defense);
 }
 
+/** The specified defenseStat, or the one that matches the attack stat */
+export function getDefenseStat(
+  attack: Exclude<OffenseAction, { trueDamage: number }>
+) {
+  return (
+    attack.defenseStat ?? (attack.stat === 'attack' ? 'defense' : 'specDefense')
+  );
+}
+
 export function calculateDamage(
   attacker: PokemonObject,
   defender: PokemonObject,
@@ -543,14 +552,10 @@ export function calculateDamage(
     return attack.trueDamage;
   }
 
-  // use specified defenseStat, or the one that correlates to the attack stat
-  const defenseStatName =
-    attack.defenseStat ??
-    (attack.stat === 'attack' ? 'defense' : 'specDefense');
   // use base attack/defense so the formula doesn't scale exponentially with level
   const baseDamage =
     'damage' in attack ? attack.damage : attacker.basePokemon[attack.stat];
-  const defenseValue = defender.basePokemon[defenseStatName];
+  const defenseValue = defender.basePokemon[getDefenseStat(attack)];
 
   const defenseReduction = getDamageReduction(defenseValue);
 

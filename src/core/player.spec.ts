@@ -592,8 +592,8 @@ describe('Player', () => {
         player.itemShops.map((shop) => shop.items.map((item) => item?.tier))
       ).toEqual([
         [1, 1, 1],
-        [1, 2, 2],
-        [2, 2, 3],
+        [2, 2, 2],
+        [1, 1, 1],
       ]);
       for (const { items } of player.itemShops) {
         expect(new Set(items.map((item) => item?.name)).size).toBe(3);

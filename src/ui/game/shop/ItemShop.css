@@ -50,6 +50,14 @@
   cursor: pointer;
 }
 
+.item-shop__details {
+  display: block;
+  font-family: var(--font-primary);
+  font-size: 10px;
+  line-height: 12px;
+  text-shadow: 1px 1px var(--bag-outline);
+}
+
 .item-shop__item:enabled:hover,
 .item-shop__item:focus-visible {
   outline: none;

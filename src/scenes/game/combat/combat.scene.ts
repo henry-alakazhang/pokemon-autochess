@@ -1,6 +1,10 @@
 import { Scene } from 'phaser';
 import { synergyData } from '../../../core/data/game.model';
-import { itemData, ItemName } from '../../../core/data/item.model';
+import {
+  getItemStats,
+  itemData,
+  ItemName,
+} from '../../../core/data/item.model';
 import { PokemonName } from '../../../core/data/pokemon.model';
 import type { GameState } from '../../../core/game-state';
 import { flatten, generateId, isDefined } from '../../../helpers';
@@ -15,6 +19,7 @@ import { BOARD_WIDTH } from '../../../core/board-size';
 import { getCoordinatesForMainboard } from '../board-layout';
 import {
   calculateDamage,
+  getDefenseStat,
   Coords,
   DamageConfig,
   getAttackAnimation,
@@ -305,6 +310,7 @@ export class CombatScene extends Scene {
     pokemon.initPhysics();
     if (item) {
       pokemon.item = item;
+      pokemon.addStats(getItemStats(item, pokemon.basePokemon.stage));
       pokemon.addEffect(
         { ...itemData[item].effect, name: item, isNegative: false },
         Infinity
@@ -513,19 +519,24 @@ export class CombatScene extends Scene {
       // if it's in reasonable range (ie. only one move to reach), use the current target
       if (
         currentTargetCoords &&
+        !pokemon.currentTarget?.status.ignored &&
         getGridDistance(myCoords, currentTargetCoords) <=
           selectedAttack.range + 1
       ) {
         selectedCoords = currentTargetCoords;
       } else {
         // get all possible enemy targets
-        const allEnemyCoords = mapPokemonCoords(this.board)
-          .filter(
-            // filter for opposing Pokemon
-            (boardUnit) =>
-              boardUnit.pokemon?.side === getOppositeSide(pokemon.side)
-          )
-          .map(({ x, y }) => ({ x, y }));
+        const allEnemies = mapPokemonCoords(this.board).filter(
+          // filter for opposing Pokemon
+          (boardUnit) =>
+            boardUnit.pokemon?.side === getOppositeSide(pokemon.side)
+        );
+        const preferredEnemies = allEnemies.filter(
+          (boardUnit) => !boardUnit.pokemon.status.ignored
+        );
+        const allEnemyCoords = (
+          preferredEnemies.length ? preferredEnemies : allEnemies
+        ).map(({ x, y }) => ({ x, y }));
 
         // and use pathfind to get path to closest one
         const pathfound = pathfind(
@@ -732,6 +743,17 @@ export class CombatScene extends Scene {
       }
     }
 
+    // This is a bit janky but it's probably fine...
+    const offBoard = { x: -1, y: -1 };
+    const attackerLocation = this.getBoardLocationForPokemon(attacker);
+    const defenderLocation = this.getBoardLocationForPokemon(defender);
+    const attackerCoords = attackerLocation ?? offBoard;
+    const defenderCoords = defenderLocation ?? offBoard;
+    const distance =
+      attackerLocation && defenderLocation
+        ? getGridDistance(attackerLocation, defenderLocation)
+        : 0;
+
     let totalDamage = calculateDamage(attacker, defender, action);
     this.players[attacker.side].synergies.forEach((synergy) => {
       totalDamage =
@@ -740,6 +762,7 @@ export class CombatScene extends Scene {
           attacker,
           defender,
           baseAmount: totalDamage,
+          distance,
           flags: { isAttack, isAOE },
           side: attacker.side,
           count: synergy.count,
@@ -752,25 +775,18 @@ export class CombatScene extends Scene {
           attacker,
           defender,
           baseAmount: totalDamage,
+          distance,
           flags: { isAttack, isAOE },
           side: defender.side,
           count: synergy.count,
         }) ?? totalDamage;
     });
-    // This is a bit janky but it's probably fine...
-    const attackerCoords = this.getBoardLocationForPokemon(attacker) ?? {
-      x: -1,
-      y: -1,
-    };
-    const defenderCoords = this.getBoardLocationForPokemon(defender) ?? {
-      x: -1,
-      y: -1,
-    };
     totalDamage = attacker.calculateDamage({
       player: this.players[attacker.side],
       attacker,
       defender,
       baseAmount: totalDamage,
+      distance,
       flags: { isAttack, isAOE },
       side: attacker.side,
       selfCoords: attackerCoords,
@@ -780,6 +796,7 @@ export class CombatScene extends Scene {
       attacker,
       defender,
       baseAmount: totalDamage,
+      distance,
       flags: { isAttack, isAOE },
       side: defender.side,
       selfCoords: defenderCoords,
@@ -787,7 +804,10 @@ export class CombatScene extends Scene {
 
     // if `canCrit` is passed in, use the value
     // otherwise, all attacks can crit by default
-    const actuallyCanCrit = canCrit ?? isAttack ?? false;
+    const moveCanCrit =
+      !('trueDamage' in action) &&
+      getDefenseStat(action) === attacker.moveCritStat;
+    const actuallyCanCrit = canCrit ?? (isAttack || moveCanCrit);
     const doesCrit = actuallyCanCrit && Math.random() < attacker.critRate;
     if (doesCrit) {
       totalDamage *= attacker.critDamage;

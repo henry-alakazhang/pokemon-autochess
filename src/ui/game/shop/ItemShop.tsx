@@ -1,5 +1,5 @@
 import { observer } from 'mobx-react-lite';
-import { itemData } from '../../../core/data/item.model';
+import { describeItemStats, itemData } from '../../../core/data/item.model';
 import type { GameState } from '../../../core/game-state';
 import type { ItemShop as ItemShopModel } from '../../../core/player';
 import { PokeballIcon } from '../../components/PokeballIcon';
@@ -33,8 +33,11 @@ export const ItemShop = observer(function ItemShop({ state, shop }: Props) {
               </span>
               <span>
                 {itemData[item.name].displayName}
-                <br />
-                {itemData[item.name].description}
+                <span className="item-shop__details">
+                  {describeItemStats(item.name)}
+                  <br />
+                  {itemData[item.name].description}
+                </span>
               </span>
               <span className="item-shop__cost">
                 {player.getItemCost(item.tier)}
