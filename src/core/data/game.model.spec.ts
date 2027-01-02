@@ -542,123 +542,64 @@ describe('individual synergy effects', () => {
   describe.skip('ground', () => {});
 
   describe('psychic', () => {
-    test('should boost stats of isolated psychic-types', async () => {
+    const board = [3, 4, 5].map((y) => ({
+      name: 'aegislash' as const,
+      location: { x: 0, y },
+    }));
+
+    /** Gets the stat changes of each side's front, middle and back row */
+    function getStatChanges(owner: 'player' | 'enemy', count: number) {
+      const other = owner === 'player' ? 'enemy' : 'player';
       scene = startTestingCombatScene(game, gameScene, {
-        player: createPlayer({
+        [owner]: createPlayer({
           scene: gameScene,
-          board: [
-            { name: 'abra', location: { x: 0, y: 3 } },
-            { name: 'aegislash', location: { x: 1, y: 4 } },
-          ],
-          synergies: [['psychic', 2]],
+          board,
+          synergies: [['psychic', count]],
         }),
+        [other]: createPlayer({ scene: gameScene, board }),
       });
 
-      const abra = getPokemonInScene(scene, 'abra');
+      const getSide = (side: 'player' | 'enemy') =>
+        mapPokemonCoords(scene.board)
+          .filter(({ pokemon }) => pokemon.side === side)
+          .sort((a, b) => (side === 'player' ? a.y - b.y : b.y - a.y))
+          .map(({ pokemon }) => pokemon.statChanges);
+      return { own: getSide(owner), opposing: getSide(other) };
+    }
 
-      expect(abra.statChanges.attack).toBe(1);
-      expect(abra.statChanges.specAttack).toBe(1);
-      expect(abra.statChanges.defense).toBe(0);
-      expect(abra.statChanges.specDefense).toBe(0);
-      expect(abra.statChanges.speed).toBe(0);
-    });
+    const none = {
+      attack: 0,
+      defense: 0,
+      specAttack: 0,
+      specDefense: 0,
+      speed: 0,
+    };
+    const faster = { ...none, speed: 1 };
+    const slower = { ...none, speed: -1 };
+    const tougher = { ...none, defense: 1, specDefense: 1 };
+    const weaker = { ...none, defense: -1, specDefense: -1 };
 
-    test('should not boost stats of non-isolated Pokemon', async () => {
-      scene = startTestingCombatScene(game, gameScene, {
-        player: createPlayer({
-          scene: gameScene,
-          board: [
-            { name: 'abra', location: { x: 0, y: 3 } },
-            { name: 'abra', location: { x: 0, y: 4 } },
-          ],
-          synergies: [['psychic', 2]],
-        }),
-      });
-
-      const abra = getPokemonInScene(scene, 'abra');
-
-      expect(abra.statChanges.attack).toBe(0);
-      expect(abra.statChanges.specAttack).toBe(0);
-      expect(abra.statChanges.defense).toBe(0);
-      expect(abra.statChanges.specDefense).toBe(0);
-      expect(abra.statChanges.speed).toBe(0);
-    });
-
-    test('should not boost stats of non-psychic-types', async () => {
-      scene = startTestingCombatScene(game, gameScene, {
-        player: createPlayer({
-          scene: gameScene,
-          board: [{ name: 'aegislash', location: { x: 0, y: 3 } }],
-          synergies: [['psychic', 2]],
-        }),
-      });
-
-      const aegislash = getPokemonInScene(scene, 'aegislash');
-
-      expect(aegislash.statChanges.attack).toBe(0);
-      expect(aegislash.statChanges.specAttack).toBe(0);
-      expect(aegislash.statChanges.defense).toBe(0);
-      expect(aegislash.statChanges.specDefense).toBe(0);
-      expect(aegislash.statChanges.speed).toBe(0);
-    });
-
-    test('should not boost enemy stats', async () => {
-      scene = startTestingCombatScene(game, gameScene, {
-        player: createPlayer({
-          scene: gameScene,
-          board: [{ name: 'abra', location: { x: 0, y: 3 } }],
-          synergies: [['psychic', 3]],
-        }),
-        enemy: createPlayer({
-          scene: gameScene,
-          board: [{ name: 'aegislash', location: { x: 0, y: 3 } }],
-        }),
-      });
-
-      const aegislash = getPokemonInScene(scene, 'aegislash');
-
-      expect(aegislash.statChanges.attack).toBe(0);
-      expect(aegislash.statChanges.specAttack).toBe(0);
-      expect(aegislash.statChanges.defense).toBe(0);
-      expect(aegislash.statChanges.specDefense).toBe(0);
-      expect(aegislash.statChanges.speed).toBe(0);
-    });
-
-    test('should boost more stats at tier 2', async () => {
-      scene = startTestingCombatScene(game, gameScene, {
-        player: createPlayer({
-          scene: gameScene,
-          board: [{ name: 'abra', location: { x: 0, y: 3 } }],
-          synergies: [['psychic', 3]],
-        }),
-      });
-
-      const abra = getPokemonInScene(scene, 'abra');
-
-      expect(abra.statChanges.attack).toBe(1);
-      expect(abra.statChanges.specAttack).toBe(1);
-      expect(abra.statChanges.defense).toBe(1);
-      expect(abra.statChanges.specDefense).toBe(1);
-      expect(abra.statChanges.speed).toBe(0);
-    });
-
-    test('should boost more stats at tier 3', async () => {
-      scene = startTestingCombatScene(game, gameScene, {
-        player: createPlayer({
-          scene: gameScene,
-          board: [{ name: 'abra', location: { x: 0, y: 3 } }],
-          synergies: [['psychic', 4]],
-        }),
-      });
-
-      const abra = getPokemonInScene(scene, 'abra');
-
-      expect(abra.statChanges.attack).toBe(1);
-      expect(abra.statChanges.specAttack).toBe(1);
-      expect(abra.statChanges.defense).toBe(1);
-      expect(abra.statChanges.specDefense).toBe(1);
-      expect(abra.statChanges.speed).toBe(1);
-    });
+    test.each(['player', 'enemy'] as const)(
+      'should change the stats of each row for the %s',
+      (owner) => {
+        expect(getStatChanges(owner, 1)).toEqual({
+          own: [none, none, none],
+          opposing: [none, none, none],
+        });
+        expect(getStatChanges(owner, 2)).toEqual({
+          own: [none, none, faster],
+          opposing: [none, none, none],
+        });
+        expect(getStatChanges(owner, 3)).toEqual({
+          own: [none, none, faster],
+          opposing: [slower, none, none],
+        });
+        expect(getStatChanges(owner, 4)).toEqual({
+          own: [tougher, none, faster],
+          opposing: [slower, none, weaker],
+        });
+      }
+    );
   });
 
   describe.skip('rock', () => {});

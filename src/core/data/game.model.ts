@@ -661,54 +661,36 @@ Poison stacks deal 1% of the target's HP at the end of each of their turns.
   },
   psychic: {
     category: 'psychic',
-    displayName: 'Psychic: Magic Room',
-    description: `Psychic-type Pokemon gain extra stats when starting combat isolated.
+    displayName: 'Psychic: Trick Room',
+    description: `Grants stat changes to all Pokemon based on their position at the start of combat.
 
-(2) - +1 to Atk/SpAtk
-(3) - And +1 to Def/SpDef
-(4) - And +1 to Speed`,
+(2) - Raises Speed of your back row
+(3) - Lowers Speed of your opponent's front row
+(4) - Raises Def and Sp. Def of your front row, and lowers Def and Sp. Def of your opponent's back row.`,
     thresholds: [2, 3, 4],
-    onRoundStart({ scene, board, side, count }) {
+    onRoundStart({ board, side, count }) {
       const tier = getSynergyTier(this, count);
       if (tier === 0) {
         return;
       }
 
-      flatten(board)
-        .filter(isDefined)
-        .forEach((pokemon) => {
-          if (
-            pokemon.side === side &&
-            pokemon.basePokemon.categories.includes('psychic')
-          ) {
-            const location = scene.getBoardLocationForPokemon(pokemon);
-            if (!location) {
-              return;
-            }
+      mapPokemonCoords(board).forEach(({ y, pokemon }) => {
+        const row = pokemon.side === 'player' ? y : BOARD_WIDTH - 1 - y;
+        const isFront = row === BOARD_WIDTH / 2;
+        const isBack = row === BOARD_WIDTH - 1;
 
-            const adjacents = [
-              { x: location.x + 1, y: location.y },
-              { x: location.x - 1, y: location.y },
-              { x: location.x, y: location.y + 1 },
-              { x: location.x, y: location.y - 1 },
-            ]
-              .filter((coords) => inBounds(board, coords))
-              .map((coords) => board[coords.x][coords.y])
-              .filter((mon) => mon?.side === side);
-
-            if (adjacents.length === 0) {
-              // isolated!
-              const statChanges = {
-                attack: tier >= 1 ? +1 : 0,
-                specAttack: tier >= 1 ? +1 : 0,
-                defense: tier >= 2 ? +1 : 0,
-                specDefense: tier >= 2 ? +1 : 0,
-                speed: tier >= 3 ? +1 : 0,
-              } as const;
-              pokemon.changeStats(statChanges);
-            }
+        if (pokemon.side === side) {
+          if (isBack) {
+            pokemon.changeStats({ speed: +1 });
+          } else if (isFront && tier >= 3) {
+            pokemon.changeStats({ defense: +1, specDefense: +1 });
           }
-        });
+        } else if (isFront && tier >= 2) {
+          pokemon.changeStats({ speed: -1 });
+        } else if (isBack && tier >= 3) {
+          pokemon.changeStats({ defense: -1, specDefense: -1 });
+        }
+      });
     },
   },
   rock: {
