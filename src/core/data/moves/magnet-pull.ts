@@ -5,10 +5,19 @@ import {
   inBounds,
 } from '../../../scenes/game/combat/combat.helpers';
 import { CombatScene } from '../../../scenes/game/combat/combat.scene';
-import { Move, MoveConfig } from '../move.model';
+import {
+  describeDamage,
+  getMoveDamage,
+  Move,
+  MoveConfig,
+  MoveDamage,
+} from '../move.model';
 
 const defenseStat = 'specDefense' as const;
-const damage = [300, 450, 700];
+const damage: MoveDamage = {
+  stat: 'specAttack',
+  ratio: 2.2,
+};
 
 /**
  * Magnet Pull - Magnezone line's signature move
@@ -24,9 +33,7 @@ export const magnetPull = {
   range: 100,
   defenseStat,
   get description() {
-    return `{{user}} magnetizes the furthest enemy, dealing ${damage.join(
-      '/'
-    )} damage. It is pulled next to {{user}} and paralysed for 2 seconds.`;
+    return `{{user}} magnetizes the furthest enemy, dealing ${describeDamage(damage)} damage. It is pulled next to {{user}} and paralysed for 2 seconds.`;
   },
   getTarget(board: CombatScene['board'], user: Coords): Coords | undefined {
     return getFurthestTarget({
@@ -57,7 +64,7 @@ export const magnetPull = {
     )[0];
 
     scene.causeDamage(user, target, {
-      damage: damage[user.basePokemon.stage - 1],
+      damage: getMoveDamage(user, damage),
       defenseStat,
     });
     // paralyse

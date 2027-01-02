@@ -4,11 +4,21 @@ import {
   getRandomTarget,
 } from '../../../scenes/game/combat/combat.helpers';
 import { CombatBoard } from '../../../scenes/game/combat/combat.scene';
-import { Move, MoveConfig } from '../move.model';
+import {
+  describeDamage,
+  getMoveDamage,
+  Move,
+  MoveConfig,
+  MoveDamage,
+} from '../move.model';
 import * as Tweens from '../../tweens';
 
 const defenseStat = 'defense' as const;
-const damage = [200, 275, 400];
+const damage: MoveDamage = {
+  stat: 'attack',
+  ratio: 1.2,
+  flat: 40,
+};
 
 /**
  * Dragon Darts - Dreepy line's move
@@ -23,9 +33,7 @@ export const dragonDarts = {
   defenseStat,
   targetting: 'unit',
   get description() {
-    return `{{user}} launches a Dreepy dart at a single random enemy, dealing ${damage.join(
-      '/'
-    )} damage. Fires an extra Dreepy with each use.`;
+    return `{{user}} launches a Dreepy dart at a single random enemy, dealing ${describeDamage(damage)} damage. Fires an extra Dreepy with each use.`;
   },
   range: 99,
   getTarget(board: CombatBoard, user: Coords) {
@@ -62,7 +70,7 @@ export const dragonDarts = {
         },
         () => {
           scene.causeDamage(user, target, {
-            damage: damage[user.basePokemon.stage - 1],
+            damage: getMoveDamage(user, damage),
             defenseStat,
           });
         }

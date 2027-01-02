@@ -1,8 +1,18 @@
-import { Move, MoveConfig } from '../move.model';
+import {
+  describeDamage,
+  getMoveDamage,
+  Move,
+  MoveConfig,
+  MoveDamage,
+} from '../move.model';
 import * as Tweens from '../../tweens';
 
 const defenseStat = 'specDefense' as const;
-const damage = [400, 700, 4850];
+const damage: MoveDamage = {
+  stat: 'specAttack',
+  ratio: 3.25,
+  flat: [0, 0, 3000],
+};
 const cost = 24;
 
 /**
@@ -21,9 +31,7 @@ export const magmaStorm = {
   targetting: 'unit',
   defenseStat,
   get description() {
-    return `{{user}} traps a single enemy in a maelstrom of fire, dealing ${damage.join(
-      '/'
-    )} damage and permanently burning the target for 1/6 of its HP per second. After it faints, {{user}} recovers half its PP.`;
+    return `{{user}} traps a single enemy in a maelstrom of fire, dealing ${describeDamage(damage)} damage and permanently burning the target for 1/6 of its HP per second. After it faints, {{user}} recovers half its PP.`;
   },
   async use({ scene, user, target, onComplete }: MoveConfig<'unit'>) {
     await Tweens.spin(scene, {
@@ -40,7 +48,7 @@ export const magmaStorm = {
         storm.destroy();
 
         scene.causeDamage(user, target, {
-          damage: damage[user.basePokemon.stage - 1],
+          damage: getMoveDamage(user, damage),
           defenseStat,
         });
 

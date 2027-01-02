@@ -3,11 +3,20 @@ import {
   getFacing,
   getTurnDelay,
 } from '../../../scenes/game/combat/combat.helpers';
-import { Move, MoveConfig } from '../move.model';
+import {
+  describeDamage,
+  getMoveDamage,
+  Move,
+  MoveConfig,
+  MoveDamage,
+} from '../move.model';
 import * as Tweens from '../../tweens';
 
 const defenseStat = 'defense' as const;
-const baseDamage = [600, 1100, 999];
+const baseDamage: MoveDamage = {
+  stat: 'attack',
+  ratio: 4,
+};
 
 /**
  * Fury Cutter - Scizor line's move
@@ -22,9 +31,7 @@ export const furyCutter = {
   defenseStat,
   targetting: 'unit',
   get description() {
-    return `{{user}} slashes a single enemy rapidly to deal ${baseDamage.join(
-      '/'
-    )} damage, doubling with each use.`;
+    return `{{user}} slashes a single enemy rapidly to deal ${describeDamage(baseDamage)} damage, doubling with each use.`;
   },
   range: 1,
   use({ scene, user, target, onComplete }: MoveConfig<'unit'>) {
@@ -64,7 +71,7 @@ export const furyCutter = {
             const action = {
               // damage increases by 50% each strike
               damage:
-                baseDamage[user.basePokemon.stage - 1] *
+                getMoveDamage(user, baseDamage) *
                 2 ** (user.consecutiveAttacks - 1),
               defenseStat,
             };

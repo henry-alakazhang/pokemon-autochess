@@ -1,11 +1,20 @@
 import { Coords } from '../../../scenes/game/combat/combat.helpers';
 import { CombatScene } from '../../../scenes/game/combat/combat.scene';
-import { Move, MoveConfig } from '../move.model';
+import {
+  describeDamage,
+  getMoveDamage,
+  Move,
+  MoveConfig,
+  MoveDamage,
+} from '../move.model';
 import * as Tweens from '../../tweens';
 
 const defenseStat = 'defense' as const;
 const shield = [300, 450, 600];
-const damage = [200, 300, 400];
+const damage: MoveDamage = {
+  stat: 'attack',
+  ratio: 1.6,
+};
 
 /**
  * AOE for spiky shield - hits all targets in a 3x3
@@ -40,9 +49,7 @@ export const spikyShield = {
   get description() {
     return `{{user}} curls up, gaining a ${shield.join(
       '/'
-    )} HP shield. When the shield breaks, it explodes to deal ${damage.join(
-      '/'
-    )} physical damage to nearby enemies.`;
+    )} HP shield. When the shield breaks, it explodes to deal ${describeDamage(damage)} physical damage to nearby enemies.`;
   },
   getTarget(board: CombatScene['board'], myCoords: Coords) {
     return myCoords;
@@ -80,7 +87,7 @@ export const spikyShield = {
               scene.causeAOEDamage(
                 defender,
                 aoeCoords,
-                { damage: damage[defender.basePokemon.stage - 1], defenseStat },
+                { damage: getMoveDamage(defender, damage), defenseStat },
                 {
                   isAttack: false,
                   triggerEvents: true,

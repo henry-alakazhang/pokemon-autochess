@@ -6,11 +6,20 @@ import {
   inBounds,
 } from '../../../scenes/game/combat/combat.helpers';
 import { CombatBoard } from '../../../scenes/game/combat/combat.scene';
-import { Move, MoveConfig } from '../move.model';
+import {
+  describeDamage,
+  getMoveDamage,
+  Move,
+  MoveConfig,
+  MoveDamage,
+} from '../move.model';
 import * as Tweens from '../../tweens';
 
 const defenseStat = 'specDefense' as const;
-const damage = [150, 250, 400];
+const damage: MoveDamage = {
+  stat: 'specAttack',
+  ratio: 3.75,
+};
 
 /**
  * Whirlwind - Skarmory line's move
@@ -26,9 +35,7 @@ export const whirlwind = {
   defenseStat,
   targetting: 'unit',
   get description() {
-    return `{{user}} summons a whirlwind on the furthest target that briefly stuns it, deals ${damage.join(
-      '/'
-    )} damage, pushes it in a random direction and reapplies entry hazards.
+    return `{{user}} summons a whirlwind on the furthest target that briefly stuns it, deals ${describeDamage(damage)} damage, pushes it in a random direction and reapplies entry hazards.
     <br /><strong>Hazard: Spikes.</strong> Deals 12.5%/18.75% max HP damage to all enemies at the start of combat. Ignores defenses and synergies.`;
   },
   range: 99,
@@ -59,7 +66,7 @@ export const whirlwind = {
       .once(Phaser.Animations.Events.ANIMATION_COMPLETE, () => {
         // Deal damage
         scene.causeDamage(user, target, {
-          damage: damage[user.basePokemon.stage - 1],
+          damage: getMoveDamage(user, damage),
           defenseStat,
         });
         // Push around: find an empty space next to the target

@@ -8,7 +8,13 @@ import {
   CELL_WIDTH,
   getCoordinatesForMainboard,
 } from '../../../scenes/game/board-layout';
-import { Move, MoveConfig } from '../move.model';
+import {
+  describeDamage,
+  getMoveDamage,
+  Move,
+  MoveConfig,
+  MoveDamage,
+} from '../move.model';
 import * as Tweens from '../../tweens';
 
 /** Area of effect is a 4-tile square */
@@ -22,7 +28,10 @@ const getAOE = (coords: Coords) => {
 };
 
 const defenseStat = 'specDefense' as const;
-const damage = [400, 750, 1000];
+const damage: MoveDamage = {
+  stat: 'specAttack',
+  ratio: 4.5,
+};
 
 /**
  * Razor Wind - Shiftry line's move
@@ -40,9 +49,7 @@ export const razorWind = {
   defenseStat,
   targetting: 'ground',
   get description() {
-    return `{{user}} whips up a whirlwind over the fastest enemy. After 2 seconds, the whirlwind deals ${damage.join(
-      '/'
-    )} damage over 2 seconds to any enemies caught in it.`;
+    return `{{user}} whips up a whirlwind over the fastest enemy. After 2 seconds, the whirlwind deals ${describeDamage(damage)} damage over 2 seconds to any enemies caught in it.`;
   },
   range: 99,
   getAOE,
@@ -116,7 +123,7 @@ export const razorWind = {
         });
         // the code below has a delay, so the first tick will occur after the tween ends
         const ticks = 4;
-        const dph = damage[user.basePokemon.stage - 1] / ticks;
+        const dph = getMoveDamage(user, damage) / ticks;
         const timer = scene.time.addEvent({
           callback: () => {
             // deal damage to each person in range (2 x 2 square)

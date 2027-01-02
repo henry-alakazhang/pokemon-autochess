@@ -5,11 +5,23 @@ import {
   mapPokemonCoords,
 } from '../../../scenes/game/combat/combat.helpers';
 import { CombatBoard } from '../../../scenes/game/combat/combat.scene';
-import { Move, MoveConfig } from '../move.model';
+import {
+  describeDamage,
+  getMoveDamage,
+  Move,
+  MoveConfig,
+  MoveDamage,
+} from '../move.model';
 
 const defenseStat = 'defense' as const;
-const bonusDamage = [200, 350, 500];
-const activeDamage = [600, 950, 1300];
+const bonusDamage: MoveDamage = {
+  stat: 'attack',
+  ratio: 2.2,
+};
+const activeDamage: MoveDamage = {
+  stat: 'attack',
+  ratio: 6,
+};
 
 /**
  * Flying Press - Hawlucha's move
@@ -25,8 +37,8 @@ export const flyingPress = {
   defenseStat,
   targetting: 'unit',
   get description() {
-    return `<strong>Passive:</strong> {{user}} deals ${bonusDamage.join('/')} bonus damage every third attack.
-<br /> <strong>Active:</strong> {{user}} leaps to the lowest-health enemy within range, deals ${activeDamage.join('/')} damage, and bounces back. If this KOs the target, {{user}} gains 1 range.`;
+    return `<strong>Passive:</strong> {{user}} deals ${describeDamage(bonusDamage)} bonus damage every third attack.
+<br /> <strong>Active:</strong> {{user}} leaps to the lowest-health enemy within range, deals ${describeDamage(activeDamage)} damage, and bounces back. If this KOs the target, {{user}} gains 1 range.`;
   },
   range: 99,
   /**
@@ -69,7 +81,7 @@ export const flyingPress = {
       attacker.consecutiveAttacks = 0;
       // Deal bonus damage
       scene.causeDamage(attacker, defender, {
-        damage: bonusDamage[attacker.basePokemon.stage - 1],
+        damage: getMoveDamage(attacker, bonusDamage),
         defenseStat,
       });
     }
@@ -114,7 +126,7 @@ export const flyingPress = {
         // Deal damage
         const hpBefore = target.currentHP;
         scene.causeDamage(user, target, {
-          damage: activeDamage[user.basePokemon.stage - 1],
+          damage: getMoveDamage(user, activeDamage),
           defenseStat,
         });
 

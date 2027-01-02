@@ -3,10 +3,19 @@ import {
   getFacing,
   getTurnDelay,
 } from '../../../scenes/game/combat/combat.helpers';
-import { Move, MoveConfig } from '../move.model';
+import {
+  describeDamage,
+  getMoveDamage,
+  Move,
+  MoveConfig,
+  MoveDamage,
+} from '../move.model';
 
 const defenseStat = 'defense' as const;
-const damage = [450, 650, 1200];
+const damage: MoveDamage = {
+  stat: 'attack',
+  ratio: 4,
+};
 
 /**
  * Night Daze - Zoroark line's move
@@ -22,9 +31,7 @@ export const nightDaze = {
   targetting: 'unit',
   defenseStat,
   get description() {
-    return `{{user}} hits a single enemy with a pitch-black blast, dealing ${damage.join(
-      '/'
-    )} damage and blinding it for 3 seconds`;
+    return `{{user}} hits a single enemy with a pitch-black blast, dealing ${describeDamage(damage)} damage and blinding it for 3 seconds`;
   },
   use({ scene, user, target, onComplete }: MoveConfig<'unit'>) {
     scene.add.tween({
@@ -38,7 +45,7 @@ export const nightDaze = {
           user,
           target,
           {
-            damage: damage[user.basePokemon.stage - 1],
+            damage: getMoveDamage(user, damage),
             defenseStat,
           },
           { canCrit: true }

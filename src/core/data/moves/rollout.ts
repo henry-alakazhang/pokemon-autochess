@@ -1,10 +1,19 @@
 import { isDefined } from '../../../helpers';
 import { inBounds } from '../../../scenes/game/combat/combat.helpers';
-import { Move, MoveConfig } from '../move.model';
+import {
+  describeDamage,
+  getMoveDamage,
+  Move,
+  MoveConfig,
+  MoveDamage,
+} from '../move.model';
 import { createDamageReductionEffect } from '../status.model';
 
 const defenseStat = 'defense' as const;
-const totalDamage = [500, 750, 1250];
+const totalDamage: MoveDamage = {
+  stat: 'attack',
+  ratio: 4,
+};
 
 /**
  * Rollout - Geodude line's move
@@ -21,9 +30,7 @@ export const rollout = {
   targetting: 'unit',
   defenseStat,
   get description() {
-    return `{{user}} curls up and spins for 5 seconds, dealing ${totalDamage.join(
-      '/'
-    )} damage to adjacent enemies over time, and reducing incoming damage by 30%.`;
+    return `{{user}} curls up and spins for 5 seconds, dealing ${describeDamage(totalDamage)} damage to adjacent enemies over time, and reducing incoming damage by 30%.`;
   },
   use({ scene, board, user, userCoords, onComplete }: MoveConfig<'unit'>) {
     // bit hacky: any duration on statuses/effects will last until the next status check
@@ -63,7 +70,7 @@ export const rollout = {
               user,
               target,
               {
-                damage: totalDamage[user.basePokemon.stage - 1] / 10,
+                damage: getMoveDamage(user, totalDamage) / 10,
                 defenseStat,
               },
               { isAOE: true }

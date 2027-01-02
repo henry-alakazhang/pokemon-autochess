@@ -4,11 +4,21 @@ import {
   getRandomTarget,
 } from '../../../scenes/game/combat/combat.helpers';
 import { CombatBoard } from '../../../scenes/game/combat/combat.scene';
-import { Move, MoveConfig } from '../move.model';
+import {
+  describeDamage,
+  getMoveDamage,
+  Move,
+  MoveConfig,
+  MoveDamage,
+} from '../move.model';
 import * as Tweens from '../../tweens';
 
 const defenseStat = 'specDefense' as const;
-const damage = [273, 519, 7930];
+const damage: MoveDamage = {
+  stat: 'specAttack',
+  ratio: 2.25,
+  flat: [0, 0, 5760],
+};
 
 /**
  * Venom Drench - Nihilego's move
@@ -23,9 +33,7 @@ export const venomDrench = {
   defenseStat,
   targetting: 'unit',
   get description() {
-    return `{{user}} drenches all enemies in poison, PERMANENTLY lowering a random stat. If they are already afflicted by status, they also take ${damage.join(
-      '/'
-    )} damage, doubled if poisoned.`;
+    return `{{user}} drenches all enemies in poison, PERMANENTLY lowering a random stat. If they are already afflicted by status, they also take ${describeDamage(damage)} damage, doubled if poisoned.`;
   },
   range: 99,
   getTarget(board: CombatBoard, user: Coords) {
@@ -81,8 +89,7 @@ export const venomDrench = {
           target,
           {
             damage:
-              damage[user.basePokemon.stage - 1] *
-              (target.status.poison ? 2 : 1),
+              getMoveDamage(user, damage) * (target.status.poison ? 2 : 1),
             defenseStat,
           },
           { isAOE: true }
