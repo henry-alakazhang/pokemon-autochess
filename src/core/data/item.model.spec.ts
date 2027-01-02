@@ -65,20 +65,18 @@ describe('Items', () => {
   };
 
   test('HP and attacks from items should grow with each evolution', () => {
-    const bonus = (name: PokemonName) => {
-      const { holder } = startFight('throat-spray', name);
-      return {
-        maxHP: holder.maxHP - pokemonData[name].maxHP,
-        specAttack:
-          holder.basePokemon.specAttack - pokemonData[name].specAttack,
-      };
-    };
-    const { maxHP, specAttack } = bonus('abra');
-    expect(maxHP).toBeGreaterThan(0);
-    expect(bonus('kadabra')).toEqual({
-      maxHP: Math.round(maxHP * HP_GROWTH),
-      specAttack: Math.round(specAttack * ATTACK_GROWTH),
-    });
+    const hpBonus = (name: PokemonName) =>
+      startFight('leftovers', name).holder.maxHP - pokemonData[name].maxHP;
+    expect(hpBonus('abra')).toBeGreaterThan(0);
+    expect(hpBonus('kadabra')).toBe(Math.round(hpBonus('abra') * HP_GROWTH));
+
+    const attackBonus = (name: PokemonName) =>
+      startFight('scope-lens', name).holder.basePokemon.specAttack -
+      pokemonData[name].specAttack;
+    expect(attackBonus('abra')).toBeGreaterThan(0);
+    expect(attackBonus('kadabra')).toBe(
+      Math.round(attackBonus('abra') * ATTACK_GROWTH)
+    );
   });
 
   test('Magnet should give its holder PP every second', () => {

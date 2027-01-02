@@ -182,7 +182,7 @@ const rawItemData = {
     name: 'chilan-berry',
     displayName: 'Chilan Berry',
     description: 'Reduces damage taken from first move',
-    stats: statPoints({ maxHP: 1, defense: 1, specDefense: 1 }),
+    stats: statPoints({ maxHP: 1, defense: 1, specDefense: 1, ppPerSecond: 1 }),
     bestStat: 'defense',
     effect: {
       // itemState is when it stops working, so moves that hit many times only count once
@@ -261,7 +261,7 @@ const rawItemData = {
     name: 'kings-rock',
     displayName: "King's Rock",
     description: 'Briefly stuns adjacent enemies on cast',
-    stats: statPoints({ defense: 2, specDefense: 2 }),
+    stats: statPoints({ defense: 2, specDefense: 2, ppPerSecond: 1 }),
     bestStat: 'specDefense',
     effect: {
       onMoveUse: (config) => {
@@ -300,7 +300,7 @@ const rawItemData = {
     name: 'never-melt-ice',
     displayName: 'Never-Melt Ice',
     description: 'Gains a shield every 5 seconds in combat',
-    stats: statPoints({ maxHP: 2, specDefense: 1 }),
+    stats: statPoints({ maxHP: 1, specDefense: 1, ppPerSecond: 1 }),
     bestStat: 'specDefense',
     effect: {
       onTimer: ({ self, time }) => {
@@ -377,7 +377,7 @@ const rawItemData = {
     name: 'metronome',
     displayName: 'Metronome',
     description: 'Raises SpAtk on cast',
-    stats: statPoints({ specAttack: 1, speed: 2 }),
+    stats: statPoints({ specAttack: 1, speed: 1, ppPerSecond: 1 }),
     bestStat: 'speed',
     effect: { onMoveUse: ({ self }) => self.changeStats({ specAttack: +1 }) },
   },
@@ -387,15 +387,6 @@ const rawItemData = {
     description: '',
     stats: statPoints({ attack: 2, specAttack: 2, speed: 2 }),
     bestStat: 'speed',
-    effect: {},
-  },
-  'throat-spray': {
-    name: 'throat-spray',
-    displayName: 'Throat Spray',
-    // TODO: needs an effect
-    description: '',
-    stats: statPoints({ maxHP: 1, specAttack: 2 }),
-    bestStat: 'specAttack',
     effect: {},
   },
   'black-glasses': {
@@ -439,7 +430,7 @@ const rawItemData = {
     name: 'lum-berry',
     displayName: 'Lum Berry',
     description: 'Immune to statuses for first 10 seconds',
-    stats: statPoints({ maxHP: 2, speed: 2 }),
+    stats: statPoints({ maxHP: 1, speed: 2, ppPerSecond: 1 }),
     bestStat: 'speed',
     effect: {
       onRoundStart: ({ self }) => {
@@ -489,7 +480,7 @@ const rawItemData = {
     name: 'miracle-seed',
     displayName: 'Miracle Seed',
     description: 'More damage dealt when above 50% HP, lifesteal below 50% HP',
-    stats: statPoints({ maxHP: 1, specAttack: 2 }),
+    stats: statPoints({ maxHP: 1, ppPerSecond: 2 }),
     bestStat: 'specAttack',
     effect: {
       calculateDamage: ({ self, attacker, baseAmount }) =>
@@ -534,7 +525,7 @@ const rawItemData = {
     name: 'starf-berry',
     displayName: 'Starf Berry',
     description: 'Sharply raises best stat after falling below 50%',
-    stats: statPoints({ maxHP: 3 }),
+    stats: statPoints({ maxHP: 2, ppPerSecond: 1 }),
     bestStat: 'attack',
     effect: whenBelowHP(0.5, ({ self }) =>
       self.changeStats({ [getBonusStat(pokemonData[self.name])]: +2 })
@@ -544,7 +535,8 @@ const rawItemData = {
     name: 'magnet',
     displayName: 'Magnet',
     description: 'Grants adjacent allies starting PP',
-    stats: statPoints({ ppPerSecond: 2 }),
+    stats: statPoints({ specAttack: 1, defense: 1, ppPerSecond: 2 }),
+    bestStat: 'specAttack',
     effect: {
       onRoundStart: (config) => {
         for (const ally of getAdjacentAllies(config)) {
@@ -558,7 +550,7 @@ const rawItemData = {
     displayName: 'Dragon Scale',
     description:
       'Increases PP gained and restores a little PP after move usage',
-    stats: statPoints({ maxHP: 2, defense: 1 }),
+    stats: statPoints({ maxHP: 1, defense: 1, ppPerSecond: 1 }),
     bestStat: 'defense',
     effect: {
       onRoundStart: ({ self }) => {
@@ -587,7 +579,7 @@ const rawItemData = {
     name: 'mystic-water',
     displayName: 'Mystic Water',
     description: 'Lowers SpDef of enemies hit',
-    stats: statPoints({ specAttack: 2, specDefense: 1 }),
+    stats: statPoints({ specAttack: 2, specDefense: 1, ppPerSecond: 1 }),
     bestStat: 'specAttack',
     effect: {
       onHit: ({ scene, defender }) =>
@@ -654,7 +646,6 @@ const regularItems: ItemName[] = [
   'loaded-dice',
   'metronome',
   'float-stone',
-  'throat-spray',
   'black-glasses',
   'black-belt',
   'twisted-spoon',
